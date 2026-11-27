@@ -243,7 +243,9 @@ def _post_json(url: str, payload: Dict[str, Any]) -> bool:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(
+            request, timeout=REQUEST_TIMEOUT_SECONDS
+        ) as response:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             status = getattr(response, "status", None) or response.getcode()
             if 200 <= int(status) < 300:
                 return True

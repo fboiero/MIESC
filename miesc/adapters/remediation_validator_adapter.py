@@ -391,7 +391,8 @@ class RemediationValidatorAdapter(ToolAdapter):
             )
 
             finding_id = hashlib.md5(
-                f"remediation:{status}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"remediation:{status}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             patterns_found = item.get("remediation_patterns_found", [])

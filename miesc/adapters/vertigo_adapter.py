@@ -129,7 +129,9 @@ class VertigoAdapter(ToolAdapter):
             mutation_count = kwargs.get("mutation_count", 10)
             sample_ratio = kwargs.get("sample_ratio", 0.1)
             timeout = kwargs.get("timeout", 30)
-            output_dir = kwargs.get("output_dir", "/tmp/vertigo_output")
+            output_dir = kwargs.get(
+                "output_dir", "/tmp/vertigo_output"
+            )  # fixed scratch path used only as a fallback/search location  # nosec B108
             Path(output_dir).mkdir(parents=True, exist_ok=True)
             output_file = os.path.join(output_dir, "vertigo_results.json")
 

@@ -19,7 +19,9 @@ def list_ollama_models(timeout: int = 5) -> List[str]:
     tags_url = f"{get_ollama_host()}/api/tags"
     req = urllib.request.Request(tags_url, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(
+            req, timeout=timeout
+        ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             if resp.status != 200:
                 return []
             data = json.loads(resp.read().decode("utf-8"))

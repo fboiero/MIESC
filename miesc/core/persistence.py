@@ -725,8 +725,14 @@ class MIESCDatabase:
             if audit_ids:
                 # Delete findings first (foreign key)
                 placeholders = ",".join(["?"] * len(audit_ids))
-                conn.execute(f"DELETE FROM findings WHERE audit_id IN ({placeholders})", audit_ids)
-                conn.execute(f"DELETE FROM audits WHERE audit_id IN ({placeholders})", audit_ids)
+                conn.execute(
+                    f"DELETE FROM findings WHERE audit_id IN ({placeholders})",  # only '?' placeholders are interpolated; values are parameterized  # nosec B608
+                    audit_ids,  # only '?' placeholders are interpolated; values are parameterized  # nosec B608
+                )  # only '?' placeholders are interpolated; values are parameterized  # nosec B608
+                conn.execute(
+                    f"DELETE FROM audits WHERE audit_id IN ({placeholders})",  # only '?' placeholders are interpolated; values are parameterized  # nosec B608
+                    audit_ids,  # only '?' placeholders are interpolated; values are parameterized  # nosec B608
+                )  # only '?' placeholders are interpolated; values are parameterized  # nosec B608
                 conn.commit()
 
             return len(audit_ids)

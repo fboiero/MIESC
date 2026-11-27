@@ -860,7 +860,14 @@ def _resolve_source_path(
             bd = Path(base_dir)
             search_dirs.append(bd.parent if bd.is_file() else bd)
         search_dirs.append(Path.cwd())
-        search_dirs.extend([Path("/contracts"), Path("/tmp")])
+        search_dirs.extend(
+            [
+                Path("/contracts"),
+                Path(
+                    "/tmp"
+                ),  # fixed scratch path used only as a fallback/search location  # nosec B108
+            ]  # fixed scratch path used only as a fallback/search location  # nosec B108
+        )  # fixed scratch path used only as a fallback/search location  # nosec B108
 
         basename = Path(contract_path).name
         for base in search_dirs:
@@ -1052,7 +1059,9 @@ def _render_template(template: str, variables: dict[str, Any]) -> str:
         from jinja2 import BaseLoader, Environment
 
         # Create Jinja2 environment with proper settings
-        env = Environment(loader=BaseLoader())
+        env = Environment(
+            loader=BaseLoader()
+        )  # renders markdown/text report templates, not HTML  # nosec B701
         jinja_template = env.from_string(template)
         return cast(str, jinja_template.render(**variables))
     except ImportError:

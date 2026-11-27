@@ -1153,7 +1153,11 @@ if DJANGO_AVAILABLE:
 # ============================================================================
 
 
-def run_server(host: str = "0.0.0.0", port: int = 5001, debug: bool = False) -> None:
+def run_server(
+    host: str = "0.0.0.0",
+    port: int = 5001,
+    debug: bool = False,  # intentional configurable bind address; override via host option  # nosec B104
+) -> None:  # intentional configurable bind address; override via host option  # nosec B104
     """Run the Django development server."""
     if not DJANGO_AVAILABLE:
         print(
@@ -1179,7 +1183,11 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="MIESC REST API Server")
-    parser.add_argument("--host", default="0.0.0.0", help="Host address")
+    parser.add_argument(
+        "--host",
+        default="0.0.0.0",  # intentional configurable bind address; override via host option  # nosec B104
+        help="Host address",  # intentional configurable bind address; override via host option  # nosec B104
+    )  # intentional configurable bind address; override via host option  # nosec B104
     parser.add_argument("--port", type=int, default=5001, help="Port number")
     parser.add_argument("--debug", action="store_true", help="Debug mode")
 

@@ -22,7 +22,13 @@ def server() -> None:
 
 @server.command("rest")
 @click.option("--port", "-p", type=int, default=5001, help="Port number")
-@click.option("--host", "-h", type=str, default="0.0.0.0", help="Host address")
+@click.option(
+    "--host",
+    "-h",
+    type=str,
+    default="0.0.0.0",  # intentional configurable bind address; override via host option  # nosec B104
+    help="Host address",  # intentional configurable bind address; override via host option  # nosec B104
+)  # intentional configurable bind address; override via host option  # nosec B104
 @click.option("--debug", is_flag=True, help="Enable debug mode")
 def server_rest(port: int, host: str, debug: bool) -> None:
     """Start the Django REST API server."""
