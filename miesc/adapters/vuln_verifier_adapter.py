@@ -426,7 +426,8 @@ class VulnVerifierAdapter(ToolAdapter):
                 type_prefix = "unverified"
 
             finding_id = hashlib.md5(
-                f"verifier:{strategy}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"verifier:{strategy}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             ce = item.get("counter_example")

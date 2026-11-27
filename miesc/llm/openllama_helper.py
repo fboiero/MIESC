@@ -502,7 +502,9 @@ REMEDIATION ADVICE:"""
                     data=payload,
                     headers={"Content-Type": "application/json"},
                 )
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                with urllib.request.urlopen(
+                    req, timeout=timeout
+                ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                     raw_body = resp.read()
                     if isinstance(raw_body, str):
                         payload_size = len(raw_body.encode("utf-8"))

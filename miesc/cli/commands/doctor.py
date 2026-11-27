@@ -151,7 +151,7 @@ def _ollama_online(timeout: int = 3) -> bool:
     try:
         import urllib.request
 
-        urllib.request.urlopen(  # noqa: S310 - fixed localhost URL
+        urllib.request.urlopen(  # noqa: S310 - fixed localhost URL  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             "http://localhost:11434/api/tags", timeout=timeout
         )
         return True
@@ -438,7 +438,9 @@ def doctor(verbose: bool, smoke: bool, smoke_all: bool) -> None:
             import urllib.request
 
             req = urllib.request.Request("http://localhost:11434/api/tags")
-            resp = urllib.request.urlopen(req, timeout=3)
+            resp = urllib.request.urlopen(
+                req, timeout=3
+            )  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             import json as _json
 
             models = [m["name"] for m in _json.loads(resp.read()).get("models", [])]

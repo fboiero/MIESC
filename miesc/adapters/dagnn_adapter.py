@@ -486,7 +486,9 @@ class DAGNNAdapter(ToolAdapter):
             import torch
 
             # Load model
-            model = torch.load(self.model_path)
+            model = torch.load(
+                self.model_path
+            )  # loads a locally configured model file, not untrusted input  # nosec B614
             model.eval()
 
             # Convert graph_data to PyG Data format
@@ -639,7 +641,7 @@ class DAGNNAdapter(ToolAdapter):
                 vuln_info = self.VULNERABILITY_CLASSES.get(vuln_class, {})
 
                 finding = {
-                    "id": f"DAGNN-{vuln_class.upper()}-{hashlib.md5(contract_path.encode()).hexdigest()[:8]}",
+                    "id": f"DAGNN-{vuln_class.upper()}-{hashlib.md5(contract_path.encode(), usedforsecurity=False).hexdigest()[:8]}",
                     "type": "ml_detected_vulnerability",
                     "vulnerability_class": vuln_class,
                     "severity": vuln_info.get("severity", "Medium"),

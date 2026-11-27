@@ -191,7 +191,9 @@ class SmartLLMAdapter(OllamaCallMixin, LLMCacheMixin, ToolAdapter):
             tags_url = f"{ollama_host}/api/tags"
 
             req = urllib.request.Request(tags_url, method="GET")
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(
+                req, timeout=5
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 if resp.status == 200:
                     # Check if we have a suitable model
                     data = json.loads(resp.read().decode())

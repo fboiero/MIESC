@@ -436,7 +436,8 @@ class SolCMCAdapter(ToolAdapter):
             target_config = SOLCMC_TARGETS.get(target, SOLCMC_TARGETS["assert"])
 
             finding_id = hashlib.md5(
-                f"solcmc:{target}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"solcmc:{target}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             message = item.get("raw_message", target_config["description"])

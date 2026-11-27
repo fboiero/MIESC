@@ -411,7 +411,8 @@ class L2ValidatorAdapter(ToolAdapter):
             )
 
             finding_id = hashlib.md5(
-                f"l2:{vuln_type}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"l2:{vuln_type}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             findings.append(

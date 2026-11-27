@@ -397,7 +397,9 @@ class ExperimentLogger:
     def _generate_id(self) -> str:
         """Generate a unique experiment ID."""
         timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        random_suffix = hashlib.md5(str(random.random()).encode()).hexdigest()[:6]
+        random_suffix = hashlib.md5(
+            str(random.random()).encode(), usedforsecurity=False
+        ).hexdigest()[:6]
         return f"exp_{timestamp}_{random_suffix}"
 
     def log_model(
