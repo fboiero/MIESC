@@ -1,0 +1,23 @@
+{
+  "detectors": {
+    "smartbugs_detector::denial of service - transfer in loop": 0.1864,
+    "smartbugs_detector::denial of service vulnerability": 0.3898,
+    "smartbugs_detector::integer overflow/underflow": 0.1027,
+    "smartbugs_detector::missing access control": 0.5089,
+    "smartbugs_detector::reentrancy vulnerability": 0.5601,
+    "smartbugs_detector::short address attack vulnerability": 0.1864,
+    "smartbugs_detector::timestamp dependency": 0.4716,
+    "smartbugs_detector::unbounded array growth dos": 0.3898,
+    "smartbugs_detector::unchecked low-level call": 0.6978,
+    "smartbugs_detector::weak randomness source": 0.5957
+  },
+  "generated_at": "2023-11-14T22:13:20Z",
+  "n_findings": 564,
+  "schema_version": 1,
+  "shrinkage": 10.0,
+  "source": "benchmarks/fit_confidence_priors.py on SmartBugs-curated",
+  "tools": {
+    "smartbugs_detector": 0.3847
+  },
+  "version": "smartbugs-curated-564f-k5"
+}

@@ -213,6 +213,7 @@ namespaces = false
 miesc = [
     "data/templates/reports/*.md",
     "data/config/*.yaml",
+    "data/confidence/*.json",
 ]
 "miesc.knowledge_base" = [
     "*.json",

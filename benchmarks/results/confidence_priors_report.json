@@ -1,0 +1,140 @@
+{
+  "fitted": {
+    "calibration": {
+      "bins": [
+        {
+          "mean_confidence": 0.09,
+          "n": 43,
+          "precision": 0.1628,
+          "range": [
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "mean_confidence": 0.1144,
+          "n": 190,
+          "precision": 0.0789,
+          "range": [
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "mean_confidence": 0.2135,
+          "n": 20,
+          "precision": 0.05,
+          "range": [
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "mean_confidence": 0.361,
+          "n": 29,
+          "precision": 0.4138,
+          "range": [
+            0.3,
+            0.4
+          ]
+        },
+        {
+          "mean_confidence": 0.4284,
+          "n": 69,
+          "precision": 0.7391,
+          "range": [
+            0.4,
+            0.5
+          ]
+        },
+        {
+          "mean_confidence": 0.5549,
+          "n": 74,
+          "precision": 0.5541,
+          "range": [
+            0.5,
+            0.6
+          ]
+        },
+        {
+          "mean_confidence": 0.6364,
+          "n": 59,
+          "precision": 0.5932,
+          "range": [
+            0.6,
+            0.7
+          ]
+        },
+        {
+          "mean_confidence": 0.7092,
+          "n": 80,
+          "precision": 0.65,
+          "range": [
+            0.7,
+            0.8
+          ]
+        }
+      ],
+      "ece": 0.077
+    },
+    "thresholds": [
+      {
+        "kept": 564,
+        "precision": 0.3794,
+        "recall": 1.0,
+        "threshold": 0.0
+      },
+      {
+        "kept": 213,
+        "precision": 0.6009,
+        "recall": 0.5981,
+        "threshold": 0.5
+      },
+      {
+        "kept": 80,
+        "precision": 0.65,
+        "recall": 0.243,
+        "threshold": 0.7
+      }
+    ]
+  },
+  "generated_at": "2023-11-14T22:13:20Z",
+  "hand_set": {
+    "calibration": {
+      "bins": [
+        {
+          "mean_confidence": 0.6722,
+          "n": 564,
+          "precision": 0.3794,
+          "range": [
+            0.6,
+            0.7
+          ]
+        }
+      ],
+      "ece": 0.2928
+    },
+    "thresholds": [
+      {
+        "kept": 564,
+        "precision": 0.3794,
+        "recall": 1.0,
+        "threshold": 0.0
+      },
+      {
+        "kept": 564,
+        "precision": 0.3794,
+        "recall": 1.0,
+        "threshold": 0.5
+      },
+      {
+        "kept": 0,
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 0.7
+      }
+    ]
+  },
+  "n_findings": 564,
+  "positives": 214
+}

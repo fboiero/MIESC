@@ -24,6 +24,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 
+from miesc.core.confidence_priors import fitted_prior
 from miesc.ml.correlation_engine import SmartCorrelationEngine
 
 logger = logging.getLogger(__name__)
@@ -58,9 +59,18 @@ def confidence_level(score: float) -> str:
     return "low"
 
 
-def _detector_prior(tools: Sequence[str]) -> float:
-    """Best per-tool reliability prior among the reporting tools."""
-    weights = [_TOOL_WEIGHTS.get((t or "").lower(), _DEFAULT_TOOL_WEIGHT) for t in tools]
+def _detector_prior(tools: Sequence[str], vuln_type: str = "") -> float:
+    """Best per-tool reliability prior among the reporting tools.
+
+    Uses the data-fitted prior (per-detector when covered, else per-tool) from the
+    packaged ``priors.json``; falls back to the hand-set ``TOOL_WEIGHTS``.
+    """
+    weights = []
+    for t in tools:
+        fitted = fitted_prior(t, vuln_type)
+        if fitted is None:
+            fitted = _TOOL_WEIGHTS.get((t or "").lower(), _DEFAULT_TOOL_WEIGHT)
+        weights.append(fitted)
     return max(weights) if weights else _DEFAULT_TOOL_WEIGHT
 
 
@@ -91,7 +101,7 @@ class ConfidenceCalibrator:
         tool_count = max(len(distinct), 1)
 
         # 1) start from the most reliable reporting tool
-        score = _detector_prior(distinct)
+        score = _detector_prior(distinct, vuln_type)
 
         # 2) cross-tool agreement raises confidence
         extra = min(tool_count - 1, self.MAX_AGREEMENT_TOOLS)
