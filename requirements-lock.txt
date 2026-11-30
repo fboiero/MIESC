@@ -14,9 +14,9 @@ bitarray==3.12.4
     # via eth-account
 cbor2==6.3.0
     # via crytic-compile
-certifi==2026.10.23
+certifi==2026.11.20
     # via requests
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
     # via requests
 ckzg==2.1.8
     # via eth-account
@@ -87,7 +87,7 @@ multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
-packaging==26.3
+packaging==26.4
     # via
     #   slither-analyzer
     #   solc-select
@@ -99,7 +99,7 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-pycryptodome==4.5.0
+pycryptodome==4.6.0
     # via
     #   crytic-compile
     #   eth-hash
@@ -118,9 +118,9 @@ pygments==2.21.0
     # via rich
 pyunormalize==18.0.0
     # via web3
-pyyaml==6.0.3
+pyyaml==6.0.4
     # via miesc (pyproject.toml)
-regex==2026.11.19
+regex==2026.11.25
     # via parsimonious
 requests==2.34.2
     # via
@@ -154,7 +154,7 @@ urllib3==2.8.0
     # via
     #   requests
     #   types-requests
-wcwidth==0.9.4
+wcwidth==0.9.5
     # via prettytable
 web3==8.0.0
     # via slither-analyzer
