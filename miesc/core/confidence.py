@@ -24,6 +24,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 
+from miesc.core.confidence_priors import fitted_prior, normalize_tool
 from miesc.ml.correlation_engine import SmartCorrelationEngine
 
 logger = logging.getLogger(__name__)
@@ -58,9 +59,28 @@ def confidence_level(score: float) -> str:
     return "low"
 
 
-def _detector_prior(tools: Sequence[str]) -> float:
-    """Best per-tool reliability prior among the reporting tools."""
-    weights = [_TOOL_WEIGHTS.get((t or "").lower(), _DEFAULT_TOOL_WEIGHT) for t in tools]
+def hand_set_prior(tool: str) -> float:
+    """Return the configured reliability prior for a tool."""
+    return _TOOL_WEIGHTS.get(normalize_tool(tool), _DEFAULT_TOOL_WEIGHT)
+
+
+def finding_detector(finding: Dict[str, Any]) -> str:
+    """Return the detector identifier used for confidence calibration."""
+    return finding.get("type") or finding.get("check") or finding.get("swc") or ""
+
+
+def _detector_prior(tools: Sequence[str], vuln_type: str = "") -> float:
+    """Best per-tool reliability prior among the reporting tools.
+
+    Uses the data-fitted prior (per-detector when covered, else per-tool) from the
+    packaged ``priors.json``; falls back to the hand-set ``TOOL_WEIGHTS``.
+    """
+    weights = []
+    for t in tools:
+        fitted = fitted_prior(t, vuln_type)
+        if fitted is None:
+            fitted = hand_set_prior(t)
+        weights.append(fitted)
     return max(weights) if weights else _DEFAULT_TOOL_WEIGHT
 
 
@@ -91,7 +111,7 @@ class ConfidenceCalibrator:
         tool_count = max(len(distinct), 1)
 
         # 1) start from the most reliable reporting tool
-        score = _detector_prior(distinct)
+        score = _detector_prior(distinct, vuln_type)
 
         # 2) cross-tool agreement raises confidence
         extra = min(tool_count - 1, self.MAX_AGREEMENT_TOOLS)
@@ -142,10 +162,21 @@ def annotate_confidence(
     for finding in findings:
         try:
             tools = finding.get("tools") or ([finding["tool"]] if finding.get("tool") else [])
-            vuln_type = finding.get("type") or finding.get("check") or finding.get("swc") or ""
+            vuln_type = finding_detector(finding)
             try:
+                fp_finding = finding
+                reported_confidence = finding.get("confidence")
+                if isinstance(reported_confidence, str):
+                    confidence_text = reported_confidence.strip().lower()
+                    try:
+                        numeric_confidence = float(confidence_text)
+                    except ValueError:
+                        numeric_confidence = {"high": 0.9, "medium": 0.7, "low": 0.5}.get(
+                            confidence_text, 0.7
+                        )
+                    fp_finding = {**finding, "confidence": numeric_confidence}
                 fp_probability = fp_scorer.filter_finding(
-                    finding, code_context=contract_source, file_path=contract_path
+                    fp_finding, code_context=contract_source, file_path=contract_path
                 ).fp_probability
             except Exception:
                 fp_probability = None

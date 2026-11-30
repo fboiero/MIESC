@@ -1,0 +1,149 @@
+{
+  "fitted": {
+    "calibration": {
+      "bins": [
+        {
+          "mean_confidence": 0.082,
+          "n": 200,
+          "precision": 0.09,
+          "range": [
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "mean_confidence": 0.1287,
+          "n": 53,
+          "precision": 0.0943,
+          "range": [
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "mean_confidence": 0.2684,
+          "n": 44,
+          "precision": 0.6591,
+          "range": [
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "mean_confidence": 0.3492,
+          "n": 51,
+          "precision": 0.6471,
+          "range": [
+            0.3,
+            0.4
+          ]
+        },
+        {
+          "mean_confidence": 0.4422,
+          "n": 81,
+          "precision": 0.4938,
+          "range": [
+            0.4,
+            0.5
+          ]
+        },
+        {
+          "mean_confidence": 0.5371,
+          "n": 93,
+          "precision": 0.7419,
+          "range": [
+            0.5,
+            0.6
+          ]
+        },
+        {
+          "mean_confidence": 0.6176,
+          "n": 42,
+          "precision": 0.4762,
+          "range": [
+            0.6,
+            0.7
+          ]
+        }
+      ],
+      "ece": 0.1152
+    },
+    "thresholds": [
+      {
+        "kept": 564,
+        "precision": 0.3794,
+        "recall": 1.0,
+        "threshold": 0.0
+      },
+      {
+        "kept": 135,
+        "precision": 0.6593,
+        "recall": 0.4159,
+        "threshold": 0.5
+      },
+      {
+        "kept": 0,
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 0.7
+      }
+    ]
+  },
+  "generated_at": "2023-11-14T22:13:20Z",
+  "hand_set": {
+    "calibration": {
+      "bins": [
+        {
+          "mean_confidence": 0.4662,
+          "n": 158,
+          "precision": 0.3038,
+          "range": [
+            0.4,
+            0.5
+          ]
+        },
+        {
+          "mean_confidence": 0.54,
+          "n": 225,
+          "precision": 0.3333,
+          "range": [
+            0.5,
+            0.6
+          ]
+        },
+        {
+          "mean_confidence": 0.6,
+          "n": 181,
+          "precision": 0.5028,
+          "range": [
+            0.6,
+            0.7
+          ]
+        }
+      ],
+      "ece": 0.1591
+    },
+    "thresholds": [
+      {
+        "kept": 564,
+        "precision": 0.3794,
+        "recall": 1.0,
+        "threshold": 0.0
+      },
+      {
+        "kept": 406,
+        "precision": 0.4089,
+        "recall": 0.7757,
+        "threshold": 0.5
+      },
+      {
+        "kept": 0,
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 0.7
+      }
+    ]
+  },
+  "n_findings": 564,
+  "positives": 214
+}
