@@ -23,8 +23,11 @@ def _poc(tmp_path, body):
 
 
 def test_parse_poc_header_extracts_fields(tmp_path):
-    p = _poc(tmp_path, f"// Lost : ~$6.3m\n// Vulnerable Contract : {ADDR}\n"
-                       'vm.createSelectFork("arbitrum", 166_873_291);\n')
+    p = _poc(
+        tmp_path,
+        f"// Lost : ~$6.3m\n// Vulnerable Contract : {ADDR}\n"
+        'vm.createSelectFork("arbitrum", 166_873_291);\n',
+    )
     row = bd.parse_poc_header(p)
     assert row["poc"] == "2024-01/Gamma_exp.sol"
     assert row["chain_id"] == 42161
@@ -37,8 +40,11 @@ def test_parse_poc_header_returns_none_without_fork(tmp_path):
 
 
 def test_parse_poc_header_accepts_explorer_url(tmp_path):
-    p = _poc(tmp_path, f"// Vulnerable Contract : https://etherscan.io/address/{ADDR}\n"
-                       'vm.createSelectFork("mainnet", 1);\n')
+    p = _poc(
+        tmp_path,
+        f"// Vulnerable Contract : https://etherscan.io/address/{ADDR}\n"
+        'vm.createSelectFork("mainnet", 1);\n',
+    )
     assert bd.parse_poc_header(p)["victim_address"] == ADDR
 
 
@@ -65,8 +71,9 @@ def test_labels_resolve_in_candidates():
 
 
 def test_per_class_recall_wilson():
-    rows = [{"class": "reentrancy", "status": s}
-            for s in ("hit", "hit", "hit", "miss", "no_source")]
+    rows = [
+        {"class": "reentrancy", "status": s} for s in ("hit", "hit", "hit", "miss", "no_source")
+    ]
     st = ev.per_class_recall(rows)["reentrancy"]
     assert (st["labeled"], st["evaluable"], st["hits"], st["recall"]) == (5, 4, 3, 0.75)
     assert st["wilson95"] == list(ev.wilson_ci(3, 4))
