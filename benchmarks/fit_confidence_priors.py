@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Fit per-tool / per-detector confidence priors from SmartBugs-curated outcomes.
 
-Runs the in-process SmartBugs detector engine (the same detectors used by
-``smartbugs_evaluation.py``) over the curated dataset, labels each finding
+Runs the SmartBugs detector adapter over the curated dataset, labels each finding
 TP (finding category == the contract's ground-truth category directory) or FP,
 and fits Beta-smoothed precision priors shrunk toward the hand-set prior.
 
 Evaluation is K-fold cross-validated with contracts assigned to folds by a
-stable hash, so held-out scores never see their own labels. Outputs:
+stable hash, so held-out scores never see their own labels. Scores use the
+production confidence annotator with the contract source and path. Outputs:
 
 - ``miesc/data/confidence/priors.json``   (shipped in the wheel)
 - ``benchmarks/results/confidence_priors_report.json`` + ``.md`` (ECE,
@@ -17,7 +17,8 @@ Only tools runnable in-process are fit (currently ``smartbugs_detector``).
 Slither/Aderyn etc. keep their hand-set priors until outcomes are added.
 
 Reproducible: no wall-clock input; the timestamp comes from SOURCE_DATE_EPOCH
-(default 0). Usage: ``python benchmarks/fit_confidence_priors.py [--check]``.
+(default 0) and is ignored by ``--check``.
+Usage: ``python benchmarks/fit_confidence_priors.py [--check]``.
 """
 
 from __future__ import annotations
@@ -28,13 +29,16 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
+from itertools import groupby
 from pathlib import Path
 from typing import Dict, List, Optional
+from unittest.mock import patch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from miesc.core import confidence as conf  # noqa: E402
+from miesc.core import confidence_priors  # noqa: E402
 from miesc.core.confidence_priors import detector_key, normalize_tool  # noqa: E402
 
 DATASET = PROJECT_ROOT / "benchmarks" / "datasets" / "smartbugs-curated" / "dataset"
@@ -46,29 +50,26 @@ SHRINK = 10.0  # pseudo-observations pulling toward the hand-set prior
 MIN_DETECTOR_N = 5  # min findings for a per-detector prior
 BINS = 10
 THRESHOLDS = (0.0, 0.5, 0.7)
-TOOL = "smartbugs_detector"
 
 
 def collect_outcomes() -> List[Dict]:
-    """One record per finding: contract, tool, check, tp (0/1)."""
-    from miesc.detectors.smartbugs_detectors import SmartBugsDetectorEngine
+    """Keep each adapter finding intact alongside its contract and label."""
+    from miesc.adapters.smartbugs_detector_adapter import SmartBugsDetectorAdapter
 
-    engine = SmartBugsDetectorEngine()
+    adapter = SmartBugsDetectorAdapter()
     rows: List[Dict] = []
     for path in sorted(DATASET.glob("*/*.sol")):
         rel = path.relative_to(DATASET).as_posix()
         truth = path.parent.name
-        try:
-            findings = engine.analyze_file(path)
-        except Exception:
-            continue
-        for f in findings:
+        result = adapter.analyze(str(path))
+        if not result["success"]:
+            raise RuntimeError(f"SmartBugs analysis failed for {rel}: {result['error']}")
+        for finding in result["findings"]:
             rows.append(
                 {
                     "contract": rel,
-                    "tool": TOOL,
-                    "check": f.title,
-                    "tp": int(f.category == truth),
+                    "finding": finding,
+                    "tp": int(finding["category"] == truth),
                 }
             )
     return rows
@@ -78,20 +79,20 @@ def fold_of(contract: str, folds: int = FOLDS) -> int:
     return int(hashlib.sha1(contract.encode()).hexdigest(), 16) % folds
 
 
-def hand_prior(tool: str) -> float:
-    return conf._TOOL_WEIGHTS.get(tool, conf._DEFAULT_TOOL_WEIGHT)
-
-
 def fit(rows: List[Dict]) -> Dict:
     """Beta-smoothed precision, shrunk toward the hand-set prior."""
     by_tool: Dict[str, List[int]] = {}
     by_det: Dict[str, List[int]] = {}
     for r in rows:
-        by_tool.setdefault(normalize_tool(r["tool"]), []).append(r["tp"])
-        by_det.setdefault(detector_key(r["tool"], r["check"]), []).append(r["tp"])
+        finding = r["finding"]
+        tool = finding["tool"]
+        check = conf.finding_detector(finding)
+        by_tool.setdefault(normalize_tool(tool), []).append(r["tp"])
+        if check:
+            by_det.setdefault(detector_key(tool, check), []).append(r["tp"])
     tools = {}
     for t, v in by_tool.items():
-        p0 = hand_prior(t)
+        p0 = conf.hand_set_prior(t)
         tools[t] = round((sum(v) + SHRINK * p0) / (len(v) + SHRINK), 4)
     detectors = {}
     for k, v in by_det.items():
@@ -102,21 +103,23 @@ def fit(rows: List[Dict]) -> Dict:
     return {"tools": dict(sorted(tools.items())), "detectors": dict(sorted(detectors.items()))}
 
 
-def score(table: Optional[Dict], row: Dict) -> float:
-    """Score a finding with the real calibrator, using ``table`` (None = hand-set)."""
-    original = conf.fitted_prior
-
-    def lookup(tool: str, check: str = ""):
-        if table is None:
-            return None
-        v = table["detectors"].get(detector_key(tool, check)) if check else None
-        return v if v is not None else table["tools"].get(normalize_tool(tool))
-
-    conf.fitted_prior = lookup
-    try:
-        return conf.ConfidenceCalibrator().calibrate([row["tool"]], row["check"]).score
-    finally:
-        conf.fitted_prior = original
+def score(table: Optional[Dict], rows: List[Dict]) -> List[float]:
+    """Score adapter findings with a fold's fitted table or the hand-set priors."""
+    scores: List[float] = []
+    with patch.object(confidence_priors, "load_fitted_priors", return_value=table or {}):
+        for contract, group in groupby(rows, key=lambda row: row["contract"]):
+            path = DATASET / contract
+            findings = [row["finding"].copy() for row in group]
+            conf.annotate_confidence(
+                findings,
+                contract_source=path.read_text(encoding="utf-8"),
+                contract_path=path.relative_to(PROJECT_ROOT).as_posix(),
+            )
+            for finding in findings:
+                if "confidence_level" not in finding:
+                    raise RuntimeError(f"Confidence annotation failed for {contract}")
+                scores.append(finding["confidence"])
+    return scores
 
 
 def ece(scores: List[float], labels: List[int], bins: int = BINS) -> Dict:
@@ -163,10 +166,9 @@ def cross_validate(rows: List[Dict]) -> Dict:
         train = [r for r in rows if fold_of(r["contract"]) != k]
         test = [r for r in rows if fold_of(r["contract"]) == k]
         table = fit(train)
-        for r in test:
-            fitted_s.append(score(table, r))
-            hand_s.append(score(None, r))
-            labels.append(r["tp"])
+        fitted_s.extend(score(table, test))
+        hand_s.extend(score(None, test))
+        labels.extend(r["tp"] for r in test)
     return {
         "n_findings": len(labels),
         "positives": sum(labels),
@@ -191,7 +193,8 @@ def render_md(report: Dict) -> str:
         "# Confidence prior fit — SmartBugs-curated",
         "",
         f"Findings: {report['n_findings']} ({report['positives']} TP), {FOLDS}-fold CV by contract hash.",
-        "Labels are category-level (finding category == contract's directory). Only `smartbugs_detector` is fit.",
+        "Labels are category-level (finding category == contract's directory).",
+        "Scores come from the production confidence annotator on `smartbugs-detector` output.",
         "",
         "| priors | held-out ECE |",
         "|---|---|",
@@ -203,7 +206,7 @@ def render_md(report: Dict) -> str:
         "| min-confidence | hand-set P | hand-set R | fitted P | fitted R |",
         "|---|---|---|---|---|",
     ]
-    for h, f in zip(report["hand_set"]["thresholds"], report["fitted"]["thresholds"]):
+    for h, f in zip(report["hand_set"]["thresholds"], report["fitted"]["thresholds"], strict=True):
         lines.append(
             f"| {h['threshold']} | {h['precision']} | {h['recall']} | {f['precision']} | {f['recall']} |"
         )
@@ -234,21 +237,26 @@ def main() -> int:
     doc = {
         "schema_version": SCHEMA_VERSION,
         "version": f"smartbugs-curated-{len(rows)}f-k{FOLDS}",
-        "generated_at": timestamp(),
         "source": "benchmarks/fit_confidence_priors.py on SmartBugs-curated",
         "shrinkage": SHRINK,
         "n_findings": len(rows),
         **table,
     }
-    text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     if args.check:
-        ok = PRIORS_PATH.exists() and PRIORS_PATH.read_text() == text
+        try:
+            shipped = json.loads(PRIORS_PATH.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            shipped = None
+        if isinstance(shipped, dict):
+            shipped.pop("generated_at", None)
+        ok = shipped == doc
         print("priors.json up to date" if ok else "priors.json DIFFERS from a fresh fit")
         return 0 if ok else 1
 
-    PRIORS_PATH.write_text(text)
+    doc["generated_at"] = timestamp()
     report = cross_validate(rows)
     report["generated_at"] = doc["generated_at"]
+    PRIORS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     (REPORT_DIR / "confidence_priors_report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n"

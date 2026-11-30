@@ -3,14 +3,18 @@
 import json
 from importlib import resources
 from pathlib import Path
+from types import SimpleNamespace
 
 import miesc.core.confidence as conf
+from miesc.adapters.smartbugs_detector_adapter import SmartBugsDetectorAdapter
 from miesc.core.confidence_priors import (
     detector_key,
     fitted_prior,
     load_fitted_priors,
     normalize_tool,
 )
+from miesc.detectors.smartbugs_detectors import Severity, SmartBugsFinding
+from miesc.ml.fp_filter import FalsePositiveFilter
 
 
 def _raw():
@@ -62,6 +66,39 @@ def test_calibrator_uses_fitted_prior(monkeypatch):
 def test_calibrator_falls_back_to_hand_set_when_not_fitted():
     score = conf.ConfidenceCalibrator().calibrate(["slither"], "x").score
     assert score == round(conf._TOOL_WEIGHTS["slither"], 2)
+
+
+def test_calibrator_normalizes_tool_for_hand_set_prior(monkeypatch):
+    monkeypatch.setattr(conf, "fitted_prior", lambda tool, check="": None)
+    calibrator = conf.ConfidenceCalibrator()
+    expected = conf._TOOL_WEIGHTS["smartbugs_detector"]
+    assert calibrator.calibrate([" SmartBugs-Detector "]).score == expected
+    assert calibrator.calibrate(["smartbugs_detector"]).score == expected
+
+
+def test_annotate_confidence_uses_smartbugs_detector_prior(monkeypatch):
+    adapter = SmartBugsDetectorAdapter()
+    detector_finding = SmartBugsFinding(
+        title="Reentrancy Vulnerability",
+        description="A reported reentrancy finding",
+        severity=Severity.HIGH,
+        category="reentrancy",
+    )
+    monkeypatch.setattr(adapter.engine, "analyze", lambda source: [detector_finding])
+    monkeypatch.setattr(
+        FalsePositiveFilter,
+        "filter_finding",
+        lambda *args, **kwargs: SimpleNamespace(fp_probability=0.0),
+    )
+    output = adapter.analyze_source("contract Example {}")
+    assert output["success"]
+    (finding,) = output["findings"]
+    conf.annotate_confidence(output["findings"])
+
+    data = _raw()
+    key = "smartbugs_detector::reentrancy vulnerability"
+    assert finding["confidence"] == round(data["detectors"][key], 2)
+    assert finding["confidence"] != round(data["tools"]["smartbugs_detector"], 2)
 
 
 def test_priors_declared_in_package_data():
