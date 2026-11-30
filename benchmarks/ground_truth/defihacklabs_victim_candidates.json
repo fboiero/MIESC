@@ -1,0 +1,1806 @@
+{
+ "defihacklabs_commit": "2c99b565ae24ea2006adf181da20c4419b3edc30",
+ "count": 225,
+ "candidates": [
+  {
+   "poc": "2021-02/Yearn_ydai_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 11792183,
+   "victim_address": "0xACd43E627e64355f1861cEC6d3a6688B31a6F952",
+   "loss": "~11M US$"
+  },
+  {
+   "poc": "2021-05/Spartan_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 7048832,
+   "victim_address": "0x3de669c4f1f167a8afbc9993e4753b84b576426f",
+   "loss": "$30.5M"
+  },
+  {
+   "poc": "2021-08/Popsicle_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 12955000,
+   "victim_address": "0xc4ff55a4329f84f9Bf0F5619998aB570481EBB48",
+   "loss": "20M USD"
+  },
+  {
+   "poc": "2022-03/Agave_exp.sol",
+   "chain": "gnosis",
+   "chain_id": 100,
+   "block": 21120283,
+   "victim_address": "0x207E9def17B4bd1045F5Af2C651c081F9FDb0842",
+   "loss": "~1.5M US$"
+  },
+  {
+   "poc": "2022-05/Novo_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 18225002,
+   "victim_address": "0xa0787daad6062349f63b7c228cbfd5d8a3db08f1",
+   "loss": null
+  },
+  {
+   "poc": "2022-08/EGD_Finance_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 20245522,
+   "victim_address": "0x34bd6dba456bc31c2b3393e499fa10bed32a9370",
+   "loss": "~36,044 US$"
+  },
+  {
+   "poc": "2022-09/BXH_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21727289,
+   "victim_address": "0x27539b1dee647b38e1b987c41c5336b1a8dce663",
+   "loss": "40085 USDT"
+  },
+  {
+   "poc": "2022-09/NewFreeDAO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21140434,
+   "victim_address": "0x8b068e22e9a4a9bca3c321e0ec428abf32691d1e",
+   "loss": "4481 BNB (~125M US$)"
+  },
+  {
+   "poc": "2022-09/ROI_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21143795,
+   "victim_address": "0xe48b75dc1b131fd3a8364b0580f76efd04cf6e9c",
+   "loss": "157.98 BNB (~44,000 US$)"
+  },
+  {
+   "poc": "2022-10/ATK_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 22102838,
+   "victim_address": "0x9cb928bf50ed220ac8f703bce35be5ce7f56c99c",
+   "loss": "~127K BUSDT"
+  },
+  {
+   "poc": "2022-10/BEGO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 22315679,
+   "victim_address": "0xc342774492b54ce5F8ac662113ED702Fc1b34972",
+   "loss": "~12 WBNB"
+  },
+  {
+   "poc": "2022-10/BabySwap_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21811979,
+   "victim_address": "0x5c9f1A9CeD41cCC5DcecDa5AFC317b72f1e49636",
+   "loss": null
+  },
+  {
+   "poc": "2022-10/Carrot_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 22055611,
+   "victim_address": "0xcFF086EaD392CcB39C49eCda8C974ad5238452aC",
+   "loss": "// Attacker : 0xd11a93a8db5f8d3fb03b88b4b24c3ed01b8a411c"
+  },
+  {
+   "poc": "2022-10/EFLeverVault_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15746199,
+   "victim_address": "0xe39fd820b58f83205db1d9225f28105971c3d309",
+   "loss": "~750 ETH"
+  },
+  {
+   "poc": "2022-10/HEALTH_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 22337425,
+   "victim_address": "0x32B166e082993Af6598a89397E82e123ca44e74E",
+   "loss": "~16.64 BNB"
+  },
+  {
+   "poc": "2022-10/HPAY_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 22280853,
+   "victim_address": "0xe9bc03ef08e991a99f1bd095a8590499931dcc30",
+   "loss": "~115 BNB"
+  },
+  {
+   "poc": "2022-10/MEVa47b_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15741332,
+   "victim_address": "0x00000000000a47b1298f18cf67de547bbe0d723f",
+   "loss": "~187.75 WETH"
+  },
+  {
+   "poc": "2022-10/Market_exp.sol",
+   "chain": "polygon",
+   "chain_id": 137,
+   "block": 34716800,
+   "victim_address": "0x3dC7E6FF0fB79770FA6FB05d1ea4deACCe823943",
+   "loss": "$180k"
+  },
+  {
+   "poc": "2022-10/OlympusDao_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15794363,
+   "victim_address": "0x007FE7c498A2Cf30971ad8f2cbC36bd14Ac51156",
+   "loss": "~$292K (30,437 OHM)"
+  },
+  {
+   "poc": "2022-10/RES_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21948016,
+   "victim_address": "0xeccd8b08ac3b587b7175d40fb9c60a20990f8d21",
+   "loss": "290,671 USDT"
+  },
+  {
+   "poc": "2022-10/RL_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21794289,
+   "victim_address": "0x4bbfae575dd47bcfd5770ab4bc54eb83db088888",
+   "loss": null
+  },
+  {
+   "poc": "2022-10/RabbyWallet_SwapRouter_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15724451,
+   "victim_address": "0x6eb211caf6d304a76efe37d9abdfaddc2d4363d1",
+   "loss": "~200,000 US$"
+  },
+  {
+   "poc": "2022-10/TeamFinance_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15837893,
+   "victim_address": "0x48d118c9185e4dbafe7f3813f8f29ec8a6248359",
+   "loss": "Multiple Tokens ~$15.8M US$"
+  },
+  {
+   "poc": "2022-10/Templedao_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15725066,
+   "victim_address": "0xd2869042e12a3506100af1d192b5b04d65137941",
+   "loss": "$~2.3M"
+  },
+  {
+   "poc": "2022-10/TransitSwap_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 21816545,
+   "victim_address": "0x8785bb8deAE13783b24D7aFE250d42eA7D7e9d72",
+   "loss": "over $21 Million"
+  },
+  {
+   "poc": "2022-10/ULME_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 22476695,
+   "victim_address": "0xAE975a25646E6eB859615d0A147B909c13D31FEd",
+   "loss": "~250k US$ which resulted in ~50k profit"
+  },
+  {
+   "poc": "2022-10/Uerii_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15767837,
+   "victim_address": "0x418c24191ae947a78c99fdc0e45a1f96afb254be",
+   "loss": "~2,5K USDC"
+  },
+  {
+   "poc": "2022-10/XaveFinance_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15704736,
+   "victim_address": "0x8f9036732b9aa9b82D8F35e54B71faeb2f573E2F",
+   "loss": "100,000,000,000,000 RNBW"
+  },
+  {
+   "poc": "2022-11/MEV_0ad8_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 15926096,
+   "victim_address": "0x0ad8229d4bc84135786ae752b9a9d53392a8afd4",
+   "loss": null
+  },
+  {
+   "poc": "2022-12/DFS_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 24349821,
+   "victim_address": "0x2B806e6D78D8111dd09C58943B9855910baDe005",
+   "loss": "~1,450 US$"
+  },
+  {
+   "poc": "2022-12/JAY_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 16288199,
+   "victim_address": "0xf2919d1d80aff2940274014bef534f7791906ff2",
+   "loss": "~15.32 ETH"
+  },
+  {
+   "poc": "2022-12/MEVbot_0x28d9_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 16157843,
+   "victim_address": "0x28d949fdfb5d9ea6b604fa6fee3d6548ea779f17",
+   "loss": "~1300 $USDC"
+  },
+  {
+   "poc": "2023-01/BEVO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 25230702,
+   "victim_address": "0xc6cb12df4520b7bf83f64c79c585b8462e18b6aa",
+   "loss": null
+  },
+  {
+   "poc": "2023-01/BRA_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 24655771,
+   "victim_address": "0x449fea37d339a11efe1b181e5d5462464bba3752",
+   "loss": "819 BNB (~224K US$)"
+  },
+  {
+   "poc": "2023-01/TINU_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 16489408,
+   "victim_address": "0x2d0e64b6bf13660a4c0de42a0b88144a7c10991f",
+   "loss": null
+  },
+  {
+   "poc": "2023-01/ThoreumFinance_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 24913171,
+   "victim_address": "0xce1b3e5087e8215876af976032382dd338cf8401",
+   "loss": "~2000 BNB (6 BNB in this tx)"
+  },
+  {
+   "poc": "2023-01/Upswing_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 16433820,
+   "victim_address": "0x35a254223960c18B69C0526c46B013D022E93902",
+   "loss": "~22 ETH"
+  },
+  {
+   "poc": "2023-05/BabyDogeCoin_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 28593354,
+   "victim_address": "0xc748673057861a797275cd8a068abb95a902e8de",
+   "loss": "~7.5M USD$"
+  },
+  {
+   "poc": "2023-05/Bitpaidio_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 28176675,
+   "victim_address": "0x9d6d817ea5d4a69ff4c4509bea8f9b2534cec108",
+   "loss": "~30K US$"
+  },
+  {
+   "poc": "2023-05/ERC20TokenBank_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17376906,
+   "victim_address": "0x765b8d7cd8ff304f796f4b6fb1bcf78698333f6d",
+   "loss": "~111K USD$"
+  },
+  {
+   "poc": "2023-05/LFI_exp.sol",
+   "chain": "polygon",
+   "chain_id": 137,
+   "block": 43025776,
+   "victim_address": "0xfc604b6fd73a1bc60d31be111f798dd0d4137812",
+   "loss": "~36K USD$"
+  },
+  {
+   "poc": "2023-05/LW_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 28133285,
+   "victim_address": "0x7b8c378df8650373d82ceb1085a18fe34031784f",
+   "loss": "~50K US$"
+  },
+  {
+   "poc": "2023-05/NOON_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17366979,
+   "victim_address": "0x6feac5f3792065b21f85bc118d891b33e0673bd8",
+   "loss": "~2K USD$"
+  },
+  {
+   "poc": "2023-05/SELLC02_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 28187317,
+   "victim_address": "0xeaf83465025b4bf9020fdf9ea5fb6e71dc8a0779",
+   "loss": "unclear US$"
+  },
+  {
+   "poc": "2023-05/SELLC_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 28092673,
+   "victim_address": "0x274b3e185c9c8f4ddef79cb9a8dc0d94f73a7675",
+   "loss": "~95K US$"
+  },
+  {
+   "poc": "2023-06/ARA_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29214010,
+   "victim_address": "0x7ba5dd9bb357afa2231446198c75bac17cefcda9",
+   "loss": "~125K USD$"
+  },
+  {
+   "poc": "2023-06/BabyDogeCoin02_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29295010,
+   "victim_address": "0xc748673057861a797275CD8A068AbB95A902e8de",
+   "loss": "~100K USD$"
+  },
+  {
+   "poc": "2023-06/CompounderFinance_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17426064,
+   "victim_address": "0xaf274e912243b19b882f02d731dacd7cd13072d0",
+   "loss": "~27,174K USD$"
+  },
+  {
+   "poc": "2023-06/Contract_0x7657_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17511178,
+   "victim_address": "0x76577603f99eae8320f70b410a350a83d744cb77",
+   "loss": "~1300 $USDC"
+  },
+  {
+   "poc": "2023-06/DDCoin_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 28714107,
+   "victim_address": "0xb3a636ac4c271e6cd962cad98eae9cf71f5a49c8",
+   "loss": "~300K USD$"
+  },
+  {
+   "poc": "2023-06/MIMSpell_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17521638,
+   "victim_address": "0xa5564a2d1190a141cac438c9fde686ac48a18a79",
+   "loss": "~17K USD$"
+  },
+  {
+   "poc": "2023-06/MyAi_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29554344,
+   "victim_address": "0xdb103fd28ca4b18115f5ce908baaeed7e0f1f101",
+   "loss": "~10 $BNB"
+  },
+  {
+   "poc": "2023-06/Pawnfi_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17496619,
+   "victim_address": "0x85018CF6F53c8bbD03c3137E71F4FCa226cDa92C",
+   "loss": "~$820K"
+  },
+  {
+   "poc": "2023-06/SELLC03_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29005754,
+   "victim_address": "0x84Be9475051a08ee5364fBA44De7FE83a5eCC4f1",
+   "loss": "unclear US$"
+  },
+  {
+   "poc": "2023-06/SHIDO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29365171,
+   "victim_address": "0xa963ee460cf4b474c35ded8fff91c4ec011fb640",
+   "loss": "~230K US$"
+  },
+  {
+   "poc": "2023-06/STRAC_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29474566,
+   "victim_address": "0x1f90bdeb5674833868ee9b36707b929024e7a513",
+   "loss": "~13 $ETH"
+  },
+  {
+   "poc": "2023-06/Sturdy_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17460609,
+   "victim_address": "0x9f72dc67cec672bb99e3d02cbea0a21536a2b657",
+   "loss": "~800K USD$"
+  },
+  {
+   "poc": "2023-06/Themis_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 105524523,
+   "victim_address": "0x75f805e2fb248462e7817f0230b36e9fae0280fc",
+   "loss": "~370K USD$"
+  },
+  {
+   "poc": "2023-07/ApeDAO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30072293,
+   "victim_address": "0xb47955b5b7eaf49c815ebc389850eb576c460092",
+   "loss": "~7K USD$"
+  },
+  {
+   "poc": "2023-07/ArcadiaFi_exp.sol",
+   "chain": "optimism",
+   "chain_id": 10,
+   "block": 106676494,
+   "victim_address": "0x13c0ef5f1996b4f119e9d6c32f5e23e8dc313109",
+   "loss": "~400K USD$"
+  },
+  {
+   "poc": "2023-07/AzukiDAO_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17593308,
+   "victim_address": "0x8189afbe7b0e81dae735ef027cd31371b3974feb",
+   "loss": "~$69K"
+  },
+  {
+   "poc": "2023-07/BNO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30056629,
+   "victim_address": "0xdca503449899d5649d32175a255a8835a03e4006",
+   "loss": "~$505K"
+  },
+  {
+   "poc": "2023-07/Bamboo_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29668034,
+   "victim_address": "0xed56784bc8f2c036f6b0d8e04cb83c253e4a6a94",
+   "loss": "~200BNB"
+  },
+  {
+   "poc": "2023-07/Bao_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17620870,
+   "victim_address": "0xb0f8fe96b4880adbdede0ddf446bd1e7ef122c4e",
+   "loss": "~46K USD$"
+  },
+  {
+   "poc": "2023-07/CIVNFT_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17649875,
+   "victim_address": "0xf169bd68ed72b2fdc3c9234833197171aa000580",
+   "loss": "~180K USD$"
+  },
+  {
+   "poc": "2023-07/Civfund_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17646141,
+   "victim_address": "0x7caec5e4a3906d0919895d113f7ed9b3a0cbf826",
+   "loss": "~165K USD$"
+  },
+  {
+   "poc": "2023-07/Conic02_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17743470,
+   "victim_address": "0x369cbc5c6f139b1132d3b91b87241b37fc5b971f",
+   "loss": "~934K USD$"
+  },
+  {
+   "poc": "2023-07/Conic_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17740954,
+   "victim_address": "0xbb787d6243a8d450659e09ea6fd82f1c859691e9",
+   "loss": "~3.25M USD$"
+  },
+  {
+   "poc": "2023-07/FFIST_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30113117,
+   "victim_address": "0x80121da952a74c06adc1d7f85a237089b57af347",
+   "loss": "~110K USD$"
+  },
+  {
+   "poc": "2023-07/GYMNET_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30448986,
+   "victim_address": "0x6b869795937dd2b6f4e03d5a0ffd07a8ad8c095b",
+   "loss": "Unclear"
+  },
+  {
+   "poc": "2023-07/Libertify_exp.sol",
+   "chain": "polygon",
+   "chain_id": 137,
+   "block": 44941584,
+   "victim_address": "0x9c80a455ecaca7025a45f5fa3b85fd6a462a447b",
+   "loss": "~452K USD$"
+  },
+  {
+   "poc": "2023-07/MintoFinance_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30214253,
+   "victim_address": "0xdbf1c56b2ad121fe705f9b68225378aa6784f3e5",
+   "loss": "~9k US$"
+  },
+  {
+   "poc": "2023-07/NewFi_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30043573,
+   "victim_address": "0xb8dc09eec82cab2e86c7edc8dd5882dd92d22411",
+   "loss": "~31K USD$"
+  },
+  {
+   "poc": "2023-07/Palmswap_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30248637,
+   "victim_address": "0xd990094a611c3de34664dd3664ebf979a1230fc1",
+   "loss": "~$900K"
+  },
+  {
+   "poc": "2023-07/Platypus02_exp.sol",
+   "chain": "avalanche",
+   "chain_id": 43114,
+   "block": 32470736,
+   "victim_address": "0x9c80a455ecaca7025a45f5fa3b85fd6a462a447b",
+   "loss": "~51K USD$"
+  },
+  {
+   "poc": "2023-07/RodeoFinance_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 110043452,
+   "victim_address": "0xf3721d8a2c051643e06bf2646762522fa66100da",
+   "loss": "~472 Ether (~$888K)"
+  },
+  {
+   "poc": "2023-07/SUT_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30165901,
+   "victim_address": "0xf075c5c7ba59208c0b9c41afccd1f60da9ec9c37",
+   "loss": "~8K USD$"
+  },
+  {
+   "poc": "2023-07/Utopia_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 30119396,
+   "victim_address": "0xb1da08c472567eb0ec19639b1822f578d39f3333",
+   "loss": "~$119K"
+  },
+  {
+   "poc": "2023-07/WGPT_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 29891709,
+   "victim_address": "0x1f415255f7e2a8546559a553e962de7bc60d7942",
+   "loss": "~80K USD$"
+  },
+  {
+   "poc": "2023-08/Balancer_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18004651,
+   "victim_address": "0x9210f1204b5a24742eba12f710636d76240df3d0",
+   "loss": "~2M"
+  },
+  {
+   "poc": "2023-08/CurveBurner_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17823542,
+   "victim_address": "0x786b374b5eef874279f4b7b4de16940e57301a58",
+   "loss": "~$36k USD$"
+  },
+  {
+   "poc": "2023-08/EHIVE_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17690497,
+   "victim_address": "0x4ae2cd1f5b8806a973953b76f9ce6d5fab9cdcfd",
+   "loss": "~$15K"
+  },
+  {
+   "poc": "2023-08/EarningFram_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17875885,
+   "victim_address": "0x863e572b215fd67c855d973f870266cf827aea5e",
+   "loss": "~286K USD$"
+  },
+  {
+   "poc": "2023-08/Exactly_exp.sol",
+   "chain": "optimism",
+   "chain_id": 10,
+   "block": 108375557,
+   "victim_address": "0x16748cb753a68329ca2117a7647aa590317ebf41",
+   "loss": "~$7M USD$"
+  },
+  {
+   "poc": "2023-08/Leetswap_exp.sol",
+   "chain": "base",
+   "chain_id": 8453,
+   "block": 2031746,
+   "victim_address": "0x94dac4a3ce998143aa119c05460731da80ad90cf",
+   "loss": "~630K USD$"
+  },
+  {
+   "poc": "2023-08/Zunami_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 17908949,
+   "victim_address": "0xb40b6608b2743e691c9b54ddbdee7bf03cd79f1c",
+   "loss": "~2M USD$"
+  },
+  {
+   "poc": "2023-09/0x0DEX_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18115707,
+   "victim_address": "0x29d2bcf0d70f95ce16697e645e2b76d218d66109",
+   "loss": "~$61K"
+  },
+  {
+   "poc": "2023-09/BFCToken_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 31599443,
+   "victim_address": "0x595eac4a0ce9b7175a99094680fbe55a774b5464",
+   "loss": "~$38K"
+  },
+  {
+   "poc": "2023-09/CEXISWAP_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18182605,
+   "victim_address": "0xb8a5890d53df78dee6182a6c0968696e827e3305",
+   "loss": "~30K USD$"
+  },
+  {
+   "poc": "2023-09/DAppSocial_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18048982,
+   "victim_address": "0x319ec3ad98cf8b12a8be5719fec6e0a9bb1ad0d1",
+   "loss": "~$16K"
+  },
+  {
+   "poc": "2023-09/FireBirdPair_exp.sol",
+   "chain": "polygon",
+   "chain_id": 137,
+   "block": 48149138,
+   "victim_address": "0x5e9cd0861f927adeccfeb2c0124879b277dd66ac",
+   "loss": "~8536 MATIC (This tx exploit 3211 MATIC)"
+  },
+  {
+   "poc": "2023-09/Kub_Split_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 32021100,
+   "victim_address": "0xc98e183d2e975f0567115cb13af893f0e3c0d0bd",
+   "loss": "~78K USD$"
+  },
+  {
+   "poc": "2023-09/XSDWETHpool_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 32086901,
+   "victim_address": "0xfadda925e10d07430f5d7461689fd90d3d81bb48",
+   "loss": "~ 56.9 BNB"
+  },
+  {
+   "poc": "2023-09/uniclyNFT_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18133171,
+   "victim_address": "0xd3c41c85be295607e8ea5c58487ec5894300ee67",
+   "loss": "1 NFT (ID: 4689)"
+  },
+  {
+   "poc": "2023-10/Astrid_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18448167,
+   "victim_address": "0xbAa87546cF87b5De1b0b52353A86792D40b8BA70",
+   "loss": "~228591 USD$"
+  },
+  {
+   "poc": "2023-10/BH_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 32512073,
+   "victim_address": "0xcc61cc9f2632314c9d452aca79104ddf680952b5",
+   "loss": "~$1.27M"
+  },
+  {
+   "poc": "2023-10/BelugaDex_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 140129166,
+   "victim_address": "0x15a024061c151045ba483e9243291dee6ee5fd8a",
+   "loss": "~$175K"
+  },
+  {
+   "poc": "2023-10/DePayRouter_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18281130,
+   "victim_address": "0xae60ac8e69414c2dc362d0e6a03af643d1d85b92",
+   "loss": "~827 USDC"
+  },
+  {
+   "poc": "2023-10/Hopelend_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18377041,
+   "victim_address": "0x53FbcADa1201A465740F2d64eCdF6FAC425f9030",
+   "loss": "~$825000 US$"
+  },
+  {
+   "poc": "2023-10/Platypus03_exp.sol",
+   "chain": "avalanche",
+   "chain_id": 43114,
+   "block": 36346397,
+   "victim_address": "0xe5c84c7630a505b6adf69b5594d0ff7fedd5f447",
+   "loss": "~2M USD$"
+  },
+  {
+   "poc": "2023-10/WiseLending_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18342120,
+   "victim_address": "0x84524baa1951247b3a2617a843e6ece915bb9674",
+   "loss": "~260K USD$"
+  },
+  {
+   "poc": "2023-10/pSeudoEth_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18305132,
+   "victim_address": "0x2033b54b6789a963a02bfcbd40a46816770f1161",
+   "loss": "~1.4 ETH"
+  },
+  {
+   "poc": "2023-11/EEE_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 33940984,
+   "victim_address": "0x0506e571aba3dd4c9d71bed479a4e6d40d95c833",
+   "loss": "~$22.8K"
+  },
+  {
+   "poc": "2023-11/KR_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 33267985,
+   "victim_address": "0x15b1ed79ca9d7955af3e169d7b323c4f1eeb5d12",
+   "loss": "~5 $ETH"
+  },
+  {
+   "poc": "2023-11/LinkDao_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 33527744,
+   "victim_address": "0x6524a5fd3fec179db3b3c1d21f700da7abe6b0de",
+   "loss": "~$30K"
+  },
+  {
+   "poc": "2023-11/MahaLend_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18544604,
+   "victim_address": "0xfd11aba71c06061f446ade4eec057179f19c23c4",
+   "loss": "~20K USD$"
+  },
+  {
+   "poc": "2023-11/Raft_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18543485,
+   "victim_address": "0x9ab6b21cdf116f611110b048987e58894786c244",
+   "loss": "~3.2 M USD$"
+  },
+  {
+   "poc": "2023-11/ShibaToken_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 33528882,
+   "victim_address": "0x13b1f2e227ca6f8e08ac80368fd637f5084f10a5",
+   "loss": "~$31K"
+  },
+  {
+   "poc": "2023-11/Token8633_9419_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 33545074,
+   "victim_address": "0x11cd2168fc420ae1375626655ab8f355f0075bd6",
+   "loss": "~$52K"
+  },
+  {
+   "poc": "2023-12/BCT_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34204710,
+   "victim_address": "0x88b3eb62e363d9f153beab49c5c2ef2e785a375a",
+   "loss": "~10.2BNB"
+  },
+  {
+   "poc": "2023-12/Bob_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34428628,
+   "victim_address": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+   "loss": "~3BNB"
+  },
+  {
+   "poc": "2023-12/CCV_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34739874,
+   "victim_address": "0x37177ccc66ef919894cef37596bbebd76e7a40b2",
+   "loss": "~3200 $BUSD"
+  },
+  {
+   "poc": "2023-12/ChannelsFinance_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34806205,
+   "victim_address": "0x93790c641d029d1cbd779d87b88f67704b6a8f4c",
+   "loss": "~320K"
+  },
+  {
+   "poc": "2023-12/Channels_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34847596,
+   "victim_address": "0xca797539f004c0f9c206678338f820ac38466d4b",
+   "loss": "~$4.4K"
+  },
+  {
+   "poc": "2023-12/DominoTT_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34141660,
+   "victim_address": "0x0dabdc92af35615443412a336344c591faed3f90",
+   "loss": "~5 $WBNB"
+  },
+  {
+   "poc": "2023-12/ElephantStatus_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34114760,
+   "victim_address": "0x8cf0a553ab3896e4832ebcc519a7a60828ab5740",
+   "loss": "~165K USD$"
+  },
+  {
+   "poc": "2023-12/FloorProtocol_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18802287,
+   "victim_address": "0xc538d17a6aacc5271be5f51b891e2e92c8187edd",
+   "loss": "~1,6M"
+  },
+  {
+   "poc": "2023-12/GoodCompound_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18759541,
+   "victim_address": "0x3d9819210a31b4961b30ef54be2aed79b9c9cd3b",
+   "loss": "~$13K (250 COMP Token)"
+  },
+  {
+   "poc": "2023-12/HNet_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34141220,
+   "victim_address": "0x0dabdc92af35615443412a336344c591faed3f90",
+   "loss": "~2.4 $WBNB"
+  },
+  {
+   "poc": "2023-12/HYPR_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18774584,
+   "victim_address": "0x40c31236b228935b0329eff066b1ad96e319595e",
+   "loss": "~200K USD$"
+  },
+  {
+   "poc": "2023-12/MAMO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34083189,
+   "victim_address": "0x5813d7818c9d8f29a9a96b00031ef576e892def4",
+   "loss": "$3.3K"
+  },
+  {
+   "poc": "2023-12/NFTTrader_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18799414,
+   "victim_address": "0xc310e760778ecbca4c65b6c559874757a4c4ece0",
+   "loss": "~3M (info from hacked.slowmist.io)"
+  },
+  {
+   "poc": "2023-12/PHIL_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 34345320,
+   "victim_address": "0x4308d314096878d3bf16c9d8db86101f70bbebf1",
+   "loss": "~2 $BNB"
+  },
+  {
+   "poc": "2023-12/TIME_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18730462,
+   "victim_address": "0x4b0e9a7da8bab813efae92a6651019b8bd6c0a29",
+   "loss": "~84.59 ETH"
+  },
+  {
+   "poc": "2023-12/Telcoin_exp.sol",
+   "chain": "polygon",
+   "chain_id": 137,
+   "block": 51546495,
+   "victim_address": "0x56bcadff30680ebb540a84d75c182a5dc61981c0",
+   "loss": "~1,24M"
+  },
+  {
+   "poc": "2024-01/Freedom_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 35123711,
+   "victim_address": "0xae3ada8787245977832c6dab2d4474d3943527ab",
+   "loss": "~74 $WBNB"
+  },
+  {
+   "poc": "2024-01/Gamma_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 166873291,
+   "victim_address": "0x1F1Ca4e8236CD13032653391dB7e9544a6ad123E",
+   "loss": "~$6.3m"
+  },
+  {
+   "poc": "2024-01/OrbitChain_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 18908049,
+   "victim_address": "0x1bf68a9d1eaee7826b3593c20a0ca93293cb489a",
+   "loss": "~81M"
+  },
+  {
+   "poc": "2024-01/Shell_MEV_0xa898_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 35273751,
+   "victim_address": "0xa898b78b7cbbabacf9d179c4c46c212c0ac66f46",
+   "loss": "~1000 $BUSD"
+  },
+  {
+   "poc": "2024-01/SocketGateway_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19021453,
+   "victim_address": "0x3a23F943181408EAC424116Af7b7790c94Cb97a5",
+   "loss": "~3.3M US$"
+  },
+  {
+   "poc": "2024-02/Babyloogn_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 36159516,
+   "victim_address": "0x971d08bba900230298add23e61e04b04226b5073",
+   "loss": "~2.24 $WBNB"
+  },
+  {
+   "poc": "2024-02/BlueberryProtocol_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19287289,
+   "victim_address": "0xffadb0bba4379dfabfb20ca6823f6ec439429ec2",
+   "loss": "~$1,400,000 USD"
+  },
+  {
+   "poc": "2024-02/DeezNutz404_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19277802,
+   "victim_address": "0xb57e874082417b66877429481473cf9fcd8e0b8a",
+   "loss": "~170K USD$"
+  },
+  {
+   "poc": "2024-02/DualPools_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 36145772,
+   "victim_address": "0x5e5e28029ef37fc97ffb763c4ac1f532bbd4c7a2",
+   "loss": "~$42000 USD"
+  },
+  {
+   "poc": "2024-02/EGGX_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19252567,
+   "victim_address": "0xFb35DE57B117FA770761C1A344784075745F84F9",
+   "loss": "~2 $ETH"
+  },
+  {
+   "poc": "2024-02/MINER_bsc_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 36111183,
+   "victim_address": "0x2ba9d4a8c41c60b71ff7df2c3f54b008644b954e",
+   "loss": "~3.5 WBNB"
+  },
+  {
+   "poc": "2024-02/Miner_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19226508,
+   "victim_address": "0x732276168b421d4792e743711e1a48172ea574a2",
+   "loss": "~140 $ETH"
+  },
+  {
+   "poc": "2024-02/ParticleTrade_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19231445,
+   "victim_address": "0xe4764f9cd8ecc9659d3abf35259638b20ac536e4",
+   "loss": "~50 $ETH"
+  },
+  {
+   "poc": "2024-02/RuggedArt_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19262234,
+   "victim_address": "0xfe380fe1db07e531e3519b9ae3ea9f7888ce20c6",
+   "loss": "~5 $ETH"
+  },
+  {
+   "poc": "2024-02/SwarmMarkets_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19286457,
+   "victim_address": "0x2b9dc65253c035eb21778cb3898eab5a0ada0cce",
+   "loss": "~7729 $DAI $USDC"
+  },
+  {
+   "poc": "2024-03/Binemon_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 36864395,
+   "victim_address": "0xe56842ed550ff2794f010738554db45e60730371",
+   "loss": "~0.2 $BNB"
+  },
+  {
+   "poc": "2024-03/ETHFIN_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 37400485,
+   "victim_address": "0x17bd2e09fa4585c15749f40bb32a6e3db58522ba",
+   "loss": "~$1.24K (2.13 BNB)"
+  },
+  {
+   "poc": "2024-03/LavaLending_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 195240642,
+   "victim_address": "0x7746872c6892bcfb4254390283719f2bd2d4da76",
+   "loss": "~340K"
+  },
+  {
+   "poc": "2024-03/SSS_exp.sol",
+   "chain": "blast",
+   "chain_id": 81457,
+   "block": 1110245,
+   "victim_address": "0xdfDCdbC789b56F99B0d0692d14DBC61906D9Deed",
+   "loss": "$4.8M"
+  },
+  {
+   "poc": "2024-03/Woofi_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 187381784,
+   "victim_address": "0xeff23b4be1091b53205e35f3afcd9c7182bf3062",
+   "loss": "~8M"
+  },
+  {
+   "poc": "2024-04/BNBX_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 38230509,
+   "victim_address": "0x389a9ae29fbe53cca7bc8b7a4d9d0a04078e1c24",
+   "loss": "~5 $ETH"
+  },
+  {
+   "poc": "2024-04/BigBangSwap_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 37740105,
+   "victim_address": "0xa45d4359246dbd523ab690bef01da06b07450030",
+   "loss": "~5k $BUSD"
+  },
+  {
+   "poc": "2024-04/MARS_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 37903299,
+   "victim_address": "0x3dC7E6FF0fB79770FA6FB05d1ea4deACCe823943",
+   "loss": ">$100k"
+  },
+  {
+   "poc": "2024-04/OpenLeverage2_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 37470328,
+   "victim_address": "0xf436f8fe7b26d87eb74e5446acec2e8ad4075e47",
+   "loss": "~234K"
+  },
+  {
+   "poc": "2024-04/SATX_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 37914434,
+   "victim_address": "0xFd80a436dA2F4f4C42a5dBFA397064CfEB7D9508",
+   "loss": "~999M US$"
+  },
+  {
+   "poc": "2024-04/WSM_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 37569860,
+   "victim_address": "0xc0afd0e40bb3dcaebd9451aa5c319b745bf792b4",
+   "loss": "2_517_438_179_912_631_607_253_979 WSM \u2248 18K"
+  },
+  {
+   "poc": "2024-04/XBridge_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19723701,
+   "victim_address": "0x354cca2f55dde182d36fe34d673430e226a3cb8c",
+   "loss": "~$1.6M(https://debank.com/profile/0x0cfc28d16d07219249c6d6d6"
+  },
+  {
+   "poc": "2024-04/Z123_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 38077210,
+   "victim_address": "0xb000f121A173D7Dd638bb080fEe669a2F3Af9760",
+   "loss": "\u2248135k"
+  },
+  {
+   "poc": "2024-05/MixedSwapRouter_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 216881055,
+   "victim_address": "0x58637aaac44e2a2f190d9e1976e236d86d691542",
+   "loss": "Lost: =>10000 USD(WINR tokens)"
+  },
+  {
+   "poc": "2024-05/SATURN_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 38488209,
+   "victim_address": "0x9BDF251435cBC6774c7796632e9C80B233055b93",
+   "loss": "~15 BNB"
+  },
+  {
+   "poc": "2024-05/SCROLL_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 19971611,
+   "victim_address": "0xe51D3dE9b81916D383eF97855C271250852eC7B7",
+   "loss": "~76 ETH"
+  },
+  {
+   "poc": "2024-06/APEMAGA_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20175261,
+   "victim_address": "0x56ff4afd909aa66a1530fe69bf94c74e6d44500c",
+   "loss": null
+  },
+  {
+   "poc": "2024-06/UwuLend_First_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20061318,
+   "victim_address": "0x2409af0251dcb89ee3dee572629291f9b087c668",
+   "loss": "~$19.3M"
+  },
+  {
+   "poc": "2024-06/UwuLend_Second_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20081503,
+   "victim_address": "0x2409af0251dcb89ee3dee572629291f9b087c668",
+   "loss": "~$3.7M"
+  },
+  {
+   "poc": "2024-07/GAX_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 40375925,
+   "victim_address": "0xdb4b73df2f6de4afcd3a883efe8b7a4b0763822b",
+   "loss": "~50k $BUSD"
+  },
+  {
+   "poc": "2024-08/OMPxContract_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20468780,
+   "victim_address": "0x09a80172ed7335660327cd664876b5df6fe06108",
+   "loss": "4.37 ETH (~11527 USD)"
+  },
+  {
+   "poc": "2024-08/unverified_667d_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 41770501,
+   "victim_address": "0x8de7eaba58efb23b6f323984377af582b23134e9",
+   "loss": "10k"
+  },
+  {
+   "poc": "2024-09/AIRBTC_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 42157592,
+   "victim_address": "0x12050e4355a392162698c6cf30eb8c9e0777300d",
+   "loss": "$6.8k"
+  },
+  {
+   "poc": "2024-09/Bedrock_DeFi_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20836584,
+   "victim_address": "0x047D41F2544B7F63A8e991aF2068a363d210d6Da",
+   "loss": "~1.7M US$"
+  },
+  {
+   "poc": "2024-09/Caterpillar_Coin_CUT_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 42131697,
+   "victim_address": "0x7057f3b0f4d0649b428f0d8378a8a0e7d21d36a7",
+   "loss": "~1.4M USD"
+  },
+  {
+   "poc": "2024-09/DOGGO_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20794802,
+   "victim_address": "0x240cd7b53d364a208ed41f8ced4965d11f571b7a",
+   "loss": "7K USD"
+  },
+  {
+   "poc": "2024-09/HANAToken_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20827436,
+   "victim_address": "0xb3912b20b3abc78c15e85e13ec0bf334fbb924f7",
+   "loss": "283 USD"
+  },
+  {
+   "poc": "2024-09/INUMI_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20729548,
+   "victim_address": "0xdb27d4ff4be1cd04c34a7cb6f47402c37cb73459",
+   "loss": "11,000 USD"
+  },
+  {
+   "poc": "2024-09/MARA_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 42538916,
+   "victim_address": "0xc6a8c02dd5a3dd1616ec072bfc7c9d3df9682a63",
+   "loss": "~8.8 WBNB"
+  },
+  {
+   "poc": "2024-09/PLN_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20681142,
+   "victim_address": "0xe0c218e1633a5c76d57ff4f11149f07bfff16aea",
+   "loss": "400k USD"
+  },
+  {
+   "poc": "2024-09/WXETA_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 42284161,
+   "victim_address": "0x05c2dd9cf547c6cccf91245346e6e1bc9926cae7",
+   "loss": "110,000 USD"
+  },
+  {
+   "poc": "2024-09/unverified_03f9_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20737848,
+   "victim_address": "0x03f911aedc25c770e701b8f563e8102cfacd62c0",
+   "loss": "$1.7k"
+  },
+  {
+   "poc": "2024-09/unverified_766a_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 42357807,
+   "victim_address": "0x766a0936ff0ad045d39871846194edbd5df63a58",
+   "loss": "100 USD"
+  },
+  {
+   "poc": "2024-09/unverified_a89f_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20683453,
+   "victim_address": "0xb3094734fe249a7b0110dc12d66f6c404ada28cb",
+   "loss": "$1.5k"
+  },
+  {
+   "poc": "2024-10/AIZPTToken_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 42846998,
+   "victim_address": "0xbe779d420b7d573c08eee226b9958737b6218888",
+   "loss": "34.88 BNB (~$20K USD)"
+  },
+  {
+   "poc": "2024-10/FireToken_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 20869375,
+   "victim_address": "0x18775475f50557b96C63E8bbf7D75bFeB412082D",
+   "loss": "8.45 ETH (~$20K USD)"
+  },
+  {
+   "poc": "2024-10/LavaLending_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 259645908,
+   "victim_address": "0x6700b021a8bcfae25a2493d16d7078c928c13151",
+   "loss": "1 USDC, 125795.6 cUSDC, 0,0067 WBTC, 2.25 WETH (~$130K USD)"
+  },
+  {
+   "poc": "2024-11/ChiSale_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 21132838,
+   "victim_address": "0x050163597d9905ba66400f7b3ca8f2ef23df702d",
+   "loss": "16.3k USD"
+  },
+  {
+   "poc": "2024-11/CoW_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 21135438,
+   "victim_address": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+   "loss": "59K"
+  },
+  {
+   "poc": "2024-11/DeltaPrime_exp.sol",
+   "chain": "arbitrum",
+   "chain_id": 42161,
+   "block": 273278741,
+   "victim_address": "0x62cf82fb0484af382714cd09296260edc1dc0c6c",
+   "loss": "$4.75M"
+  },
+  {
+   "poc": "2024-11/NFTG_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 44348366,
+   "victim_address": "0x5fbbb391d54f4fb1d1cf18310c93d400bc80042e",
+   "loss": "10k USD"
+  },
+  {
+   "poc": "2024-11/X319_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 43860720,
+   "victim_address": "0xedd632eaf3b57e100ae9142e8ed1641e5fd6b2c0",
+   "loss": "12.9k USD"
+  },
+  {
+   "poc": "2024-11/proxy_b7e1_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 44294726,
+   "victim_address": "0xb7e1d1372f2880373d7c5a931cdbaa73c38663c6",
+   "loss": "$8.5k"
+  },
+  {
+   "poc": "2024-12/LABUBU_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 44751945,
+   "victim_address": "0x2ff960f1d9af1a6368c2866f79080c1e0b253997",
+   "loss": "17.4 BNB (~ $12,048)"
+  },
+  {
+   "poc": "2025-01/Ast_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 45964639,
+   "victim_address": "0xc10E0319337c7F83342424Df72e73a70A29579B2",
+   "loss": "65K US$"
+  },
+  {
+   "poc": "2025-01/ODOS_exp.sol",
+   "chain": "base",
+   "chain_id": 8453,
+   "block": 25431001,
+   "victim_address": "0xb6333e994fd02a9255e794c177efbdeb1fe779c7",
+   "loss": "~50k"
+  },
+  {
+   "poc": "2025-02/StepHeroNFTs_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 46843424,
+   "victim_address": "0x9823E10A0bF6F64F59964bE1A7f83090bf5728aB",
+   "loss": "137.9 BNB"
+  },
+  {
+   "poc": "2025-02/unverified_35bc_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 46886078,
+   "victim_address": "0xde91e6e937ec344e5a3c800539c41979c2d85278",
+   "loss": "6700 USD"
+  },
+  {
+   "poc": "2025-02/unverified_d4f1_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 46681362,
+   "victim_address": "0xd4f1afd0331255e848c119ca39143d41144f7cb3",
+   "loss": "15.2k USD"
+  },
+  {
+   "poc": "2025-03/Alkimiya_io_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22146340,
+   "victim_address": "0xf3f84ce038442ae4c4dcb6a8ca8bacd7f28c9bde",
+   "loss": "~ 95.5 K (1.14015390 WBTC)"
+  },
+  {
+   "poc": "2025-03/BBXToken_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 47626457,
+   "victim_address": "0x6051428b580f561b627247119eed4d0483b8d28e",
+   "loss": "11902 BUSD"
+  },
+  {
+   "poc": "2025-03/DCFToken_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 44290969,
+   "victim_address": "0x8487f846d59f8fb4f1285c64086b47e2626c01b6",
+   "loss": "~442k"
+  },
+  {
+   "poc": "2025-03/H2O_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 47454899,
+   "victim_address": "0xe9c4d4f095c7943a9ef5ec01afd1385d011855a1",
+   "loss": "22470 USD"
+  },
+  {
+   "poc": "2025-03/LeverageSIR_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22157900,
+   "victim_address": "0xb91ae2c8365fd45030aba84a4666c4db074e53e7",
+   "loss": "~ 353.8 K (17814,86 USDC, 1,4085 WBTC, 119,87 WETH)"
+  },
+  {
+   "poc": "2025-03/UNI_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 21992033,
+   "victim_address": "0x76ea342bc038d665e8a116392c82552d2605eda1",
+   "loss": "14K USD"
+  },
+  {
+   "poc": "2025-03/wKeyDAO_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 47469060,
+   "victim_address": "0xd511096a73292a7419a94354d4c1c73e8a3cd851",
+   "loss": "~767 US$"
+  },
+  {
+   "poc": "2025-04/AmpKashi_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22217307,
+   "victim_address": "0x63d4026cbc902e538618b9aa51a4d05ef48ef5a4",
+   "loss": "572.31 USDC"
+  },
+  {
+   "poc": "2025-04/AventaRewardClaim_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22358982,
+   "victim_address": "0x33b860fc7787e9e4813181b227eaffa0cada4c73",
+   "loss": "16,019,528 AVENTA"
+  },
+  {
+   "poc": "2025-04/BTNFT_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 48472356,
+   "victim_address": "0x0FC91B6Fea2E7A827a8C99C91101ed36c638521B",
+   "loss": "19025.9193312786235214 BUSD"
+  },
+  {
+   "poc": "2025-04/ImpermaxV3_exp.sol",
+   "chain": "base",
+   "chain_id": 8453,
+   "block": 29437439,
+   "victim_address": "0x5d93f216f17c225a8b5ffa34e74b7133436281ee",
+   "loss": "~300k"
+  },
+  {
+   "poc": "2025-04/Laundromat_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22222687,
+   "victim_address": "0x934cbbe5377358e6712b5f041d90313d935c501c",
+   "loss": "1.5K USD"
+  },
+  {
+   "poc": "2025-04/Lifeprotocol_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 48703546,
+   "victim_address": "0x42e2773508e2ae8ff9434bea599812e28449e2cd",
+   "loss": "15114 BUSD"
+  },
+  {
+   "poc": "2025-04/YBToken_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 48415276,
+   "victim_address": "0x113F16A3341D32c4a38Ca207Ec6ab109cF63e434",
+   "loss": "15261.68240413121964707 BUSD"
+  },
+  {
+   "poc": "2025-04/bitdog_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 48728493,
+   "victim_address": "0x4bbb53252b0cee84e6824e85989ea2eddeec25f1",
+   "loss": "2.10 BNB"
+  },
+  {
+   "poc": "2025-04/flylong_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 48768031,
+   "victim_address": "0x9cA66a67dC3d77bEb59DC11cAf96677843797c08",
+   "loss": "1.73 BNB"
+  },
+  {
+   "poc": "2025-04/tcdp_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22364243,
+   "victim_address": "0xdA4c9Ee8373fd1095379a3Dd457A0c78968AaF03",
+   "loss": "2.02 ETH"
+  },
+  {
+   "poc": "2025-05/BetaPresale_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 49951833,
+   "victim_address": "0x760C2aAa22220f24B9343b2a91A62dD664953853",
+   "loss": "1.921686798824852706 WBNB and 46.474821659738262175 BUSD"
+  },
+  {
+   "poc": "2025-05/Unwarp_exp.sol",
+   "chain": "base",
+   "chain_id": 8453,
+   "block": 30210273,
+   "victim_address": "0x8befc1d90d03011a7d0b35b3a00ec50f8e014802",
+   "loss": "~9 K usdt"
+  },
+  {
+   "poc": "2025-05/bitallx_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 49758338,
+   "victim_address": "0xa5f3728767F834C591eE99C8C5854b752F39C385",
+   "loss": "2,029.47 USDT"
+  },
+  {
+   "poc": "2025-05/crosswise_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 49186830,
+   "victim_address": "0x70873211CB64c1D4EC027Ea63a399A7D07c4085B",
+   "loss": "4.16 WBNB"
+  },
+  {
+   "poc": "2025-06/InitcodeFactoryFees_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22801926,
+   "victim_address": "0x930f9fa91e1e46d8e44abc3517e2965c6f9c4763",
+   "loss": "2,383.25 USD"
+  },
+  {
+   "poc": "2025-06/SiloFinance_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22781961,
+   "victim_address": "0x160287e2d3fdcde9e91317982fc1cc01c1f94085",
+   "loss": "500,000+ USD"
+  },
+  {
+   "poc": "2025-06/unverified_b5cb_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 52052680,
+   "victim_address": "0xb5cb0555a1d28c9dfdbc14017dae131d5c1cc19c",
+   "loss": "2M USD"
+  },
+  {
+   "poc": "2025-07/ActivePoolScrvUsdUrgentRedemption_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22856272,
+   "victim_address": "0xd7954a8c7fa74c97ad2545719ce82eae915d73f7",
+   "loss": "4,204.55 USD"
+  },
+  {
+   "poc": "2025-07/ActivePoolUrgentRedemption_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22834887,
+   "victim_address": "0xdee8a9ac2c2819fe6a3bae45a12bff70c604805a",
+   "loss": "2,696.49 USD"
+  },
+  {
+   "poc": "2025-07/MulticallWithETH_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 55371342,
+   "victim_address": "0x3da0f00d5c4e544924bc7282e18497c4a4c92046",
+   "loss": "~10 K usdt"
+  },
+  {
+   "poc": "2025-07/UPENGBurnSync_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 53877710,
+   "victim_address": "0x4303cdDBeF06B5820F10DbC00206f8Bde6749E2F",
+   "loss": "1.5 WBNB"
+  },
+  {
+   "poc": "2025-07/unverified_54cd_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 22855568,
+   "victim_address": "0x54cd23460df45559fd5feeaada7ba25f89c13525",
+   "loss": "285.7K USD"
+  },
+  {
+   "poc": "2025-09/NGP_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 61515895,
+   "victim_address": "0xd2f26200cd524db097cf4ab7cc2e5c38ab6ae5c9",
+   "loss": "2M USDT"
+  },
+  {
+   "poc": "2026-06/AmbientCrocSwapDex_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 25266404,
+   "victim_address": "0xAaAaAAAaA24eEeb8d57D431224f73832bC34f688",
+   "loss": "~67.85 ETH after final USDC->WETH conversion and ETH forward"
+  },
+  {
+   "poc": "2026-06/AztecEscapeHatch_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 25339093,
+   "victim_address": "0x737901bea3eeb88459df9ef1be8ff3ae1b42a2ba",
+   "loss": "~$2.2M (1158 ETH + 150,000 DAI + 0.4696 renBTC)"
+  },
+  {
+   "poc": "2026-06/NovaBox_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 25281767,
+   "victim_address": "0xbc4191167d4b0251cab5201a527daa8a7d3846b0",
+   "loss": "56.73 ETH"
+  },
+  {
+   "poc": "2026-06/ThetanutsFi_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 25323328,
+   "victim_address": "0xC2C3AE0a7b405058558C9b4a63b373486CB86Ac7",
+   "loss": "~$2.1M (rescued ~$2M by whitehat)"
+  },
+  {
+   "poc": "2026-06/WHALE_exp.sol",
+   "chain": "bsc",
+   "chain_id": 56,
+   "block": 104744230,
+   "victim_address": "0xabc79b7c5a0f1fe0ac55fcb7e659d5817e530123",
+   "loss": "3,460.41 USDT"
+  },
+  {
+   "poc": "2026-07/SummerFi_exp.sol",
+   "chain": "mainnet",
+   "chain_id": 1,
+   "block": 25471347,
+   "victim_address": "0x98c49e13bf99d7cad8069faa2a370933ec9ecf17",
+   "loss": "6.02M DAI"
+  }
+ ]
+}
