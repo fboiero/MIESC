@@ -110,7 +110,7 @@ Slither: just `pip install slither-analyzer`.
 MIESC: AGPL-3.0. Same as Slither, Echidna, Halmos, Manticore.
 
 ### 2. Single-chain focus
-MIESC: Solidity + experimental support for Vyper, Move, Solana, NEAR.
+MIESC: Production support for EVM (Solidity and Vyper). Cairo/Starknet (Caracal integration) and Polkadot PolkaVM (`pallet-revive`) are Experimental; Solana, Move, NEAR are Roadmap (pattern-based, not production-validated). See [MULTICHAIN.md](MULTICHAIN.md) (as of v6.8.0).
 Most competitors: Solidity-only.
 Certora: Best multi-chain (EVM + Solana + Stellar).
 
