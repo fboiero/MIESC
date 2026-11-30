@@ -170,8 +170,14 @@ def cross_validate(rows: List[Dict]) -> Dict:
     return {
         "n_findings": len(labels),
         "positives": sum(labels),
-        "hand_set": {"calibration": ece(hand_s, labels), "thresholds": [at_threshold(hand_s, labels, t) for t in THRESHOLDS]},
-        "fitted": {"calibration": ece(fitted_s, labels), "thresholds": [at_threshold(fitted_s, labels, t) for t in THRESHOLDS]},
+        "hand_set": {
+            "calibration": ece(hand_s, labels),
+            "thresholds": [at_threshold(hand_s, labels, t) for t in THRESHOLDS],
+        },
+        "fitted": {
+            "calibration": ece(fitted_s, labels),
+            "thresholds": [at_threshold(fitted_s, labels, t) for t in THRESHOLDS],
+        },
     }
 
 
@@ -198,17 +204,29 @@ def render_md(report: Dict) -> str:
         "|---|---|---|---|---|",
     ]
     for h, f in zip(report["hand_set"]["thresholds"], report["fitted"]["thresholds"]):
-        lines.append(f"| {h['threshold']} | {h['precision']} | {h['recall']} | {f['precision']} | {f['recall']} |")
+        lines.append(
+            f"| {h['threshold']} | {h['precision']} | {h['recall']} | {f['precision']} | {f['recall']} |"
+        )
     for name in ("hand_set", "fitted"):
-        lines += ["", f"## Reliability bins — {name}", "", "| bin | n | mean confidence | precision |", "|---|---|---|---|"]
+        lines += [
+            "",
+            f"## Reliability bins — {name}",
+            "",
+            "| bin | n | mean confidence | precision |",
+            "|---|---|---|---|",
+        ]
         for b in report[name]["calibration"]["bins"]:
-            lines.append(f"| {b['range'][0]:.1f}-{b['range'][1]:.1f} | {b['n']} | {b['mean_confidence']} | {b['precision']} |")
+            lines.append(
+                f"| {b['range'][0]:.1f}-{b['range'][1]:.1f} | {b['n']} | {b['mean_confidence']} | {b['precision']} |"
+            )
     return "\n".join(lines) + "\n"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="fail if shipped priors.json differs from a fresh fit")
+    ap.add_argument(
+        "--check", action="store_true", help="fail if shipped priors.json differs from a fresh fit"
+    )
     args = ap.parse_args()
 
     rows = collect_outcomes()
@@ -232,7 +250,9 @@ def main() -> int:
     report = cross_validate(rows)
     report["generated_at"] = doc["generated_at"]
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / "confidence_priors_report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    (REPORT_DIR / "confidence_priors_report.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n"
+    )
     (REPORT_DIR / "confidence_priors_report.md").write_text(render_md(report))
     print(render_md(report))
     return 0

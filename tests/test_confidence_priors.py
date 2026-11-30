@@ -45,7 +45,9 @@ def test_fitted_prior_detector_overrides_tool():
     data = _raw()
     key = "smartbugs_detector::reentrancy vulnerability"
     assert fitted_prior("smartbugs-detector", "Reentrancy Vulnerability") == data["detectors"][key]
-    assert fitted_prior("smartbugs-detector", "no such check") == data["tools"]["smartbugs_detector"]
+    assert (
+        fitted_prior("smartbugs-detector", "no such check") == data["tools"]["smartbugs_detector"]
+    )
 
 
 def test_fitted_prior_unknown_tool_is_none():
