@@ -403,3 +403,4 @@ _archive/
 
 # Thesis delivery PDF build artifacts
 docs/tesis/build/
+benchmarks/datasets/defihacklabs/
