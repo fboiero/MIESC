@@ -161,6 +161,18 @@ check_containers() {
     fi
 }
 
+# Query the API health endpoint. If MIESC_API_TOKEN is set, the Authorization
+# header is passed via a curl config on stdin (-K -) so the token never appears
+# in the process list or command line.
+api_health_get() {
+    local url="http://localhost:${API_PORT}/api/v1/health/"
+    if [ -n "$MIESC_API_TOKEN" ]; then
+        printf 'header = "Authorization: Bearer %s"\n' "$MIESC_API_TOKEN" | curl -sf -K - "$url"
+    else
+        curl -sf "$url"
+    fi
+}
+
 # Check MIESC API (if available)
 check_api() {
     # Only check if API container is running
@@ -168,11 +180,11 @@ check_api() {
         echo ""
         echo -e "${BLUE}[BONUS] Checking MIESC API${NC}"
 
-        if curl -sf "http://localhost:${API_PORT}/api/v1/health/" > /dev/null 2>&1; then
+        if api_health_get > /dev/null 2>&1; then
             check_pass "MIESC API is healthy"
 
             # Get API version
-            VERSION=$(curl -sf "http://localhost:${API_PORT}/api/v1/health/" 2>/dev/null | grep -o '"version":"[^"]*"' | cut -d'"' -f4 || echo "unknown")
+            VERSION=$(api_health_get 2>/dev/null | grep -o '"version":"[^"]*"' | cut -d'"' -f4 || echo "unknown")
             check_info "API version: $VERSION"
         else
             check_warn "MIESC API is not responding"
