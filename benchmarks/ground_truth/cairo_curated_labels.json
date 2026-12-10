@@ -222,6 +222,7 @@
       "id": "NEG-001",
       "kind": "referenced-clean",
       "surface": [],
+      "clean_for": [],
       "fetch": {
         "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
         "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -234,6 +235,7 @@
       "id": "NEG-002",
       "kind": "referenced-clean",
       "surface": [],
+      "clean_for": [],
       "fetch": {
         "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
         "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -246,6 +248,7 @@
       "id": "NEG-003",
       "kind": "referenced-clean",
       "surface": ["access_control"],
+      "clean_for": ["access_control"],
       "fetch": {
         "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
         "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -258,6 +261,7 @@
       "id": "NEG-004",
       "kind": "referenced-clean",
       "surface": [],
+      "clean_for": [],
       "fetch": {
         "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
         "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -271,6 +275,7 @@
       "kind": "constructed-fixed",
       "file": "negatives/clean/fixed_vault_upgrade.cairo",
       "surface": ["access_control"],
+      "clean_for": ["access_control"],
       "source": "Constructed-fixed counterpart of smoke CC-001 (unprotected_vault_upgrade): `upgrade` now asserts the caller is the stored owner before replace_class_syscall. Clean claim SCOPED to access_control. The fix was written to silence Caracal's `unprotected-replace-class` finding (stated before scanning); `controlled-replace-class` may still fire because the class hash remains a caller-supplied argument, and whatever fires is recorded, not edited away. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
     },
     {
@@ -278,6 +283,7 @@
       "kind": "constructed-fixed",
       "file": "negatives/clean/validated_l1_deposit.cairo",
       "surface": ["l1_l2_messaging", "arithmetic"],
+      "clean_for": ["l1_l2_messaging"],
       "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
     }
   ]

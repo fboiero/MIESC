@@ -13,7 +13,7 @@
     "NEG-003",
     "NEG-004"
    ],
-   "crediting_a_spurious_class": [
+   "false_positive_contracts": [
     "NEG-003"
    ],
    "per_class": {
@@ -25,16 +25,25 @@
       "NEG-003"
      ]
     }
-   }
+   },
+   "credited_outside_claim": [],
+   "uncontrolled_classes": [
+    "reentrancy",
+    "arithmetic",
+    "unchecked_return",
+    "l1_l2_messaging",
+    "bad_randomness",
+    "array_span_misuse",
+    "business_logic"
+   ]
   },
   "constructed_fixed": {
    "contracts": [
     "NEG-005",
     "NEG-006"
    ],
-   "crediting_a_spurious_class": [
-    "NEG-005",
-    "NEG-006"
+   "false_positive_contracts": [
+    "NEG-005"
    ],
    "per_class": {
     "access_control": {
@@ -45,36 +54,46 @@
       "NEG-005"
      ]
     },
-    "arithmetic": {
-     "controlled_by": [
-      "NEG-006"
-     ],
-     "false_positives": [
-      "NEG-006"
-     ]
-    },
     "l1_l2_messaging": {
      "controlled_by": [
       "NEG-006"
      ],
      "false_positives": []
     }
-   }
+   },
+   "credited_outside_claim": [
+    {
+     "id": "NEG-006",
+     "classes": [
+      "arithmetic"
+     ]
+    }
+   ],
+   "uncontrolled_classes": [
+    "reentrancy",
+    "arithmetic",
+    "unchecked_return",
+    "bad_randomness",
+    "array_span_misuse",
+    "business_logic"
+   ]
   },
   "uncontrolled_classes": [
    "reentrancy",
+   "arithmetic",
    "unchecked_return",
    "bad_randomness",
    "array_span_misuse",
    "business_logic"
   ],
-  "note": "SEED null control, INSUFFICIENT to publish recall: small n and most classes uncontrolled. `referenced` and `constructed_fixed` are reported separately and never pooled. Counts only, no rate. A false positive = a clean contract crediting a class; for a constructed-fixed negative, a class still credited means the fix did not silence it."
+  "note": "SEED null control, INSUFFICIENT to publish recall: small n and most classes uncontrolled. `referenced` and `constructed_fixed` are reported separately and never pooled. Counts only, no rate. A class is controlled only where a negative exercises it AND is asserted clean for it; a false positive is a class-claimed-clean that is still credited. A credit on a class never claimed clean is `credited_outside_claim`, not a false positive."
  },
  "rows": [
   {
    "id": "NEG-001",
    "kind": "referenced-clean",
    "surface": [],
+   "clean_for": [],
    "fetch": {
     "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
     "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -91,6 +110,7 @@
    "id": "NEG-002",
    "kind": "referenced-clean",
    "surface": [],
+   "clean_for": [],
    "fetch": {
     "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
     "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -107,6 +127,9 @@
    "id": "NEG-003",
    "kind": "referenced-clean",
    "surface": [
+    "access_control"
+   ],
+   "clean_for": [
     "access_control"
    ],
    "fetch": {
@@ -143,6 +166,7 @@
    "id": "NEG-004",
    "kind": "referenced-clean",
    "surface": [],
+   "clean_for": [],
    "fetch": {
     "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
     "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
@@ -160,6 +184,9 @@
    "kind": "constructed-fixed",
    "file": "negatives/clean/fixed_vault_upgrade.cairo",
    "surface": [
+    "access_control"
+   ],
+   "clean_for": [
     "access_control"
    ],
    "source": "Constructed-fixed counterpart of smoke CC-001 (unprotected_vault_upgrade): `upgrade` now asserts the caller is the stored owner before replace_class_syscall. Clean claim SCOPED to access_control. The fix was written to silence Caracal's `unprotected-replace-class` finding (stated before scanning); `controlled-replace-class` may still fire because the class hash remains a caller-supplied argument, and whatever fires is recorded, not edited away. Counts only; mirror of the smoke tier, never pooled with the referenced negatives.",
@@ -207,6 +234,9 @@
    "surface": [
     "l1_l2_messaging",
     "arithmetic"
+   ],
+   "clean_for": [
+    "l1_l2_messaging"
    ],
    "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives.",
    "status": "scanned",
