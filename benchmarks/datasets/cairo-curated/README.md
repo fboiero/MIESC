@@ -9,31 +9,41 @@ for M2 (≥90% recall on this corpus).
 - **Scorer**: [`benchmarks/cairo_curated_eval.py`](../../cairo_curated_eval.py)
 - **Results**: `benchmarks/results/cairo-curated/<date>_*.json`
 
-## Status: v0.1 (harness + smoke tier + first ported tier — NO recall is claimed yet)
+## Status: v0.2 (harness + smoke + ported + first native-2x tier — recall is PROVISIONAL only)
 
-This corpus lands the **measurement harness**, a 2-contract **smoke test**, and the **first
-ported tier** (2 Damn Vulnerable DeFi Cairo challenges) — not the full corpus and not a recall
-rate. The smoke contracts were *written to exhibit* a known Cairo vulnerability class and then
-scanned, so a "recall" on them would be circular; the ported contracts are logic/economic bugs
-that static analysis is expected to miss. Both tiers therefore report detection **counts only**
-and publish **no recall or confidence interval**.
+This corpus lands the **measurement harness**, a 2-contract **smoke test**, the **ported tier**
+(2 Damn Vulnerable DeFi Cairo challenges), and the **first independent `native-2x` tier** (9
+third-party CTF challenges that compile on 2.20 unmodified, stored **by reference**). The smoke
+contracts were *written to exhibit* a class, so a "recall" on them would be circular; the ported
+contracts are logic/economic bugs static analysis is expected to miss — both report **counts
+only**. The native-2x tier produces an independent recall number, but it is **PROVISIONAL**: the
+negatives null control the plan requires is still outstanding, and these are constructed CTF
+challenges, not real-world onchain exploits.
 
-The path to 30–50 externally-sourced contracts is the itemized porting roadmap in the plan
-document. A recall figure appears only once the independent tiers (`native-2x` / `onchain`) are
-populated **and** the negatives null control the plan requires has been run.
+The path to the full 30–50 externally-sourced contracts is the itemized roadmap in the plan
+document. A **published** recall figure appears only once the independent tiers are populated with
+real-world contracts **and** the negatives null control has been run.
 
 ```
 cairo-curated/
   README.md
   PROVENANCE.md                 # per-contract origin, license, compile status, authorship
+  .gitignore                    # ignores .fetch-cache/ (referenced sources are never committed)
+  .fetch-cache/                 # (gitignored, created at eval time) referenced upstreams @ pinned SHA
   smoke/
     vulnerable/*.cairo          # constructed minimal examples of a class (harness smoke test)
   ported/
     LICENSE.dvd-cairo           # vendored upstream MIT license (Damn Vulnerable DeFi)
     vulnerable/*.cairo          # external contracts ported Cairo 2.0.1 -> 2.20 (counts only)
-  native-2x/                    # (pending) external contracts already on 2.20, unmodified  [independent]
-  onchain/                      # (pending) real exploited contracts (e.g. zkLend)          [independent]
+  native-2x/                    # external, unmodified, compiles @2.20 [independent] — stored BY
+                                #   REFERENCE in labels (fetch block), not vendored (unlicensed upstream)
+  onchain/                      # (pending) real exploited contracts (e.g. zkLend) [independent]
 ```
+
+Referenced (`native-2x`) entries vendor **no source**: their upstream (devnet0x challenge factory)
+declares no license, so each label carries a `fetch` block (repo + pinned commit + path) and the
+scorer clones that commit into the gitignored `.fetch-cache/` at eval time. Reproducible by SHA,
+license-clean.
 
 ## How to run
 
@@ -90,3 +100,39 @@ the findings are **port-induced** (see `PROVENANCE.md`): for `ported` entries an
 could turn a MISS into a false HIT, so P2–P4 ports must be compiler-forced changes only. Reaching
 a recall figure needs P2–P4 (class-diverse, independent contracts) plus the negatives null control
 on an adequately sized set.
+
+## v0.2 native-2x result (2026-12-10) — `2026-12-10_native2x-ref.json`
+
+First **independent** tier. Nine third-party CTF challenges from the devnet0x Starknet Security
+Challenges Factory (`@85b1e8f2`), several of them Cairo ports of Ethernaut levels. They are
+**not written or edited by us** and each **compiles UNMODIFIED on the 2.20 fork**. Because the
+upstream declares no license, the source is **not vendored** — each label fetches the pinned commit
+into the gitignored cache and scans it (see the status section and `PROVENANCE.md` for the full
+per-challenge table and the class-derivation rationale).
+
+Of the 14 challenges in the factory, **9 are scored** (CC-005..CC-013) and all 9 compile
+unmodified; **3 are HIT**. Two more are recorded as `no_compile` (CC-014 `challenge7_erc20`,
+CC-015 `challenge8_dex` — their vuln lives in multi-file sets that do not compile standalone on the
+fork; kept visible per honesty rule 3, excluded from the recall denominator). Challenges 1–3 are
+intro stubs with no vulnerability and are not labelled. The independent recall rate itself lives
+**only in the result JSON** (it is PROVISIONAL, not a headline). The per-class counts are the real,
+honest signal:
+
+- **access_control — 2 of 2 caught.** Fallout's HIT is INCIDENTAL: Caracal's `tx-origin` detector
+  fired on a tx-origin check in `isComplete`, not on the fake-`#[external(v0)]`-constructor the
+  label describes (right class, different site). Telephone's HIT is direct (its tx.origin auth).
+- **bad_randomness — 1 of 2 caught.** CC-006 (block-number/timestamp entropy) caught by
+  `block-values-for-randomness`; **CoinFlip's `transaction_hash` entropy MISSED** by that same
+  detector — a genuine gap, not a labelling error.
+- **business_logic — 0 of 5 (all MISS, by design).** Readable secret, brute-forceable commitment,
+  ERC20 lockout bypass, error-driven drain, "private" vault: none maps to a detector.
+
+The figure is **provisional** for two reasons: the **negatives null control is still outstanding**,
+and native-2x here is independent but **constructed** (CTF), not real-world onchain. The result JSON
+tags `independent_recall` accordingly. The wrong-label control runs over all 13 compiled contracts;
+read its `per_contract` list in the JSON, not the aggregate.
+
+**onchain tier remains empty.** The real target — zkLend V1 Core, whose BUSL-1.1 change date has
+passed so it is now MIT/Apache-2.0 redistributable — does **not** ingest on the 2.20 fork (old
+Cairo 1.x crate → caracal exit 101). Using it would need an old Cairo-1.x toolchain or a port that
+forfeits "unmodified"/independence. Tracked in `PROVENANCE.md` and the plan.

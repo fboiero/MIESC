@@ -48,7 +48,57 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))  # resolve `miesc` from the repo root without an install
 LABELS = ROOT / "benchmarks" / "ground_truth" / "cairo_curated_labels.json"
 DATASET = ROOT / "benchmarks" / "datasets" / "cairo-curated"
+FETCH_CACHE = DATASET / ".fetch-cache"  # gitignored; referenced (non-vendored) sources land here
 INDEPENDENT_TIERS = {"native-2x", "onchain"}
+
+
+def resolve_target(lab: dict) -> tuple[Path | None, str | None]:
+    """Resolve the .cairo file to scan for one label. Returns (path, error_note).
+
+    A label is either VENDORED (``file`` relative to the dataset dir) or BY REFERENCE
+    (``fetch`` = {repo, commit, path}). Reference entries exist so we can score external
+    contracts we may NOT redistribute (e.g. an upstream with no license): the source is never
+    copied into this repo. Instead the pinned commit is fetched into a gitignored cache and
+    scanned from there, which stays reproducible through the SHA (verified after fetch) and
+    license-clean (nothing vendored). A fetch failure (offline, SHA moved) becomes an explicit
+    ``no_source`` row, never a silent drop.
+    """
+    fetch = lab.get("fetch")
+    if fetch:
+        repo, commit, rel = fetch["repo"], fetch["commit"], fetch["path"]
+        dest = FETCH_CACHE / commit[:16]
+        marker = dest / ".fetched"
+        if not marker.exists():
+            try:
+                dest.mkdir(parents=True, exist_ok=True)
+
+                def run(*a: str) -> None:
+                    subprocess.run(a, check=True, timeout=300, capture_output=True)
+
+                run("git", "init", "-q", str(dest))
+                run("git", "-C", str(dest), "remote", "add", "origin", repo)
+                # Fetch exactly the pinned commit; GitHub serves reachable SHAs.
+                run("git", "-C", str(dest), "fetch", "-q", "--depth", "1", "origin", commit)
+                run("git", "-C", str(dest), "checkout", "-q", "FETCH_HEAD")
+                marker.write_text(commit + "\n")
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
+                # Leave no half-initialised clone behind, or the next run's `git init` /
+                # `remote add` would fail against a dir that exists without the marker.
+                shutil.rmtree(dest, ignore_errors=True)
+                return None, f"fetch failed for {repo}@{commit[:12]}: {exc}"
+        got = subprocess.run(
+            ["git", "-C", str(dest), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        if got != commit:
+            return None, f"commit mismatch at {dest}: wanted {commit[:12]}, got {got[:12] or '?'}"
+        target = dest / rel
+        return (target, None) if target.exists() else (None, f"referenced path missing: {rel}")
+    if lab.get("file"):
+        target = DATASET / lab["file"]
+        return (target, None) if target.exists() else (None, "vendored file missing")
+    return None, "label has neither 'file' nor 'fetch'"
 
 
 def wilson_ci(hits: int, n: int, z: float = 1.96) -> list[float]:
@@ -201,7 +251,8 @@ def wrong_label_control(rows: list[dict], all_classes: list[str]) -> dict:
         "per_contract": per,
         "note": "PROVISIONAL. Mirrors the spirit of evmbench_matcher_null_control. A low rate is "
         "necessary, not sufficient, to publish recall; the negatives null control and a larger "
-        "class-diverse corpus are still required. Read per_contract, not the aggregate, at n=4.",
+        f"class-diverse corpus are still required. Read per_contract, not the aggregate, at "
+        f"n={len(ev)}.",
     }
 
 
@@ -229,9 +280,9 @@ def main() -> int:
     slug_class = owasp_to_class()
     rows = []
     for lab in meta["labels"]:
-        cairo = DATASET / lab["file"]
-        if not cairo.exists():
-            rows.append({**lab, "status": "no_source", "detected_classes": []})
+        cairo, ferr = resolve_target(lab)
+        if cairo is None:
+            rows.append({**lab, "status": "no_source", "detected_classes": [], "source_note": ferr})
             continue
         slugs, status, findings = detect(args.caracal, cairo)
         if status == "no_compile":
@@ -264,15 +315,24 @@ def main() -> int:
 
     independent = [r for r in rows if r["tier"] in INDEPENDENT_TIERS and r["status"] != "no_source"]
     all_classes = meta.get("classes", sorted({r["class"] for r in rows}))
+    if independent:
+        indep_recall = recall_summary(independent)
+        # The number is real data, but it is NOT a published headline yet: the plan requires a
+        # negatives null control first, and the current native-2x set is independent (third-party,
+        # unmodified) but CONSTRUCTED CTF challenges, not real-world onchain exploits.
+        indep_recall["provisional"] = True
+        indep_recall["gate"] = (
+            "PROVISIONAL — do NOT quote as the headline recall. The negatives null control the "
+            "plan requires is still OUTSTANDING, and native-2x here are independent but CONSTRUCTED "
+            "CTF challenges (third-party, unmodified), not real-world onchain exploits."
+        )
+    else:
+        indep_recall = {"note": "no native-2x/onchain contracts yet; see porting roadmap"}
     result = {
         "corpus": meta["corpus"],
         "version": meta["version"],
         "analyzer": meta["analyzer"],
-        "independent_recall": (
-            recall_summary(independent)
-            if independent
-            else {"note": "no native-2x/onchain contracts yet; see porting roadmap"}
-        ),
+        "independent_recall": indep_recall,
         # Wrong-label control over every compiled contract (smoke + ported here); PROVISIONAL.
         # NOT the negatives null control the plan requires — that one is still outstanding.
         "wrong_label_control": wrong_label_control(rows, all_classes),
