@@ -1,6 +1,6 @@
 {
   "corpus": "cairo-curated",
-  "version": "v0.2-native2x-ref",
+  "version": "v0.3-negatives-null-control",
   "date": "2026-12-10",
   "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
   "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
@@ -10,7 +10,7 @@
     "native-2x": "external contract that already compiles under the 2.20 fork UNMODIFIED; independent of us (we neither wrote nor edited it). May be stored BY REFERENCE (a `fetch` block, not a vendored file) when the upstream has no redistribution license. NOTE: the current native-2x entries are third-party CONSTRUCTED CTF challenges (devnet0x), independent but not real-world onchain exploits.",
     "onchain": "real on-chain exploited contract; independent. (none yet: the real target, zkLend V1 Core, does not ingest on the 2.20 fork -- old Cairo 1.x crate -> caracal exit 101; see the plan doc.)"
   },
-  "note": "The independent recall figure is computed on native-2x + onchain ONLY, and remains PROVISIONAL (not a published headline) until the negatives null control the plan requires exists AND real-world onchain contracts are present; the current native-2x set is independent but CONSTRUCTED CTF challenges. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
+  "note": "The independent recall figure is computed on native-2x + onchain ONLY, and remains PROVISIONAL (not a published headline) until every class with a mapped detector is controlled by an INDEPENDENT clean negative at a low false-positive rate AND real-world onchain contracts are present; a null-control SEED now exists but its independent negatives control only access_control (itself a false positive). The current native-2x set is independent but CONSTRUCTED CTF challenges. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
   "labels": [
     {
       "id": "CC-001",
@@ -292,6 +292,7 @@
       "file": "negatives/clean/clean_internal_counter.cairo",
       "surface": ["arithmetic"],
       "clean_for": ["arithmetic"],
+      "firing_twin": "n/a — this negative itself fires felt252-unsafe-arithmetic (a false positive); the detector is demonstrably live (CC-002, NEG-006 fire it on user-controlled operands)",
       "source": "Constructed-clean negative for arithmetic. Caracal's `felt252-unsafe-arithmetic` fires on felt252 arithmetic with USER-CONTROLLED params; this contract increments an internal felt252 counter by a CONSTANT (no function argument feeds the add), the safe side of that detector. Expected silent for arithmetic (claim stated before scanning). A fresh clean contract, not a fix of any smoke contract; counts only; reported as its own `constructed-clean` kind, never pooled with the referenced or constructed-fixed negatives."
     },
     {
@@ -300,6 +301,7 @@
       "file": "negatives/clean/clean_timestamp_deadline.cairo",
       "surface": ["bad_randomness"],
       "clean_for": ["bad_randomness"],
+      "firing_twin": "CC-006 (challenge6) fires block-values-for-randomness on pedersen(block_number, block_timestamp) entropy, so the silent result here is meaningful",
       "source": "Constructed-clean negative for bad_randomness. Caracal's `block-values-for-randomness` fires on a block timestamp/number used AS A RANDOMNESS SOURCE (hashed or reduced by modulo); this contract reads block_timestamp only to enforce a deadline via a comparison, the safe side of that detector. Expected silent for bad_randomness (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     },
     {
@@ -308,6 +310,7 @@
       "file": "negatives/clean/clean_cei_withdraw.cairo",
       "surface": ["reentrancy"],
       "clean_for": ["reentrancy"],
+      "firing_twin": "a scratchpad probe that moves the external call BEFORE the storage write fires `reentrancy` (write-after-call), so the silent CEI result here is meaningful (probe diagnostic, not committed)",
       "source": "Constructed-clean negative for reentrancy. Caracal's reentrancy family fires on storage written/read or events emitted AFTER an external call; this withdraw follows checks-effects-interactions (zeroes the balance and emits its event BEFORE the external token transfer), the safe side of all four reentrancy detectors. Expected silent for reentrancy (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     },
     {
@@ -316,6 +319,7 @@
       "file": "negatives/clean/clean_checked_transfer.cairo",
       "surface": ["unchecked_return"],
       "clean_for": ["unchecked_return"],
+      "firing_twin": "NEG-009's own withdraw ignores its transfer bool and fires unchecked-transfer + unused-return, so the silent (checked) result here is meaningful",
       "source": "Constructed-clean negative for unchecked_return. Caracal's `unchecked-transfer` fires on an ERC20 transfer whose returned bool is ignored and `unused-return` on any ignored return; this contract asserts the bool returned by transfer, the safe side of both. Expected silent for unchecked_return (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     },
     {
@@ -324,6 +328,8 @@
       "file": "negatives/clean/clean_span_sum.cairo",
       "surface": ["array_span_misuse"],
       "clean_for": ["array_span_misuse"],
+      "firing_twin": null,
+      "firing_twin_note": "NONE FOUND — use-after-pop-front stayed silent (exit 0, no findings) on every unsafe shape tried: span reused via .len() after pop_front, index via .at() after pop, span returned (escaped) after pop, and Array.pop_front then .len(). So this negative's silence does NOT demonstrate specificity; array_span_misuse is NOT meaningfully controlled on this fork.",
       "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     }
   ]

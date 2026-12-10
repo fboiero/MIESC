@@ -139,8 +139,8 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
       only by the constructed-fixed NEG-006 (clean, not independent). The 5 constructed-clean
       negatives probe the rest: bad_randomness/reentrancy/unchecked_return clean (each with a
       demonstrated firing twin), arithmetic a FALSE POSITIVE (NEG-007: felt252-unsafe-arithmetic
-      over-fires on a constant operand), array_span_misuse INCONCLUSIVE (use-after-pop-front dormant
-      even on an unsafe twin). Being ours they are not independent, so uncontrolled_mapped_by_
+      over-fires on a constant operand), array_span_misuse INCONCLUSIVE (use-after-pop-front silent
+      on every unsafe shape tried — no firing twin found). Being ours they are not independent, so uncontrolled_mapped_by_
       independent lists six of seven mapped classes. The native-2x independent recall (3 of 9
       evaluable; rate only in the JSON) stays PROVISIONAL.
       The wrong-label control does not substitute for this.
