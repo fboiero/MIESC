@@ -1,0 +1,21 @@
+{
+  "_doc": "Ground truth for the MIESC Solana/Anchor fixtures. Each vulnerable file holds exactly one seeded vulnerability class; every clean file is its fixed counterpart and should produce no security finding. Classes follow the sealevel-attacks taxonomy (github.com/coral-xyz/sealevel-attacks).",
+  "vulnerable": {
+    "missing_signer.rs": "missing_signer",
+    "missing_owner_check.rs": "missing_owner",
+    "arbitrary_cpi.rs": "arbitrary_cpi",
+    "bump_canonicalization.rs": "bump_canonicalization",
+    "unchecked_arithmetic.rs": "arithmetic",
+    "type_cosplay.rs": "type_cosplay",
+    "closing_accounts.rs": "closing_accounts"
+  },
+  "clean": [
+    "missing_signer.rs",
+    "missing_owner_check.rs",
+    "arbitrary_cpi.rs",
+    "bump_canonicalization.rs",
+    "unchecked_arithmetic.rs",
+    "type_cosplay.rs",
+    "closing_accounts.rs"
+  ]
+}

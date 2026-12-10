@@ -1,0 +1,37 @@
+[
+    {
+        "name": "Missing Signer Check",
+        "description": "When an instruction does not verify that a caller signed the transaction, any account may be passed in its place.",
+        "severity": "Low",
+        "certainty": "Low",
+        "locations": ["/project/programs/vault/src/missing_signer.rs:25:4-38"],
+        "debug": []
+    },
+    {
+        "name": "Arbitrary Cross-Program Invocation",
+        "description": "A CPI target taken from an unvalidated account lets the caller substitute any program.",
+        "severity": "Medium",
+        "certainty": "Medium",
+        "locations": ["/project/programs/vault/src/arbitrary_cpi.rs:15:8-14"],
+        "debug": []
+    },
+    {
+        "name": "Missing Bump Seed Canonicalization",
+        "description": "A PDA derived from a caller-supplied bump is not canonical.",
+        "severity": "Medium",
+        "certainty": "Medium",
+        "locations": [
+            "/project/programs/vault/src/bump_canonicalization.rs:13:22-45",
+            "/project/programs/vault/src/bump_canonicalization.rs:14:8-20"
+        ],
+        "debug": []
+    },
+    {
+        "name": "Some Future Template",
+        "description": "A template this adapter does not map yet.",
+        "severity": "High",
+        "certainty": "High",
+        "locations": ["/project/programs/vault/src/lib.rs:3:1-10"],
+        "debug": []
+    }
+]
