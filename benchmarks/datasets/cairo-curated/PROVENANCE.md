@@ -150,7 +150,7 @@ by construction — it is reported under `classes_without_detector` and excluded
 | NEG-008 | constructed-clean | block_timestamp used for a deadline comparison | bad_randomness | **clean** — silent; the detector does not fire on a timestamp used for a comparison (not hashed/modulo'd) |
 | NEG-009 | constructed-clean | CEI withdraw (effects + event before the external call) | reentrancy | **clean for reentrancy** — no reentrancy-family finding (CEI holds). Outside the claim it fired `unchecked-transfer` + `unused-return` (a REAL gap: the withdraw does not check the transfer bool) and `unchecked-zero-owner` → credited-outside-claim, not false positives |
 | NEG-010 | constructed-clean | ERC20 transfer with the returned bool asserted | unchecked_return | **clean** — no `unchecked-transfer`/`unused-return` (the bool is checked). `unchecked-zero-owner` fired on the constructor's token setter → credited-outside-claim (access_control), not a false positive |
-| NEG-011 | constructed-clean | span consumed by pop_front, not reused after the loop | array_span_misuse | **INCONCLUSIVE** — silent, but a scratchpad probe that REUSES a span after `pop_front` (reads `.len()`) also produced NO finding, so `use-after-pop-front` is dormant on this fork; the silence does not demonstrate specificity, so array_span_misuse is NOT meaningfully controlled |
+| NEG-011 | constructed-clean | span consumed by pop_front, not reused after the loop | array_span_misuse | **INCONCLUSIVE** — silent, but scratchpad probes that REUSE a span after `pop_front` (via `.len()`, `.at()`, returning it, and `Array.pop_front`+`.len()`) ALL produced NO finding (exit 0), so no firing twin was found; the silence does not demonstrate specificity and array_span_misuse is NOT meaningfully controlled |
 
 **Constructed-clean kind (NEG-007..011).** Five fresh clean contracts, one per mapped-detector class
 that no referenced or constructed-fixed negative yet controls (reentrancy, arithmetic,
@@ -179,17 +179,23 @@ twin. The twins (named so silence is not mistaken for a dormant detector):
 - **unchecked_return (NEG-010) — clean, twin = NEG-009's own ignored transfer** (fires
   `unchecked-transfer` + `unused-return`). Meaningful: fires when the bool is ignored, silent when
   it is asserted.
-- **array_span_misuse (NEG-011) — INCONCLUSIVE, no firing twin.** A scratchpad probe that reuses a
-  span after `pop_front` produced NO finding, so `use-after-pop-front` is dormant on this fork;
-  NEG-011's silence therefore does NOT demonstrate specificity and this class is not meaningfully
-  controlled. (The probes are diagnostic throwaways, not committed to the corpus.)
+- **array_span_misuse (NEG-011) — INCONCLUSIVE, no firing twin found.** Four scratchpad probes that
+  reuse a span after `pop_front` — via `.len()`, via `.at()`, by returning (escaping) the span, and
+  `Array.pop_front` + `.len()` — ALL compiled (exit 0) and produced NO `use-after-pop-front` finding.
+  So the detector stayed silent on every shape tried; NEG-011's own silence therefore does NOT
+  demonstrate specificity and this class is not meaningfully controlled. (The probes are diagnostic
+  throwaways, not committed to the corpus; `firing_twin` is null in the labels and result JSON.)
 
 **NEG-007 is a FALSE POSITIVE and the headline result here:** `felt252-unsafe-arithmetic` fired on
-`CleanInternalCounter::tick` — an internal `counter + 1` whose only operand is a constant, although
-the detector's own description says it keys on *user-controlled* operands. The pre-scan claim
-(committed before the scan) was "expected silent", so this is a genuine, undisguised over-fire the
-null control caught, not a tuned result (finding location confirmed from `detected_findings`, not
-inferred from the slug). Two clean contracts also tripped findings OUTSIDE their claim, honestly
+`CleanInternalCounter::tick` — an internal `counter + 1` whose only operand is a constant. The full
+finding message (read, not inferred from the slug) is *"...uses the felt252 operation
+core::Felt252Add::add (...:19), which is not overflow/underflow safe"* — a blanket flag on felt252
+addition with NO operand-source condition, whereas the one-line detector description in `caracal
+detectors` says it keys on arithmetic "with user-controlled params". So the detector fires more
+broadly than its description promises; it is the same detector (same impact/confidence) that CC-002
+and NEG-006 fire on genuine user-controlled operands. The pre-scan claim (committed before the scan)
+was "expected silent", so this is a genuine, undisguised over-fire the null control caught, not a
+tuned result. Two clean contracts also tripped findings OUTSIDE their claim, honestly
 recorded as credited-outside-claim rather than false positives: NEG-009 fired `unchecked-transfer` +
 `unused-return` (a real gap — its withdraw does not check the transfer bool; left as-is, not edited
 after the scan) and both NEG-009/NEG-010 fired `unchecked-zero-owner`, whose message confirms it is
@@ -236,8 +242,8 @@ false-positive rate. Only the referenced negatives are independent, and they con
 controlled, if at all, only by a constructed (non-independent) negative: l1_l2_messaging by the
 constructed-fixed NEG-006 (clean), and arithmetic / bad_randomness / reentrancy / unchecked_return /
 array_span_misuse by the constructed-clean NEG-007..011 (three clean — bad_randomness, reentrancy,
-unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, its
-detector dormant). So `uncontrolled_mapped_by_independent` lists six of the seven mapped classes,
+unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, no firing
+twin found). So `uncontrolled_mapped_by_independent` lists six of the seven mapped classes,
 and the one that is covered false-positives. `business_logic` has no detector and is outside the gate by
 construction. See the dated result file for the per-kind outcome. Note that `tx-origin` is a
 noisy detector across the corpus: it fired on CC-007, CC-009 and CC-011 (positives) and on NEG-003,

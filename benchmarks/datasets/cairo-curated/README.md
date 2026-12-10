@@ -134,7 +134,7 @@ honest signal:
 
 The figure is **provisional** for two reasons: the **negatives null control is only a seed** (its
 independent negatives control only access_control, itself a false positive; the constructed
-negatives probe the rest, and `use-after-pop-front` turned out dormant), and native-2x here is
+negatives probe the rest, and `use-after-pop-front` stayed silent on every unsafe shape tried), and native-2x here is
 independent but **constructed** (CTF), not real-world onchain.
 The result JSON
 tags `independent_recall` accordingly. The wrong-label control runs over all 13 compiled contracts;
@@ -183,16 +183,17 @@ the gate). Three kinds, reported separately and never pooled:
   `felt252-unsafe-arithmetic` fired on an internal `counter + 1` with no user-controlled operand,
   over-firing relative to its own description — a real over-fire the null control caught (the
   "expected silent" claim was committed before the scan). **NEG-011 is inconclusive**:
-  `use-after-pop-front` stayed silent, but a probe that reuses a span after `pop_front` also fired
-  nothing, so the detector is dormant on this fork and array_span_misuse is not meaningfully
-  controlled. Full outcome in `2026-12-10_negatives-null-control-expanded.json`.
+  `use-after-pop-front` stayed silent, but probes that reuse a span after `pop_front` (via `.len()`,
+  `.at()`, returning it, and `Array.pop_front` + `.len()`) ALL fired nothing, so no firing twin was
+  found and array_span_misuse is not meaningfully controlled. Full outcome in
+  `2026-12-10_negatives-null-control-expanded.json`.
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
 control only `access_control` (a false positive) — the other six mapped classes have NO independent
 negative. The constructed-clean set probes five of them (three clean — bad_randomness, reentrancy,
-unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, its
-detector dormant) but is not independent, so `uncontrolled_mapped_by_independent` still lists all
+unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, no firing
+twin found) but is not independent, so `uncontrolled_mapped_by_independent` still lists all
 six. `business_logic` is outside the gate (no detector). It does not open the recall-publication
 gate; the independent recall stays PROVISIONAL.
 
