@@ -116,5 +116,20 @@ records original URL + commit + who ported, in `PROVENANCE.md`.
 - [ ] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
 - [ ] A paper-quality writeup of methodology + honest results (no curation toward detectable bugs).
 - [x] Seed v0 pipeline working end-to-end.
-- [x] Null control implemented + unit-tested (class-level matcher sanity gate; PROVISIONAL at this size).
+- [x] Wrong-label control implemented + unit-tested (class-level matcher check, PROVISIONAL).
+- [ ] **Negatives null control** (contracts with no real vulnerability) — STILL OUTSTANDING; this
+      is the gate rule 4/5 require before any recall is published. The wrong-label control does
+      not substitute for it.
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
+
+### Porting rule for P2–P4 (learned from P1)
+
+Port with **compiler-forced changes only**. In P1 some edits were our choices, not forced by the
+2.20 compiler (storing a `ContractAddress` where the original stored a dispatcher; inlining the
+reentrancy guard into the contract's own storage), and those choices made Caracal emit findings
+(`unchecked-zero-owner`, guard-flag `reentrancy`) the original would not have. In P1 that was
+harmless because none maps to the labelled `business_logic` class, so the MISS held — but for a
+contract whose true class IS statically detectable, a port-induced finding of that class would be
+a **false HIT** and inflate recall. So: prefer storing dispatchers as upstream did; keep guards/
+helpers as the original structured them; and record every port-induced finding in `PROVENANCE.md`,
+tagged, so hits can be audited.

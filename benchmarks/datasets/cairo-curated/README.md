@@ -9,16 +9,18 @@ for M2 (≥90% recall on this corpus).
 - **Scorer**: [`benchmarks/cairo_curated_eval.py`](../../cairo_curated_eval.py)
 - **Results**: `benchmarks/results/cairo-curated/<date>_*.json`
 
-## Status: v0 seed (harness smoke test — NO recall is claimed yet)
+## Status: v0.1 (harness + smoke tier + first ported tier — NO recall is claimed yet)
 
-This increment lands the **measurement harness** and a 2-contract **smoke test**, not the corpus
-and not a recall rate. The smoke contracts were *written to exhibit* a known Cairo vulnerability
-class and then scanned, so a "recall" on them would be circular — the scorer therefore reports
-detection counts for the smoke tier and publishes **no recall or confidence interval** for it.
+This corpus lands the **measurement harness**, a 2-contract **smoke test**, and the **first
+ported tier** (2 Damn Vulnerable DeFi Cairo challenges) — not the full corpus and not a recall
+rate. The smoke contracts were *written to exhibit* a known Cairo vulnerability class and then
+scanned, so a "recall" on them would be circular; the ported contracts are logic/economic bugs
+that static analysis is expected to miss. Both tiers therefore report detection **counts only**
+and publish **no recall or confidence interval**.
 
 The path to 30–50 externally-sourced contracts is the itemized porting roadmap in the plan
 document. A recall figure appears only once the independent tiers (`native-2x` / `onchain`) are
-populated.
+populated **and** the negatives null control the plan requires has been run.
 
 ```
 cairo-curated/
@@ -37,7 +39,7 @@ cairo-curated/
 
 ```bash
 python benchmarks/cairo_curated_eval.py \
-  --out benchmarks/results/cairo-curated/$(date +%Y-%m-%d)_seed.json
+  --out benchmarks/results/cairo-curated/$(date +%Y-%m-%d)_run.json
 ```
 
 Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `PATH` or via
@@ -72,14 +74,19 @@ the live adapter taxonomy → tier-separated report. It establishes a working, r
 
 Porting roadmap step P1 (Damn Vulnerable DeFi Cairo, `credence0x` @ `0c807a2`, MIT). The repo has
 exactly **2** challenge contracts at that SHA (not the ~15 of the Solidity original). Both port
-cleanly to Cairo 2.20 (syntax-only; see `PROVENANCE.md`) and both are **MISSED** by Caracal at the
-class level — as expected, because they are logic/economic bugs (flash-loan accounting, spot-oracle
-manipulation) that static analysis does not model (honesty rule 6). The `ported` tier reports
-detection **counts only** and never folds into the independent figure.
+to Cairo 2.20 (a syntax + storage-representation port, **not byte-for-byte** — some edits were our
+choices; see `PROVENANCE.md`) and both are **MISSED** by Caracal at the class level — as expected,
+because they are logic/economic bugs (flash-loan accounting, spot-oracle manipulation) that static
+analysis does not model (honesty rule 6). The `ported` tier reports detection **counts only** and
+never folds into the independent figure.
 
-The run also executes a **null control** over all compiled contracts (a class-level matcher sanity
-gate mirroring `evmbench_matcher_null_control`): spurious-hit rate **0.21** (6/28 wrong-label
-trials). That is informative, not clean — the ported contracts emit reentrancy/unchecked findings
-that a different label would mis-credit — so the match stays PROVISIONAL and **no recall is
-published**. Reaching a recall figure needs P2–P4 (class-diverse, independent contracts) plus a
-null control on an adequately sized set.
+The run also executes a **wrong-label control** over the compiled contracts (a class-level matcher
+check in the spirit of `evmbench_matcher_null_control`). It shows the matcher is not perfectly
+specific — under a wrong label the ported contracts would be mis-credited — so the match stays
+PROVISIONAL and **no recall is published**; read its `per_contract` list in the result JSON rather
+than the aggregate at this size. This is **not** the negatives null control the plan requires
+(contracts with no real vulnerability), which is still **outstanding**. Note also that a few of
+the findings are **port-induced** (see `PROVENANCE.md`): for `ported` entries an edit of ours
+could turn a MISS into a false HIT, so P2–P4 ports must be compiler-forced changes only. Reaching
+a recall figure needs P2–P4 (class-diverse, independent contracts) plus the negatives null control
+on an adequately sized set.
