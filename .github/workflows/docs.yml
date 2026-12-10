@@ -138,6 +138,14 @@ jobs:
     needs: [mkdocs, sphinx]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
+    # Serialize Pages deploys: peaceiris force-pushes an orphan commit to
+    # gh-pages, so two deploys racing (e.g. several merges landing together)
+    # make the loser's push fail. Only the latest commit needs to ship, so
+    # supersede any in-flight deploy instead of colliding with it.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: true
+
     permissions:
       contents: write
       pages: write
