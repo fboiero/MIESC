@@ -150,10 +150,14 @@ positive path) via `--neg-out`, writing its own result file; the kinds are repor
   **false positive** for access_control. These were scanned during the native-2x pass before being
   designated negatives (disclosed in `PROVENANCE.md`); designation is from the source, not the scan.
 - **constructed-fixed** (2, vendored, written AFTER seeing which slugs fire — the mirror of the
-  smoke tier, counts only, never pooled): `fixed_vault_upgrade` (owner-guarded `upgrade`, written to
-  silence `unprotected-replace-class`) and `validated_l1_deposit` (from_address check, written to
-  silence `unchecked-l1-handler-from`). The clean claim is scoped to the named class; the actual
-  scan outcome is recorded in the dated null-control result file.
+  smoke tier, counts only, never pooled): `fixed_vault_upgrade` (owner-guarded `upgrade`) and
+  `validated_l1_deposit` (from_address check). Each **did silence its targeted slug**
+  (`unprotected-replace-class`, `unchecked-l1-handler-from`) — positive specificity evidence. But
+  neither is class-clean overall: the fixed upgrade still credits access_control via
+  `controlled-replace-class` + `unchecked-zero-owner`, and the fixed handler still credits
+  arithmetic via `felt252-unsafe-arithmetic` (a class the clean claim never covered). So the
+  class-level matcher is noisy — a class can be credited by a detector unrelated to the fixed bug —
+  which is exactly why the positive recall stays provisional. Fixes were not edited after the scan.
 
 **This seed is INSUFFICIENT.** It controls only `access_control`, `l1_l2_messaging` and
 `arithmetic` surfaces; the other five classes (reentrancy, unchecked_return, bad_randomness,

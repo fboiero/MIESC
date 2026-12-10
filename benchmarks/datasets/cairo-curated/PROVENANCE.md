@@ -133,8 +133,20 @@ separately and never pooled.
 | NEG-002 | referenced-clean | devnet0x challenge2 (CALL ME) | none | fires nothing |
 | NEG-003 | referenced-clean | devnet0x challenge3 (CHOOSE A NICKNAME) | access_control | **false positive**: `tx-origin` fires though the tx-origin value guards nothing |
 | NEG-004 | referenced-clean | devnet0x challenge7 deployer/checker | none | fires nothing |
-| NEG-005 | constructed-fixed | fixed counterpart of CC-001 (owner-guarded upgrade) | access_control | scoped-clean; written to silence `unprotected-replace-class` (recorded in result file) |
-| NEG-006 | constructed-fixed | fixed counterpart of CC-002 (from_address check) | l1_l2_messaging, arithmetic | scoped-clean for l1_l2; written to silence `unchecked-l1-handler-from` (recorded in result file) |
+| NEG-005 | constructed-fixed | fixed counterpart of CC-001 (owner-guarded upgrade) | access_control | fix **silenced `unprotected-replace-class`**; access_control still credited via `controlled-replace-class` (caller-supplied class hash) + `unchecked-zero-owner` (owner param) |
+| NEG-006 | constructed-fixed | fixed counterpart of CC-002 (from_address check) | l1_l2_messaging, arithmetic | fix **silenced `unchecked-l1-handler-from`** (l1_l2_messaging clean, as claimed); `felt252-unsafe-arithmetic` persists (arithmetic was never claimed clean) |
+
+**Results (2026-12-10, `2026-12-10_negatives-null-control.json`).** All 6 compile. The referenced
+clean contracts fire nothing except NEG-003's expected `tx-origin` false positive. Both
+constructed fixes **did silence their targeted slug** — `unprotected-replace-class` on NEG-005 and
+`unchecked-l1-handler-from` on NEG-006 — which is positive specificity evidence (the detector
+responds to the fix). But neither contract is class-clean overall: NEG-005 still credits
+access_control through `controlled-replace-class` (the class hash remains a caller argument — a
+defensible centralization observation) and `unchecked-zero-owner`; NEG-006 still credits arithmetic
+through `felt252-unsafe-arithmetic` on the accumulator `+ amount` (a class the clean claim never
+covered). The lesson that matters for the positives: the class-level matcher is noisy — a class can
+be credited by a detector unrelated to the labelled bug — which is exactly why the independent
+recall stays PROVISIONAL. The fixes were NOT edited after the scan (commit-order evidence above).
 
 **Disclosure (referenced negatives):** challenge1/2/3/7 were scanned during the native-2x pass
 BEFORE being designated negatives. They carry no bug, so the designation rests on the source (and,
