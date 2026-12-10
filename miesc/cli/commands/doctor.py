@@ -146,6 +146,30 @@ def _cairo_tool_rows() -> list[tuple[str, bool, str, str]]:
     return rows
 
 
+def _solana_tool_rows() -> list[tuple[str, bool, str, str]]:
+    """Status rows for the Solana/Anchor tools: (name, available, version, note).
+
+    Additive section, like the Cairo one: Radar is the external AST-based
+    analyzer (a shell wrapper around a Docker stack); the pattern adapter is the
+    built-in correlation pair.
+    """
+    rows: list[tuple[str, bool, str, str]] = []
+    radar_status = AdapterLoader.check_tool_status("radar")
+    note = "Needs Docker; install: github.com/auditware/radar (install-radar.sh)"
+    if radar_status.get("status") == "configuration_error":
+        note = "Installed, but Docker is not running ('docker info' failed)"
+    rows.append(("radar", bool(radar_status.get("available")), "—", note))
+    rows.append(
+        (
+            "solana (patterns)",
+            True,
+            "built-in",
+            "Experimental; low-confidence correlation pair for Radar",
+        )
+    )
+    return rows
+
+
 def _ollama_online(timeout: int = 3) -> bool:
     """True iff a local Ollama server answers; used to label LLM-backed probes."""
     try:
@@ -426,6 +450,24 @@ def doctor(verbose: bool, smoke: bool, smoke_all: bool) -> None:
             "miesc scan path/to/contract.cairo  (or a Scarb project directory)[/dim]"
         )
 
+        # Solana / Anchor section (experimental; separate from the EVM layers)
+        console.print("")
+        solana_table = Table(title="Solana / Anchor (experimental)", box=box.ROUNDED)
+        solana_table.add_column("Tool", style="bold", width=18)
+        solana_table.add_column("Status", width=16)
+        solana_table.add_column("Version", width=18)
+        solana_table.add_column("Notes", width=44)
+        for name, available, version, note in _solana_tool_rows():
+            status_cell = (
+                "[green]available[/green]" if available else "[yellow]not installed[/yellow]"
+            )
+            solana_table.add_row(name, status_cell, version, note)
+        console.print(solana_table)
+        console.print(
+            "[dim]Solana support is experimental. Run: "
+            "miesc scan path/to/program  (an Anchor project or lib.rs)[/dim]"
+        )
+
         # LLM Providers section
         console.print("")
         llm_table = Table(title="LLM Providers", box=box.ROUNDED)
@@ -514,6 +556,11 @@ def doctor(verbose: bool, smoke: bool, smoke_all: bool) -> None:
 
         print("\n=== Cairo / Starknet (experimental) ===")  # noqa: T201
         for name, available, version, note in _cairo_tool_rows():
+            mark = "OK" if available else "MISSING"
+            print(f"  [{mark}] {name} ({version}) - {note}")  # noqa: T201
+
+        print("\n=== Solana / Anchor (experimental) ===")  # noqa: T201
+        for name, available, version, note in _solana_tool_rows():
             mark = "OK" if available else "MISSING"
             print(f"  [{mark}] {name} ({version}) - {note}")  # noqa: T201
 

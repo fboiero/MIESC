@@ -1,12 +1,15 @@
 # ADR: Caracal ↔ Cairo/Scarb version compatibility for the Cairo PoC
 
-> Created: 2026-11-10 · Owner: Fernando Boiero
+> Created: 2026-11-10 · Owner: Fernando Boiero · Header updated: 2026-12-10
 > Phase: **F0 — Compatibility spike (BLOCKING)** of
 > `docs/plans/2026-11-10_CAIRO_CARACAL_POC.md`
-> Status: **DECISION PENDING — escalated to the owner.** A functional combo
-> exists only against **Cairo/Scarb 2.5.0**, not against a *recent* Cairo 2.x
-> (the user's toolchain is 2.9.2). Per the plan's F0 stop condition, work does
-> **not** advance to F1/F2 until the owner picks an option in §6.
+> Status: **RESOLVED — ACCEPTED (Option B★): the `adrienlacombe/caracal` fork at
+> Cairo 2.20.0.** Option A (pin to the unmaintained 2.5.0) was rejected, and the
+> blocking F0 gate passed end-to-end on this host. See §8 (Option A rejected),
+> §9 and §11 (Option B accepted + gate evidence), and §12 (fork pin + F2–F3
+> status). Sections 6–7 and the original "pending / 2.5.0" framing are retained
+> below as the historical record of how the decision was reached, not as the
+> current state.
 
 ---
 

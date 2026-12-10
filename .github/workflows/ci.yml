@@ -108,6 +108,20 @@ jobs:
           pip install -e ".[dev,api,mcp]"
           pip install pytest pytest-cov pytest-mock
 
+      - name: Install solc (pipeline e2e tests need a ^0.8.x compiler)
+        run: |
+          # tests/test_pipeline_e2e.py runs the real Slither pipeline on ^0.8.0 /
+          # ^0.8.20 contracts. The adapter picks the highest INSTALLED solc that
+          # satisfies the pragma, and falls back to the literal pragma version
+          # when none is installed. This job installed no solc and relied on an
+          # ambient one; since solc 0.9.0 shipped, an unpinned environment now
+          # resolves to 0.9.0, which does not satisfy ^0.8.x, so the fallback
+          # asks for an uninstalled 0.8.0 and Slither fails. Pin 0.8.20 here: it
+          # satisfies both e2e pragmas and matches the adapter's own default.
+          pip install solc-select
+          solc-select install 0.8.20
+          solc-select use 0.8.20
+
       - name: Run unit tests
         run: |
           python -m pytest tests/ \

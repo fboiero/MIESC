@@ -417,6 +417,138 @@ def build_dappscan_dataset() -> None:
 
 
 # ============================================================================
+# Option H: DeFiHackLabs victim-contract corpus (pinned commit)
+# ============================================================================
+
+DEFIHACKLABS_URL = "https://github.com/SunWeb3Sec/DeFiHackLabs.git"
+# Pinned: same commit as benchmarks/results/arena_repaired_20260811.json.
+DEFIHACKLABS_COMMIT = "2c99b565ae24ea2006adf181da20c4419b3edc30"
+DEFIHACKLABS_DIR = DATASETS_DIR / "defihacklabs"
+GT_DIR = PROJECT_ROOT / "benchmarks" / "ground_truth"
+VICTIM_CANDIDATES = GT_DIR / "defihacklabs_victim_candidates.json"
+VICTIM_LABELS = GT_DIR / "defihacklabs_victim_labels.json"
+VICTIM_SOURCES_DIR = DATASETS_DIR / "defihacklabs_victims"
+# DeFiHackLabs chain alias -> Etherscan V2 chain id
+CHAIN_IDS = {"mainnet": 1, "bsc": 56, "polygon": 137, "arbitrum": 42161, "optimism": 10,
+             "avalanche": 43114, "base": 8453, "fantom": 250, "gnosis": 100, "blast": 81457,
+             "linea": 59144, "mantle": 5000}
+
+_VULN_RE = re.compile(
+    r"Vulnerable Contract\s*:?\s*(?:https?://\S*?/address/)?(0x[0-9a-fA-F]{40})")
+_FORK_RE = re.compile(r'createSelectFork\(\s*"?(\w+)"?\s*,\s*([\d_]+)')
+
+
+def fetch_defihacklabs_pinned(dest: Path = DEFIHACKLABS_DIR, commit: str = DEFIHACKLABS_COMMIT) -> bool:
+    """Fetch exactly `commit` of DeFiHackLabs into dest (never a moving branch head)."""
+    dest.mkdir(parents=True, exist_ok=True)
+    if not (dest / ".git").exists():
+        subprocess.run(["git", "init", "-q", str(dest)], check=True)
+    head = subprocess.run(["git", "-C", str(dest), "rev-parse", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+    if head == commit:
+        return True
+    for cmd in (["git", "-C", str(dest), "fetch", "-q", "--depth", "1", DEFIHACKLABS_URL, commit],
+                ["git", "-C", str(dest), "checkout", "-q", "FETCH_HEAD"]):
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        if r.returncode != 0:
+            print(f"  ERROR: git {cmd[3]} failed: {r.stderr.strip()[:300]}")
+            return False
+    return True
+
+
+def parse_poc_header(path: Path) -> dict | None:
+    """Extract victim address, chain and fork block from a DeFiHackLabs PoC; None if absent."""
+    text = path.read_text(errors="ignore")
+    victim, fork = _VULN_RE.search(text), _FORK_RE.search(text)
+    if not (victim and fork):
+        return None
+    alias = fork.group(1)
+    loss = re.search(r"Lost\s*:?\s*([^\n]*)", text)
+    return {
+        "poc": f"{path.parent.name}/{path.name}",
+        "chain": alias,
+        "chain_id": CHAIN_IDS.get(alias),
+        "block": int(fork.group(2).replace("_", "")),
+        "victim_address": victim.group(1),
+        "loss": loss.group(1).strip()[:60] if loss else None,
+    }
+
+
+def build_defihacklabs_victims(api_key: str | None = None) -> None:
+    """Pin DeFiHackLabs, write the candidate manifest, optionally fetch victim sources.
+
+    Source download needs an Etherscan V2 key (--api-key or ETHERSCAN_API_KEY); the
+    manifest and the labels do not. Proxies are followed to the implementation.
+    """
+    print(f"\n{'='*60}\n  Building DeFiHackLabs victim corpus @ {DEFIHACKLABS_COMMIT[:10]}\n{'='*60}\n")
+    if not fetch_defihacklabs_pinned():
+        return
+    cands = []
+    for poc in sorted((DEFIHACKLABS_DIR / "src" / "test").glob("20*/*_exp.sol")):
+        row = parse_poc_header(poc)
+        if row:
+            cands.append(row)
+    GT_DIR.mkdir(parents=True, exist_ok=True)
+    VICTIM_CANDIDATES.write_text(json.dumps(
+        {"defihacklabs_commit": DEFIHACKLABS_COMMIT, "count": len(cands), "candidates": cands},
+        indent=1) + "\n")
+    print(f"  {len(cands)} PoCs with victim address + fork block -> {VICTIM_CANDIDATES}")
+
+    api_key = api_key or os.environ.get("ETHERSCAN_API_KEY")
+    if not api_key:
+        print("  No Etherscan key: skipping source download (manifest/labels still valid).")
+        return
+    if not VICTIM_LABELS.exists():
+        print(f"  {VICTIM_LABELS} missing: nothing to download")
+        return
+    by_poc = {c["poc"]: c for c in cands}
+    for lab in json.loads(VICTIM_LABELS.read_text())["labels"]:
+        c = by_poc.get(lab["poc"])
+        out = VICTIM_SOURCES_DIR / lab["id"]
+        if not c or not c["chain_id"] or out.exists():
+            continue
+        _download_victim(c, out, api_key)
+        time.sleep(0.25)
+
+
+def _etherscan_v2(chain_id: int, address: str, api_key: str) -> dict | None:
+    url = (f"https://api.etherscan.io/v2/api?chainid={chain_id}&module=contract"
+           f"&action=getsourcecode&address={address}&apikey={api_key}")
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            res = json.loads(r.read())["result"]
+        return res[0] if isinstance(res, list) and res and res[0].get("SourceCode") else None
+    except Exception as e:  # network/API errors: report and skip
+        print(f"    {address}: {type(e).__name__}")
+        return None
+
+
+def _download_victim(c: dict, out: Path, api_key: str) -> None:
+    """Save verified source of the victim (and its proxy implementation) under out/."""
+    addr, seen = c["victim_address"], set()
+    while addr and addr.lower() not in seen:
+        seen.add(addr.lower())
+        info = _etherscan_v2(c["chain_id"], addr, api_key)
+        if not info:
+            break
+        src = info["SourceCode"]
+        base = out / addr
+        base.mkdir(parents=True, exist_ok=True)
+        if src.startswith("{{"):  # standard-json input
+            for name, body in json.loads(src[1:-1]).get("sources", {}).items():
+                dst = (base / name.lstrip("/")).resolve()
+                if base.resolve() not in dst.parents:
+                    continue  # refuse path traversal from remote data
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_text(body["content"])
+        else:
+            (base / "Contract.sol").write_text(src)
+        impl = info.get("Implementation") or ""
+        addr = impl if impl.startswith("0x") else None
+    print(f"    {out.name}: {len(seen)} address(es) fetched")
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
@@ -436,11 +568,14 @@ def main():
                         help="Build DAppSCAN (real audit reports, SWC line-level)")
     parser.add_argument("--labeled", action="store_true",
                         help="Build all line-level labeled corpora (smartbugs+fsalzano+solidifi+dappscan)")
+    parser.add_argument("--defihacklabs-victims", action="store_true",
+                        help="Pin DeFiHackLabs, write victim manifest, fetch labeled victim sources")
     parser.add_argument("--api-key", help="Etherscan API key")
     args = parser.parse_args()
 
     if not any([args.all, args.rekt, args.etherscan, args.code4rena, args.smartbugs,
-                args.fsalzano, args.solidifi, args.dappscan, args.labeled]):
+                args.fsalzano, args.solidifi, args.dappscan, args.labeled,
+                args.defihacklabs_victims]):
         args.all = True
 
     if args.all or args.rekt:
@@ -463,6 +598,9 @@ def main():
 
     if args.all or args.labeled or args.dappscan:
         build_dappscan_dataset()
+
+    if args.defihacklabs_victims:  # opt-in only (not in --all: network + API key)
+        build_defihacklabs_victims(api_key=args.api_key)
 
     print(f"\n{'='*60}")
     print(f"  Dataset build complete!")

@@ -3,9 +3,11 @@ Solana/Anchor Adapter
 =====================
 
 ⚠️  EXPERIMENTAL / ROADMAP — NOT production-validated.
-This non-EVM adapter uses pattern-based (regex/heuristic) detection only and is
-NOT registered in the active tool. EVM analysis is the production-ready surface.
-Non-EVM chains are future work (in test/development). See docs/MULTICHAIN.md.
+This non-EVM adapter uses pattern-based (regex/heuristic) detection only. Its
+``SolanaPatternAdapter`` is registered as the ``solana`` tool and is the
+low-confidence correlation pair for the Radar adapter (``radar``) on
+``miesc scan`` of an Anchor/Solana target. EVM analysis is the production-ready
+surface; Solana support is experimental. See docs/MULTICHAIN.md.
 
 Adapter for analyzing Solana programs written with the Anchor framework.
 
@@ -34,6 +36,7 @@ Version: 1.0.0
 import json
 import logging
 import re
+import time
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -54,6 +57,13 @@ from miesc.core.chain_abstraction import (
     TypeInfo,
     Visibility,
     register_chain_analyzer,
+)
+from miesc.core.tool_protocol import (
+    ToolAdapter,
+    ToolCapability,
+    ToolCategory,
+    ToolMetadata,
+    ToolStatus,
 )
 
 logger = logging.getLogger(__name__)
@@ -260,8 +270,37 @@ class SolanaPatternDetector:
         r"\b\w*" + _FINANCIAL + r"\w*\s*=\s*[^;]*[+\-*][^;]+", re.IGNORECASE
     )
     _RAW_LAMPORT_MUT = re.compile(
-        r"(?:try_borrow_mut_lamports\s*\(\s*\)\s*\??|lamports\s*\(\s*\)\s*\.\s*borrow_mut\s*\(\s*\))"
+        r"(?:try_borrow_mut_lamports\s*\(\s*\)\s*\??"
+        r"|lamports\s*(?:\(\s*\))?\s*\.\s*borrow_mut\s*\(\s*\))"
         r"\s*[-+*]?="
+    )
+    # Closing by hand: lamports zeroed (``... = 0;``).
+    _LAMPORTS_ZEROED = re.compile(
+        r"(?:try_borrow_mut_lamports\s*\(\s*\)\s*\??"
+        r"|lamports\s*(?:\(\s*\))?\s*\.\s*borrow_mut\s*\(\s*\))"
+        r"\s*=\s*0\s*;"
+    )
+    # Evidence the account is closed safely (Anchor close constraint, data wipe,
+    # closed-account discriminator).
+    _SAFE_CLOSE = re.compile(
+        r"\bclose\s*=|CLOSED_ACCOUNT_DISCRIMINATOR|sol_memset|\.fill\s*\(\s*0\s*\)|\.close\s*\("
+    )
+    # Evidence a signer authorizes the instruction somewhere in the file.
+    _SIGNER_EVIDENCE = re.compile(r"\bSigner\s*<|\bis_signer\b|#\[account\([^)]*\bsigner\b")
+    # Manual deserialization of raw account data (type cosplay risk).
+    _RAW_DESERIALIZE = re.compile(
+        r"\b\w+\s*::\s*(?:try_from_slice|deserialize)\s*\(|\btry_deserialize_unchecked\s*\("
+    )
+    _DISCRIMINATOR_CHECK = re.compile(r"discriminator|account_type\s*==|\bAccountDeserialize\b")
+    # Raw read of an account's data buffer.
+    _RAW_DATA_READ = re.compile(
+        r"\.data\s*\.\s*borrow\s*\(\s*\)|\btry_borrow_data\s*\(|::\s*unpack(?:_unchecked)?\s*\("
+    )
+    # Evidence the account's owning program is checked (AccountInfo.owner, an
+    # Anchor `owner =` constraint, or a typed Account<> load).
+    _OWNER_CHECK = re.compile(
+        r"\.accounts\.\w+\.owner\b|\b\w+_info\.owner\b|\bowner\s*=\s*[\w:]+\s*[,)\]]"
+        r"|check_program_account|\.owner\s*!=|\.owner\s*=="
     )
     _INVOKE = re.compile(r"\binvoke(?:_signed)?\s*\(")
     # Treat a typed Program<'info,...> account or an explicit key equality as
@@ -285,6 +324,10 @@ class SolanaPatternDetector:
             raws.append("")
 
         file_has_id_check = bool(self._ID_CHECK.search(blank))
+        file_has_signer = bool(self._SIGNER_EVIDENCE.search(blank))
+        file_has_safe_close = bool(self._SAFE_CLOSE.search(blank))
+        file_has_discriminator = bool(self._DISCRIMINATOR_CHECK.search(blank))
+        file_has_owner_check = bool(self._OWNER_CHECK.search(blank))
 
         def add(idx: int, name: str, category: str, severity: str) -> None:
             findings.append(
@@ -304,8 +347,14 @@ class SolanaPatternDetector:
                 self._UNCHECKED_ASSIGN.search(bl) or self._UNCHECKED_EXPR.search(bl)
             ) and not self._SAFE_MATH.search(bl):
                 add(i, "unchecked_arithmetic", "arithmetic", "Medium")
-            # 2. Manual lamport mutation — verify a signer/owner check authorizes it
-            if self._RAW_LAMPORT_MUT.search(bl):
+            # 2. Manual lamport mutation — verify a signer/owner check authorizes it.
+            #    Suppressed when a signer is visible in the file; a zeroing write is
+            #    reported as an insecure close instead (rule 6).
+            if (
+                self._RAW_LAMPORT_MUT.search(bl)
+                and not self._LAMPORTS_ZEROED.search(bl)
+                and not file_has_signer
+            ):
                 add(i, "raw_lamport_mutation", "access_control", "High")
             # 3. Arbitrary CPI: invoke with no program-id validation anywhere in file
             if self._INVOKE.search(bl) and not file_has_id_check:
@@ -318,6 +367,17 @@ class SolanaPatternDetector:
                 window = " ".join(blines[max(0, i - 3) : i + 1])
                 if not self._ACCT_CONSTRAINT.search(window):
                     add(i, "unchecked_account_no_constraint", "access_control", "Medium")
+            # 6. Insecure close: lamports zeroed by hand, data/discriminator left in
+            #    place (the account can be revived in the same transaction).
+            if self._LAMPORTS_ZEROED.search(bl) and not file_has_safe_close:
+                add(i, "insecure_close", "access_control", "Medium")
+            # 7. Type cosplay: raw bytes deserialized with no discriminator check.
+            if self._RAW_DESERIALIZE.search(bl) and not file_has_discriminator:
+                add(i, "type_cosplay", "input_validation", "Medium")
+            # 8. Missing owner check: an account's raw data is read and the file never
+            #    checks which program owns that account.
+            if self._RAW_DATA_READ.search(bl) and not file_has_owner_check:
+                add(i, "missing_owner_check", "access_control", "Medium")
 
         return findings
 
@@ -613,6 +673,21 @@ class SolanaAnalyzer(AbstractChainAnalyzer):
                 "Add `owner`/`address`/`has_one`/`seeds`, or use a typed "
                 "`Account<'info, T>` so Anchor validates the account.",
             ),
+            "insecure_close": (
+                "Account closed by zeroing lamports, data left in place",
+                "Use Anchor's `#[account(close = destination)]`, or wipe the data and "
+                "write the closed-account discriminator before returning.",
+            ),
+            "type_cosplay": (
+                "Raw account data deserialized without a discriminator check",
+                "Load the account as `Account<'info, T>` (Anchor checks the 8-byte "
+                "discriminator) or verify a type tag before trusting the bytes.",
+            ),
+            "missing_owner_check": (
+                "Account data read without checking the owning program",
+                "Check `account.owner` against the expected program id, or use a typed "
+                "`Account<'info, T>` / `owner = ...` constraint.",
+            ),
         }
 
         if pattern not in messages:
@@ -800,6 +875,251 @@ class SolanaAnalyzer(AbstractChainAnalyzer):
 
 
 # ============================================================================
+# Shared Solana class taxonomy (pattern adapter <-> Radar adapter)
+# ============================================================================
+
+# Fine-grained Solana vulnerability class -> (CWE, OWASP-style label).
+# Both the pattern adapter (``solana``) and the Radar adapter (``radar``) tag each
+# finding with a ``solana_class`` from this table, so the scan can corroborate a
+# class flagged by BOTH tools in the same file (the Cairo approach, but keyed on
+# the Solana class rather than the coarse canonical category, which would merge
+# e.g. a missing signer and a missing owner check into one "access_control").
+SOLANA_CLASS_ENRICHMENT: Dict[str, tuple] = {
+    "missing_signer": ("CWE-862", "SC02: Access Control"),
+    "missing_owner": ("CWE-284", "SC02: Access Control"),
+    "unchecked_account": ("CWE-20", "Solana: Account Validation"),
+    "arbitrary_cpi": ("CWE-829", "Solana: Cross-Program Invocation"),
+    "bump_canonicalization": ("CWE-20", "Solana: PDA Validation"),
+    "pda_sharing": ("CWE-639", "Solana: PDA Validation"),
+    "pda_seeds": ("CWE-20", "Solana: PDA Validation"),
+    "arithmetic": ("CWE-190", "SC03: Arithmetic"),
+    "type_cosplay": ("CWE-843", "Solana: Account Validation"),
+    "closing_accounts": ("CWE-672", "Solana: Account Lifecycle"),
+    "reinitialization": ("CWE-665", "SC05: Uninitialized Storage"),
+    "duplicate_mutable": ("CWE-20", "Solana: Account Validation"),
+    "sysvar": ("CWE-20", "Solana: Account Validation"),
+    "lamport_mutation": ("CWE-284", "SC02: Access Control"),
+    "cpi_reentrancy": ("CWE-841", "SC01: Reentrancy"),
+    "oracle": ("CWE-20", "SC... Oracle Manipulation"),
+    "bad_randomness": ("CWE-330", "SC... Insecure Randomness"),
+    "token_constraint": ("CWE-284", "Solana: Token Account Validation"),
+}
+
+# Pattern-detector type -> Solana class.
+_PATTERN_TO_CLASS: Dict[str, str] = {
+    "missing_signer_check": "missing_signer",
+    "missing_owner_check": "missing_owner",
+    "unchecked_account_no_constraint": "unchecked_account",
+    "account_data_matching": "unchecked_account",
+    "arbitrary_cpi": "arbitrary_cpi",
+    "non_canonical_pda": "bump_canonicalization",
+    "unchecked_arithmetic": "arithmetic",
+    "arithmetic_overflow": "arithmetic",
+    "type_cosplay": "type_cosplay",
+    "insecure_close": "closing_accounts",
+    "raw_lamport_mutation": "lamport_mutation",
+    "cpi_reentrancy": "cpi_reentrancy",
+}
+
+_SOLANA_SKIP_DIRS = {"target", "node_modules", ".anchor", "tests", "test", ".git"}
+
+_SOLANA_MARKERS = re.compile(r"\banchor_lang\b|\bsolana_program\b|\bdeclare_id!\s*\(")
+
+
+def is_solana_source(path: Path) -> bool:
+    """True when ``path`` is a Rust file that looks like a Solana/Anchor program."""
+    if path.suffix != ".rs" or not path.is_file():
+        return False
+    try:
+        head = path.read_text(errors="ignore")[:20000]
+    except OSError:
+        return False
+    return bool(_SOLANA_MARKERS.search(head))
+
+
+def solana_sources(path: Path) -> List[Path]:
+    """Solana/Anchor ``.rs`` sources under ``path`` (a file or a directory).
+
+    Skips build output, dependencies and test code (``target/``, ``tests/``,
+    ``node_modules/``, ``.anchor/``), matching what Radar scans by default.
+    """
+    if path.is_file():
+        return [path] if is_solana_source(path) else []
+    out: List[Path] = []
+    for f in sorted(path.rglob("*.rs")):
+        rel_parts = f.relative_to(path).parts[:-1]
+        if any(part in _SOLANA_SKIP_DIRS for part in rel_parts):
+            continue
+        if is_solana_source(f):
+            out.append(f)
+    return out
+
+
+def is_solana_target(path: Path) -> bool:
+    """True when ``path`` is a Solana/Anchor program: an Anchor-style ``.rs``
+    file, a directory with an ``Anchor.toml``, or a directory whose Rust sources
+    import ``anchor_lang``/``solana_program`` and that holds no ``.sol`` (a mixed
+    tree stays on the EVM path so Solidity scanning is never hijacked)."""
+    if path.is_file():
+        return is_solana_source(path)
+    if path.is_dir():
+        if (path / "Anchor.toml").is_file():
+            return True
+        if any(path.glob("**/*.sol")):
+            return False
+        return bool(solana_sources(path))
+    return False
+
+
+class SolanaPatternAdapter(ToolAdapter):
+    """ToolAdapter wrapper around :class:`SolanaAnalyzer` (tool name ``solana``).
+
+    Pure-Python, pattern-based detection — no external binary, always available.
+    It is the low-confidence correlation pair for the Radar adapter: findings land
+    with modest confidence so Radar's AST-based findings dominate, and a class
+    flagged by BOTH tools in the same file gains cross-tool confidence.
+    """
+
+    CONFIDENCE_BY_SEVERITY = {
+        "Critical": 0.60,
+        "High": 0.55,
+        "Medium": 0.45,
+        "Low": 0.40,
+        "Info": 0.35,
+    }
+
+    _SEVERITY_RANK = {"Critical": 4, "High": 3, "Medium": 2, "Low": 1, "Info": 0}
+
+    def __init__(self) -> None:
+        self._analyzer = SolanaAnalyzer()
+
+    def get_metadata(self) -> ToolMetadata:
+        return ToolMetadata(
+            name="solana",
+            version=self._analyzer.version,
+            category=ToolCategory.STATIC_ANALYSIS,
+            author="Fernando Boiero",
+            license="AGPL-3.0",
+            homepage="https://github.com/fboiero/MIESC",
+            repository="https://github.com/fboiero/MIESC",
+            documentation="docs/MULTICHAIN.md",
+            installation_cmd="built-in (pure Python, no install)",
+            capabilities=[
+                ToolCapability(
+                    name="pattern_analysis",
+                    description="Pattern-based Solana/Anchor vulnerability detection",
+                    supported_languages=["rust", "anchor", "solana"],
+                    detection_types=sorted(SOLANA_CLASS_ENRICHMENT),
+                )
+            ],
+            cost=0.0,
+            requires_api_key=False,
+            is_optional=True,
+            requires_llm=False,
+        )
+
+    def is_available(self) -> ToolStatus:
+        return ToolStatus.AVAILABLE
+
+    def can_analyze(self, contract_path: str) -> bool:
+        return is_solana_target(Path(contract_path))
+
+    def analyze(self, contract_path: str, **kwargs: Any) -> Dict[str, Any]:
+        start_time = time.time()
+        path = Path(contract_path)
+        if not path.exists():
+            return self.create_result(
+                status="error",
+                error=f"Contract path does not exist: {contract_path}",
+                execution_time=time.time() - start_time,
+                metadata={"contract_analyzed": contract_path},
+            )
+
+        targets = solana_sources(path)
+        raw: List[Dict[str, Any]] = []
+        for target in targets:
+            try:
+                res = self._analyzer.analyze(target)
+            except Exception as exc:  # noqa: BLE001 - one bad file must not sink the run
+                logger.warning("SolanaAnalyzer failed on %s: %s", target, exc)
+                continue
+            if res.get("status") != "success":
+                continue
+            for finding in res.get("findings", []):
+                finding["_file"] = str(target)
+                raw.append(finding)
+
+        findings = self.normalize_findings(raw)
+        return self.create_result(
+            status="success",
+            findings=findings,
+            execution_time=time.time() - start_time,
+            metadata={
+                "contract_analyzed": contract_path,
+                "files_scanned": len(targets),
+                "raw_findings_count": len(raw),
+                "normalized_findings_count": len(findings),
+            },
+        )
+
+    def normalize_findings(self, raw_output: Any) -> List[Dict[str, Any]]:
+        """Normalize SolanaAnalyzer findings, one per (file, line, Solana class).
+
+        The analyzer's generic checks can report the same account twice (for
+        example ``account_data_matching`` and ``unchecked_account_no_constraint``
+        on one ``AccountInfo`` field); those collapse to one finding, keeping the
+        higher severity.
+        """
+        if not isinstance(raw_output, list):
+            return []
+
+        best: Dict[tuple, Dict[str, Any]] = {}
+        for item in raw_output:
+            if not isinstance(item, dict):
+                continue
+            original = str(item.get("original_type") or item.get("type") or "unknown")
+            sclass = _PATTERN_TO_CLASS.get(original, original)
+            raw_loc = item.get("location")
+            loc: Dict[str, Any] = raw_loc if isinstance(raw_loc, dict) else {}
+            file_path = str(item.get("_file") or loc.get("file") or "")
+            line = int(loc.get("line", 0) or 0)
+            severity = self.normalize_severity(str(item.get("severity", "Medium")))
+            key = (file_path, line, sclass)
+            prev = best.get(key)
+            if prev is not None and self._SEVERITY_RANK.get(
+                prev["severity"], 0
+            ) >= self._SEVERITY_RANK.get(severity, 0):
+                continue
+            cwe, owasp = SOLANA_CLASS_ENRICHMENT.get(sclass, (None, None))
+            best[key] = {
+                "type": original,
+                "solana_class": sclass,
+                "severity": severity,
+                "confidence": self.CONFIDENCE_BY_SEVERITY.get(severity, 0.45),
+                "location": {"file": file_path, "line": line, "function": ""},
+                "message": str(item.get("message", original)),
+                "description": str(item.get("description", "")),
+                "recommendation": str(item.get("recommendation", "")),
+                "swc_id": None,
+                "cwe_id": cwe,
+                "owasp_category": owasp,
+                "chain": "solana",
+                "_solana_pattern": True,  # heuristic source (for correlation/FP weighting)
+            }
+
+        normalized: List[Dict[str, Any]] = []
+        for idx, finding in enumerate(
+            sorted(best.values(), key=lambda f: (f["location"]["file"], f["location"]["line"]))
+        ):
+            finding["id"] = f"solana-{finding['type']}-{idx}"
+            normalized.append(finding)
+        return normalized
+
+    def get_default_config(self) -> Dict[str, Any]:
+        return {}
+
+
+# ============================================================================
 # Registration
 # ============================================================================
 
@@ -853,6 +1173,11 @@ def parse_anchor_idl(idl_path: Union[str, Path]) -> AbstractContract:
 # ============================================================================
 
 __all__ = [
+    "SOLANA_CLASS_ENRICHMENT",
+    "SolanaPatternAdapter",
+    "is_solana_source",
+    "is_solana_target",
+    "solana_sources",
     "SolanaAnalyzer",
     "SolanaVulnerability",
     "SolanaPatternDetector",

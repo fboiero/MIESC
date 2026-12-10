@@ -4905,6 +4905,8 @@ class TestAdaptersRegistry:
             "frontier_llm",
             "polkavm_diff",
             "polkavm_resolc",
+            "radar",
+            "solana",
         }
         assert adapter_map - layer_tools == multichain_only
 
