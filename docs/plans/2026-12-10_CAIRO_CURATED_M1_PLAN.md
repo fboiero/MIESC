@@ -81,7 +81,7 @@ recall, no Wilson interval**. Its purpose is to validate the measurement pipelin
 captured in `benchmarks/results/cairo-curated/<date>_seed.json`. A recall figure appears only once
 `native-2x`/`onchain` entries exist AND every class with a mapped detector is controlled by an
 independent clean negative at a low false-positive rate (the current null-control seed's independent
-negatives control only access_control and l1_l2_messaging, both false positives, so this condition is not yet met).
+negatives control four of seven mapped classes — access_control, l1_l2_messaging, arithmetic, array_span_misuse — all four false positives, so this condition is not yet met).
 
 ## Porting roadmap to 30–50 (itemized grant deliverable)
 
@@ -146,9 +146,11 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
       use-after-pop-front over-fires on a legitimate Span<u128> summed via pop_front). For
       array_span_misuse the detector is shown live by the CC-016 true positive and silent on the
       post-hoc clean NEG-012 (drain-and-count) — CC-016 fires / NEG-011 over-fires / NEG-012 silent
-      marks its boundary; it skips felt252 pops by design. Being ours they are
-      not independent, so uncontrolled_mapped_by_independent lists five of seven mapped classes
-      (arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return). The native-2x
+      marks its boundary; it skips felt252 pops by design. The constructed set being ours is not
+      independent; independently, uncontrolled_mapped_by_independent now lists three of seven mapped
+      classes (bad_randomness, reentrancy, unchecked_return) — the other four (access_control,
+      l1_l2_messaging, arithmetic, array_span_misuse) are controlled by referenced negatives but all
+      four are FALSE POSITIVES, so the gate's low-false-positive-rate clause is not met. The native-2x
       independent recall (3 of 9 evaluable; rate only in the JSON) stays PROVISIONAL.
       The wrong-label control does not substitute for this.
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
@@ -235,13 +237,29 @@ the licence, or the detector.
    weaker here than for the constructed negatives, and any later negative drawn from a contract whose
    finding was already viewed (e.g. `upgradable`) is post-hoc, not pre-registered.
 
-Result: the gate's `uncontrolled_mapped_by_independent` drops from **6 to 5 of 7**
-(arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return remain). Two mapped
-classes now have independent control — access_control (NEG-003) and l1_l2_messaging (NEG-013) — and
-BOTH are false positives, so the gate stays CLOSED and the native-2x independent recall stays
-PROVISIONAL (3/9, unchanged). The OZ library routes (1, 2) remain blocked without an open-ended
-toolchain change (a scarb whose compiler matches the bundle, so a dependency-built target compiles
-in-process); that change was **deliberately not undertaken** (do NOT upgrade scarb, Rust or snforge).
+Result: the gate's `uncontrolled_mapped_by_independent` dropped **6 → 5 → 3 of 7** (NEG-013 took
+l1_l2_messaging; NEG-014/NEG-015 took arithmetic and array_span_misuse). **bad_randomness, reentrancy,
+unchecked_return** remain. Four mapped classes now have independent control — access_control (NEG-003),
+l1_l2_messaging (NEG-013), arithmetic (NEG-014), array_span_misuse (NEG-015) — and **all four are FALSE
+POSITIVES**: the independent false-positive rate is 4 of 4, the opposite of the gate's "low
+false-positive rate" clause, so the gate stays CLOSED and the native-2x independent recall stays
+PROVISIONAL (3/9, unchanged). NEG-014/NEG-015 independently reproduce the NEG-007 (felt252 arithmetic
+on an untainted operand) and NEG-011 (`use-after-pop-front` on a legitimate drain) over-fires on
+StarkWare compiler test fixtures — a genuine characterization of caracal's false-positive behaviour, which is
+what this benchmark is for. The OZ library routes (1, 2) remain blocked without an open-ended toolchain
+change; that change was **deliberately not undertaken** (do NOT upgrade scarb, Rust or snforge).
+
+NEG-014 and NEG-015 were picked by a **fixed rule** over the depth-1 `contracts/` files of
+`cairo_level_tests` (every self-contained `.cairo` exercising a still-uncontrolled class's detector
+surface for which a clean claim can be made from the source); NEG-013 predates the rule and satisfies it
+retroactively. Per-file include/exclude table and detector-source citations are in `PROVENANCE.md`. Detector surfaces verified in the caracal fork source (`db75d06`):
+`felt252_overflow.rs` reports felt252 arithmetic even in its "not tainted by any parameter" branch (so
+NEG-014 was expected to fire), and `use_after_pop_front.rs` (lines 67-74) skips only `<felt252>` element
+pops, so account's `Array<Call>` drain is in scope (NEG-015). **Surface present but clean NOT asserted:**
+the reentrancy surface exists (`new_syntax_test_contract` calls out before its state write; token_bridge
+emits after its burn at :123) but is not claimed clean — a clean claim there would select on predicted
+output. **bad_randomness/unchecked_return** have no viable independent candidate in this crate, an
+absence bound to the grep surfaces (block value / external token call), not a safety claim.
 
 Scorer hardening landed with NEG-013 (commits `0466472d`, follow-up): `detect()` treats the
 pre-built-artifact fallback NOTE as not-evaluable (so a degraded scan is never read as a clean
@@ -252,13 +270,13 @@ file-scoping only holds for a self-contained contract file — a finding located
 contract pulls in (e.g. `components/upgradable.cairo`) has a different `locations[].file` and is
 dropped, so this route credits only classes whose detector fires in the contract file itself.
 
-Next (each needs a source-grounded clean claim pre-registered BEFORE its scan; pick by a fixed rule over
-`contracts/`, not hand-picked): the five classes still uncontrolled are arithmetic, array_span_misuse,
-bad_randomness, reentrancy, unchecked_return (access_control and l1_l2_messaging already have
-independent — false-positive — control, so they are NOT on this list). The compiler repo's
-`cairo_level_tests` may hold reference contracts for some (e.g. ERC-20-style fixtures for
-unchecked_return/arithmetic). Note: a negative drawn from `upgradable` would be post-hoc (its finding was
-viewed in the feasibility probe), and upgradable's finding is component-located so the current
-file-scoping would not credit it anyway. **P4 audit-repros** add VOLUME toward the ≥30 done-definition
-(disclosed hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays
-blocked on an old Cairo-1.x toolchain.
+Next (each needs a source-grounded clean claim pre-registered BEFORE its scan; pick by the same fixed
+rule): the three classes still uncontrolled by an independent negative are **bad_randomness, reentrancy,
+unchecked_return**. None has a viable independent candidate in `cairo_level_tests` (reentrancy surface
+present but exploitability unsettled; bad_randomness/unchecked_return surfaces absent among the depth-1
+contracts), so progress on them needs a DIFFERENT independent corpus (another audited/reference
+repository under a compatible edition, or the onchain tier), each fixture picked by a fixed rule and
+pre-registered. A negative drawn from `upgradable` would be post-hoc (its finding was viewed in the
+feasibility probe) and is component-located, so the current file-scoping would not credit it anyway.
+**P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed hand-written tier; they do NOT
+open the gate). A real-world onchain entry (zkLend v1) stays blocked on an old Cairo-1.x toolchain.
