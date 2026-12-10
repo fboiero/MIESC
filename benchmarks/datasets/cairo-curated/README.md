@@ -138,7 +138,7 @@ negatives probe the rest, and two of them — NEG-007 arithmetic and NEG-011 arr
 over-fire false positives, not clean controls), and native-2x here is
 independent but **constructed** (CTF), not real-world onchain.
 The result JSON
-tags `independent_recall` accordingly. The wrong-label control runs over all 13 compiled contracts;
+tags `independent_recall` accordingly. The wrong-label control runs over all 14 compiled contracts;
 read its `per_contract` list in the JSON, not the aggregate.
 
 **onchain tier remains empty.** The real target — zkLend V1 Core, whose BUSL-1.1 change date has
@@ -185,10 +185,10 @@ the gate). Three kinds, reported separately and never pooled:
   operand; the finding message is a blanket "felt252 add is not overflow-safe" with no operand-source
   condition, so it over-fires relative to the detector's "user-controlled params" description.
   **NEG-011**: legitimate clean code that sums a `Span<u128>` with `pop_front` and never reuses the
-  span, yet `use-after-pop-front` FIRED — the detector flags a span whose popped CONTENTS are
-  accumulated into a loop-carried value (a running sum), even when it is not returned (isolated with
-  one-variable probes: using and discarding the popped value per iteration is silent; a counter not
-  derived from the contents is silent). Both "expected silent" claims were committed before the scan.
+  span, yet `use-after-pop-front` FIRED — the detector counts the POPPED VALUE used in an arithmetic
+  or function call as "using the span" (the value is taint-linked to the span). Isolated with
+  one-variable probes: `let _x = *v;` is silent, `let _x = *v + 1;` fires, and a counter not derived
+  from the contents is silent — so any real computation on popped data is flagged. Both "expected silent" claims were committed before the scan.
   For array_span_misuse the detector is nonetheless demonstrably **live**: the smoke contract
   **CC-016** (`array_use_after_pop.cairo`, a u128 array emitted after `pop_front`) is a committed
   TRUE-POSITIVE that fires `use-after-pop-front` at line 26. The element type is u128 throughout

@@ -14,6 +14,7 @@ reproductions of a specific audited contract, and NO recall is published for the
 |----|------|-------|---------|----------------|-------------|-----------------------------|
 | CC-001 | smoke/vulnerable/unprotected_vault_upgrade.cairo | access_control | AGPL-3.0 (this repo) | yes (verified 2026-12-10, exit 0, detectors fired) | MIESC (new) | Unprotected upgrade class: `replace_class_syscall` with no caller/owner check. Ref: Caracal `unprotected-replace-class` / `controlled-replace-class` detector semantics. (Constructed example, not a specific audit finding.) |
 | CC-002 | smoke/vulnerable/unvalidated_l1_deposit.cairo | l1_l2_messaging | AGPL-3.0 (this repo) | yes (verified 2026-12-10, exit 0, detectors fired) | MIESC (new) | Trail of Bits "Not So Smart Contracts" (Cairo) — Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler — "Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function." |
+| CC-016 | smoke/vulnerable/array_use_after_pop.cairo | array_span_misuse | AGPL-3.0 (this repo) | yes (verified 2026-12-10, exit 0, `use-after-pop-front` FIRED at :26) | MIESC (new) | Starknet use-after-pop-front footgun: a `Array<u128>` emptied with `pop_front` then still emitted in an event. The real TRUE-POSITIVE case that triggers the detector, and the firing twin for NEG-011. Pattern ADAPTED (not copied) from the `bad` function in the detector's own fixture `tests/detectors/use_after_pop_front.cairo` of the Caracal fork (AGPL-3.0, same licence as MIESC — compatible; read at HEAD db75d06b, Cargo.toml version 0.3.0). |
 
 ## v0.1 ported (tier: ported — code edited by us; counted separately, NOT in independent recall)
 
@@ -121,7 +122,7 @@ exists only as an **insufficient SEED** — its independent negatives control on
 itself a false positive (the full per-kind picture, including the five constructed-clean negatives,
 is in the null-control section below) — and (2) these are constructed CTF challenges, not
 real-world onchain contracts. The
-wrong-label control runs over all 13 compiled contracts (the spurious-hit rate is in the result
+wrong-label control runs over all 14 compiled contracts (the spurious-hit rate is in the result
 JSON); read its `per_contract` list, not the aggregate.
 
 ## Negatives null control (SEED — specificity; does NOT open the recall gate)
@@ -150,7 +151,7 @@ by construction — it is reported under `classes_without_detector` and excluded
 | NEG-008 | constructed-clean | block_timestamp used for a deadline comparison | bad_randomness | **clean** — silent; the detector does not fire on a timestamp used for a comparison (not hashed/modulo'd) |
 | NEG-009 | constructed-clean | CEI withdraw (effects + event before the external call) | reentrancy | **clean for reentrancy** — no reentrancy-family finding (CEI holds). Outside the claim it fired `unchecked-transfer` + `unused-return` (a REAL gap: the withdraw does not check the transfer bool) and `unchecked-zero-owner` → credited-outside-claim, not false positives |
 | NEG-010 | constructed-clean | ERC20 transfer with the returned bool asserted | unchecked_return | **clean** — no `unchecked-transfer`/`unused-return` (the bool is checked). `unchecked-zero-owner` fired on the constructor's token setter → credited-outside-claim (access_control), not a false positive |
-| NEG-011 | constructed-clean | legitimate `Span<u128>` summed via pop_front, span not reused after the loop | array_span_misuse | **FALSE POSITIVE** — claimed silent, but `use-after-pop-front` FIRED (clean_span_sum.cairo:17). The detector flags a span whose popped CONTENTS are accumulated into a loop-carried value (a running sum), even when it is not returned — an over-fire on normal span consumption. Pre-scan claim was "expected silent"; recorded as credited, source NOT edited to change the verdict. Detector shown live by the CC-016 true positive |
+| NEG-011 | constructed-clean | legitimate `Span<u128>` summed via pop_front, span not reused after the loop | array_span_misuse | **FALSE POSITIVE** — claimed silent, but `use-after-pop-front` FIRED (clean_span_sum.cairo:17). The detector counts the POPPED VALUE used in an arithmetic/function call as "using the span" (taint-linked); `let _x = *v + 1;` fires while `let _x = *v;` is silent — an over-fire on normal span consumption. Pre-scan claim was "expected silent"; recorded as credited, source NOT edited to change the verdict. Detector shown live by the CC-016 true positive |
 
 **Constructed-clean kind (NEG-007..011).** Five fresh clean contracts, one per mapped-detector class
 that no referenced or constructed-fixed negative yet controls (reentrancy, arithmetic,
@@ -167,7 +168,10 @@ and never pooled with the referenced or constructed-fixed negatives.
 6-negative `...-null-control.json` and 11-negative `...-expanded.json` are left unchanged as prior
 checkpoints — the expanded one describes the felt252 version of NEG-011, since superseded).** All
 five compile. Three are clean for their claimed class; **two (NEG-007, NEG-011) are over-fire false
-positives**.
+positives**. (Both `...-expanded.json` and `...-v2.json` carry labels `version` v0.3 — the version
+string predates the NEG-011 felt252→u128 source change and does not distinguish them; the current
+file is `...-v2.json`, and the 16-label positive snapshot is `2026-12-10_positive-16label.json`,
+while `2026-12-10_native2x-ref.json` predates CC-016 and is kept as the headline-recall reference.)
 
 Each clean result is only meaningful if the detector it is clean against actually FIRES on an unsafe
 twin. The twins (named so silence is not mistaken for a detector that never fires):
@@ -187,9 +191,12 @@ twin. The twins (named so silence is not mistaken for a detector that never fire
   (`smoke/vulnerable/array_use_after_pop.cairo:26`): a u128 `Array` emitted after `pop_front` — the
   real footgun — which the detector correctly catches. So the detector is demonstrably live for
   non-felt252 types and catches the true bug (CC-016), but over-fires on normal consumption (NEG-011).
-  The over-fire was isolated with one-variable probes (diagnostic, not committed): using and
-  discarding the popped value per iteration is silent; a loop counter not derived from the contents
-  is silent; accumulating the contents into a loop-carried variable fires (even when not returned).
+  The over-fire was isolated with one-variable probes (diagnostic, not committed): `let _x = *v;`
+  (store only) is silent; `let _x = *v + 1;` (arithmetic on the popped value, discarded, not
+  returned) FIRES; a loop counter not derived from the contents is silent. Per the detector source
+  (`is_used_after_pop_front`), a statement counts as a use when it is a FunctionCall/syscall/Span
+  construct whose args are tainted by the collection — the popped element is taint-linked to the
+  span, so feeding it to the add libfunc trips it. So any real computation on popped data is flagged.
   **Why u128, not felt252:** `use-after-pop-front` SKIPS all felt252 `pop_front` by design — the
   detector source (`src/detectors/use_after_pop_front.rs` in the fork, read at HEAD
   `db75d06b`; behaviour confirmed against the installed caracal 0.3.0) drops felt252 pops because the
