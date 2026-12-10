@@ -159,6 +159,64 @@ def test_wrong_label_control_ignores_non_evaluable_rows():
 # --- counts summary (smoke + ported report counts, never a recall rate) --------------------
 
 
+# --- negatives null control (specificity side) --------------------------------------------
+
+
+def test_negatives_are_valid_and_separate_from_positive_labels():
+    negs = LABELS.get("negatives", [])
+    assert negs, "expected a negatives null-control seed"
+    positive_ids = {lab["id"] for lab in LABELS["labels"]}
+    for neg in negs:
+        assert neg["id"] not in positive_ids, f"{neg['id']} is both a label and a negative"
+        assert neg["kind"] in ("referenced-clean", "constructed-fixed"), neg["id"]
+        assert ("file" in neg) ^ ("fetch" in neg), f"{neg['id']} needs exactly one of file/fetch"
+        assert "class" not in neg, f"{neg['id']} negatives must carry no positive class"
+        for cls in neg.get("surface", []):
+            assert cls in ALL_CLASSES, f"{neg['id']} surface has unknown class {cls}"
+
+
+def test_negatives_null_control_splits_kinds_and_flags_false_positives():
+    rows = [
+        # referenced-clean that exercises access_control and spuriously credits it (false positive)
+        {
+            "id": "N1",
+            "kind": "referenced-clean",
+            "surface": ["access_control"],
+            "status": "scanned",
+            "detected_classes": ["access_control"],
+        },
+        # referenced-clean with no surface, credits nothing
+        {
+            "id": "N2",
+            "kind": "referenced-clean",
+            "surface": [],
+            "status": "scanned",
+            "detected_classes": [],
+        },
+        # constructed-fixed that still credits arithmetic (fix did not silence it)
+        {
+            "id": "N3",
+            "kind": "constructed-fixed",
+            "surface": ["l1_l2_messaging", "arithmetic"],
+            "status": "scanned",
+            "detected_classes": ["arithmetic"],
+        },
+        # a non-compiling negative is excluded from the compiled denominator
+        {"id": "N4", "kind": "referenced-clean", "surface": [], "status": "no_compile"},
+    ]
+    nnc = ev.negatives_null_control(rows, ALL_CLASSES)
+    assert nnc["compiled"] == 3 and nnc["no_compile"] == 1
+    # kinds are reported separately, never pooled
+    assert nnc["referenced"]["crediting_a_spurious_class"] == ["N1"]
+    assert nnc["constructed_fixed"]["crediting_a_spurious_class"] == ["N3"]
+    # access_control is controlled by N1 and shows the false positive
+    ac = nnc["referenced"]["per_class"]["access_control"]
+    assert ac["controlled_by"] == ["N1"] and ac["false_positives"] == ["N1"]
+    # a class nothing exercises is reported uncontrolled
+    assert "reentrancy" in nnc["uncontrolled_classes"]
+    assert "access_control" not in nnc["uncontrolled_classes"]
+
+
 def test_counts_summary_tallies_without_recall():
     rows = [
         {"status": "hit"},

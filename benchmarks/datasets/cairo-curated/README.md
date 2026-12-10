@@ -136,3 +136,38 @@ read its `per_contract` list in the JSON, not the aggregate.
 passed so it is now MIT/Apache-2.0 redistributable — does **not** ingest on the 2.20 fork (old
 Cairo 1.x crate → caracal exit 101). Using it would need an old Cairo-1.x toolchain or a port that
 forfeits "unmodified"/independence. Tracked in `PROVENANCE.md` and the plan.
+
+## Negatives null control (SEED — does NOT open the recall gate)
+
+The specificity side: contracts with **no** vulnerability should credit **no** class; any class
+credited on them is a false positive. This is the control rule 4/5 require before any recall is
+published. The scorer scans the labels file's separate `negatives` list (kept entirely out of the
+positive path) via `--neg-out`, writing its own result file; the kinds are reported separately:
+
+- **referenced-clean** (4 devnet0x intros, by reference): challenge1/2/7 exercise no class surface
+  (nothing to spuriously fire); **challenge3** does exercise `access_control` (it uses the tx-origin
+  value to read a nickname, guarding nothing) and Caracal's `tx-origin` detector fires on it — a
+  **false positive** for access_control. These were scanned during the native-2x pass before being
+  designated negatives (disclosed in `PROVENANCE.md`); designation is from the source, not the scan.
+- **constructed-fixed** (2, vendored, written AFTER seeing which slugs fire — the mirror of the
+  smoke tier, counts only, never pooled): `fixed_vault_upgrade` (owner-guarded `upgrade`, written to
+  silence `unprotected-replace-class`) and `validated_l1_deposit` (from_address check, written to
+  silence `unchecked-l1-handler-from`). The clean claim is scoped to the named class; the actual
+  scan outcome is recorded in the dated null-control result file.
+
+**This seed is INSUFFICIENT.** It controls only `access_control`, `l1_l2_messaging` and
+`arithmetic` surfaces; the other five classes (reentrancy, unchecked_return, bad_randomness,
+array_span_misuse, business_logic) are **uncontrolled**. It does not open the recall-publication
+gate; the independent recall stays PROVISIONAL.
+
+```
+  negatives/
+    clean/*.cairo               # constructed-fixed negatives (vendored); referenced ones are by fetch
+```
+
+Run it with:
+
+```bash
+python benchmarks/cairo_curated_eval.py \
+  --neg-out benchmarks/results/cairo-curated/$(date +%Y-%m-%d)_negatives-null-control.json
+```

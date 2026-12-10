@@ -122,11 +122,15 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
 - [ ] A paper-quality writeup of methodology + honest results (no curation toward detectable bugs).
 - [x] Seed v0 pipeline working end-to-end.
 - [x] Wrong-label control implemented + unit-tested (class-level matcher check, PROVISIONAL).
-- [ ] **Negatives null control** (contracts with no real vulnerability) — STILL OUTSTANDING; this
-      is the gate rule 4/5 require before any recall is published. The wrong-label control does
-      not substitute for it. The native-2x independent recall (3 of 9 evaluable; the rate lives only
-      in the result JSON) is tagged PROVISIONAL precisely because this control does not yet exist
-      (and the set is constructed CTF, not real-world onchain).
+- [ ] **Negatives null control** (contracts with no real vulnerability) — SEED landed, still
+      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). The seed has 6
+      negatives: 4 referenced-clean devnet0x intros (only challenge3 exercises a class surface —
+      access_control, where Caracal's tx-origin detector fires a false positive) + 2
+      constructed-fixed counterparts of the smoke contracts (access_control, l1_l2_messaging /
+      arithmetic surfaces). Five of the eight classes (reentrancy, unchecked_return, bad_randomness,
+      array_span_misuse, business_logic) remain UNCONTROLLED. The native-2x independent recall (3 of
+      9 evaluable; rate only in the JSON) therefore stays PROVISIONAL. The wrong-label control does
+      not substitute for this.
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
 - [x] Roadmap P3 (devnet0x factory) landed: 9 independent native-2x challenges **by reference**
       (unlicensed upstream, not vendored), 9/9 compile unmodified, 3 HIT. First independent tier.

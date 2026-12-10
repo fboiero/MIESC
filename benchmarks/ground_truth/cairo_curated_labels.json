@@ -216,5 +216,69 @@
       },
       "source": "devnet0x challenge 8 'InsecureDexLP' — the Uniswap-style pool that is the 'drain the liquidity' target. Recorded for transparency (honesty rule 3): it depends on sibling token contracts and does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator. Class (economic / liquidity-manipulation business_logic) is from the author scenario, not code-verified, because the file does not compile standalone."
     }
+  ],
+  "negatives": [
+    {
+      "id": "NEG-001",
+      "kind": "referenced-clean",
+      "surface": [],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge1.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 1 'DEPLOY A CONTRACT' — an empty deploy stub (isComplete returns true), no vulnerability in any of the 8 classes. Exercises no class surface (no external call, arithmetic, block value, randomness source or gated write), so it controls nothing; included to show the pipeline does not invent findings on trivial code. DISCLOSURE: this file was scanned during the native-2x pass BEFORE being designated a negative (no bug present, so designation is from the source, not from the scan)."
+    },
+    {
+      "id": "NEG-002",
+      "kind": "referenced-clean",
+      "surface": [],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge2.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 2 'CALL ME' — call_me() flips a bool flag; an intro with no security property to violate. Exercises no class surface (the write is ungated by design and there is no external call/arith/block/randomness), so it controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source."
+    },
+    {
+      "id": "NEG-003",
+      "kind": "referenced-clean",
+      "surface": ["access_control"],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge3.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 3 'CHOOSE A NICKNAME'. Read in full at the pinned commit: Nickname::isComplete only READS the caller's own nickname via a dispatcher keyed on get_tx_info().account_contract_address — there is no privileged action, no owner, no state write, so there is no access-control vulnerability. It DOES exercise the access_control surface (it uses the tx-origin value), which is why it is the one referenced negative that controls access_control. RESULT 2026-12-10: Caracal's `tx-origin` detector fires on it -> a FALSE POSITIVE for access_control (the tx-origin value guards nothing). DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from reading the source."
+    },
+    {
+      "id": "NEG-004",
+      "kind": "referenced-clean",
+      "surface": [],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge7.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 7 deployer/checker (the file that compiles; the vulnerable VToken is the separate CC-014 that does not compile). It only deploys a class by a CONSTANT class hash and reads a balance, so it carries no bug and its deploy is not caller-controlled -> exercises no mapped class surface, controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source."
+    },
+    {
+      "id": "NEG-005",
+      "kind": "constructed-fixed",
+      "file": "negatives/clean/fixed_vault_upgrade.cairo",
+      "surface": ["access_control"],
+      "source": "Constructed-fixed counterpart of smoke CC-001 (unprotected_vault_upgrade): `upgrade` now asserts the caller is the stored owner before replace_class_syscall. Clean claim SCOPED to access_control. The fix was written to silence Caracal's `unprotected-replace-class` finding (stated before scanning); `controlled-replace-class` may still fire because the class hash remains a caller-supplied argument, and whatever fires is recorded, not edited away. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
+    },
+    {
+      "id": "NEG-006",
+      "kind": "constructed-fixed",
+      "file": "negatives/clean/validated_l1_deposit.cairo",
+      "surface": ["l1_l2_messaging", "arithmetic"],
+      "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
+    }
   ]
 }
