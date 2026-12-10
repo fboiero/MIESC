@@ -1,0 +1,32 @@
+{
+  "corpus": "cairo-curated",
+  "version": "v0-seed",
+  "date": "2026-12-10",
+  "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
+  "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
+  "tiers": {
+    "smoke": "harness smoke test ONLY. These contracts were WRITTEN to exhibit a known Cairo vulnerability class, then scanned. Because the contract was constructed to be caught, NO recall or confidence interval is published for this tier; it exists to validate the measurement pipeline end-to-end (compile -> scan -> class-map -> report).",
+    "ported": "external labelled contract ported from Cairo 0/1 to 2.x; code edited by us, bug + label external. Reported separately; NOT in the independent figure.",
+    "native-2x": "external contract already compiling under 2.20, unmodified; independent.",
+    "onchain": "real on-chain exploited contract; independent."
+  },
+  "note": "The independent recall figure (when one ever exists) is computed on native-2x + onchain ONLY. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
+  "labels": [
+    {
+      "id": "CC-001",
+      "file": "smoke/vulnerable/unprotected_vault_upgrade.cairo",
+      "tier": "smoke",
+      "class": "access_control",
+      "kind": "constructed-example",
+      "source": "Documented 'unprotected upgrade' class: replace_class_syscall reachable with no caller/owner check lets anyone hijack the contract class. Reference: Caracal `unprotected-replace-class` / `controlled-replace-class` detectors (Starknet upgrade-safety class). NOTE: this is a CONSTRUCTED example of the class, not a reproduction of a specific audit finding."
+    },
+    {
+      "id": "CC-002",
+      "file": "smoke/vulnerable/unvalidated_l1_deposit.cairo",
+      "tier": "smoke",
+      "class": "l1_l2_messaging",
+      "kind": "constructed-example",
+      "source": "Trail of Bits, 'Not So Smart Contracts' (Cairo) — Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler . Quote: 'Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function.' The contract here is a CONSTRUCTED minimal example of that class."
+    }
+  ]
+}

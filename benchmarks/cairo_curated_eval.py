@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Cairo-curated benchmark: per-class recall with Wilson 95% CI, tier-separated.
+
+Scores the labelled Cairo corpus under ``benchmarks/datasets/cairo-curated/`` against the
+pinned Caracal fork (bundled Cairo 2.20 compiler). This is the grant Milestone-1 benchmark
+script; see ``docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md``.
+
+Honest-measurement rules (enforced here, not just documented):
+  * Labels (vulnerability class) come from ``benchmarks/ground_truth/cairo_curated_labels.json``
+    and are fixed before scanning. This script never reads tool output to choose a label.
+  * Recall + Wilson interval are published ONLY for the independent tiers (``native-2x`` +
+    ``onchain``). The ``smoke`` tier (contracts written to exhibit a class, then scanned) and
+    the ``ported`` tier (code edited by us) report detection COUNTS only, never a recall rate.
+  * A contract that does not compile under the fork is reported as ``no_compile`` and is
+    excluded from the recall denominator (the same way ``no_source`` is), never silently dropped.
+  * The finding->class match uses Caracal's OWN OWASP taxonomy, imported live from
+    ``miesc.adapters.caracal_adapter.CaracalAdapter.DETECTOR_MAP`` (no hand-maintained copy).
+    The match is class-level and PROVISIONAL until a null control exists (an incidental finding
+    of the right class still credits a hit); see the plan document.
+
+Why score ``caracal detect`` directly: the ground truth in
+``examples/contracts/cairo/caracal_poc/expected_findings.json`` was captured the same way, and
+MIESC's Cairo path adds only cross-tool dedup over Caracal's findings (no source-aware FP
+heuristics fire on Cairo — see ``benchmarks/cairo_conformance.py``).
+
+Caracal honest-error exit codes (relied on here): 0 = ran, no findings >= fail-on; 1 = findings;
+2 = caracal failed (e.g. did not compile); 101 = panic.
+
+Usage:
+    python benchmarks/cairo_curated_eval.py \
+        --out benchmarks/results/cairo-curated/$(date +%Y-%m-%d)_seed.json
+    python benchmarks/cairo_curated_eval.py --caracal /path/to/caracal   # override binary
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))  # resolve `miesc` from the repo root without an install
+LABELS = ROOT / "benchmarks" / "ground_truth" / "cairo_curated_labels.json"
+DATASET = ROOT / "benchmarks" / "datasets" / "cairo-curated"
+INDEPENDENT_TIERS = {"native-2x", "onchain"}
+
+
+def wilson_ci(hits: int, n: int, z: float = 1.96) -> list[float]:
+    """Wilson score 95% interval for a binomial proportion (same method as the EVM evals)."""
+    if n == 0:
+        return [0.0, 0.0]
+    p = hits / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    margin = (z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / denom
+    return [round(center - margin, 4), round(center + margin, 4)]
+
+
+def owasp_to_class() -> dict[str, str]:
+    """Build {detector_slug -> corpus_class} from the adapter's own OWASP taxonomy."""
+    from miesc.adapters.caracal_adapter import CaracalAdapter
+
+    prefix = {
+        "SC01": "reentrancy",
+        "SC02": "access_control",
+        "SC03": "arithmetic",
+        "SC04": "unchecked_return",
+        "SC06": "bad_randomness",
+    }
+    out: dict[str, str] = {}
+    for slug, meta in CaracalAdapter.DETECTOR_MAP.items():
+        owasp = meta.get("owasp")
+        if not owasp:
+            continue  # info / code-quality detectors map to no vulnerability class
+        if owasp.startswith("SC"):
+            cls = prefix.get(owasp.split(":", 1)[0])
+        elif "L1<->L2" in owasp:
+            cls = "l1_l2_messaging"
+        elif "Array/Span" in owasp:
+            cls = "array_span_misuse"
+        else:
+            cls = None
+        if cls:
+            out[slug] = cls
+    return out
+
+
+def detect(caracal: str, path: Path) -> tuple[set[str], str]:
+    """Run caracal on one .cairo file. Returns (detector_slugs, status).
+
+    Compile status is decided by the EXIT CODE, never by whether stdout is empty: a contract
+    that compiles cleanly with no findings exits 0 with ``[]`` on stdout and must count as a
+    (empty) scan, not as a compile failure.
+    """
+    try:
+        proc = subprocess.run(
+            [caracal, "detect", "--format", "json", str(path)],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        return set(), "no_compile"
+    if proc.returncode in (2, 101):
+        return set(), "no_compile"
+    out = proc.stdout.strip()
+    if not out:
+        return set(), "ok"  # compiled, zero findings
+    try:
+        findings = json.loads(out)
+    except json.JSONDecodeError:
+        return set(), "no_compile"  # unparseable output == unusable run
+    return {f.get("detector") for f in findings if f.get("detector")}, "ok"
+
+
+def recall_summary(rows: list[dict]) -> dict:
+    """Recall over compiled contracts (hit/miss). no_compile is reported but excluded."""
+    ev = [r for r in rows if r["status"] in ("hit", "miss")]
+    hits = sum(r["status"] == "hit" for r in ev)
+    return {
+        "labeled": len(rows),
+        "evaluable": len(ev),
+        "no_compile": sum(r["status"] == "no_compile" for r in rows),
+        "hits": hits,
+        "recall": round(hits / len(ev), 4) if ev else None,
+        "wilson95": wilson_ci(hits, len(ev)),
+    }
+
+
+def per_class_recall(rows: list[dict]) -> dict:
+    out = {}
+    for cls in sorted({r["class"] for r in rows}):
+        out[cls] = recall_summary([r for r in rows if r["class"] == cls])
+    return out
+
+
+def smoke_summary(rows: list[dict]) -> dict:
+    """Detection COUNTS only — no recall/CI, because these contracts were built to be caught."""
+    return {
+        "labeled": len(rows),
+        "class_detected": sum(r["status"] == "hit" for r in rows),
+        "class_missed": sum(r["status"] == "miss" for r in rows),
+        "no_compile": sum(r["status"] == "no_compile" for r in rows),
+        "note": "harness smoke test; recall is intentionally NOT computed for this tier",
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", help="write full JSON result here")
+    ap.add_argument(
+        "--caracal",
+        default=os.environ.get("CARACAL_BIN")
+        or shutil.which("caracal")
+        or str(Path.home() / ".cargo" / "bin" / "caracal"),
+        help="path to the caracal binary (pinned fork)",
+    )
+    args = ap.parse_args()
+
+    if not Path(args.caracal).exists():
+        print(
+            f"caracal binary not found at {args.caracal}; install the pinned fork or pass "
+            f"--caracal / CARACAL_BIN",
+            file=sys.stderr,
+        )
+        return 2
+
+    meta = json.loads(LABELS.read_text())
+    slug_class = owasp_to_class()
+    rows = []
+    for lab in meta["labels"]:
+        cairo = DATASET / lab["file"]
+        if not cairo.exists():
+            rows.append({**lab, "status": "no_source", "detected_classes": []})
+            continue
+        slugs, status = detect(args.caracal, cairo)
+        if status == "no_compile":
+            rows.append({**lab, "status": "no_compile", "detected_classes": []})
+            continue
+        detected = sorted({slug_class[s] for s in slugs if s in slug_class})
+        rows.append(
+            {
+                **lab,
+                "status": "hit" if lab["class"] in detected else "miss",
+                "detected_detectors": sorted(slugs),
+                "detected_classes": detected,
+            }
+        )
+
+    by_tier = {}
+    for tier in sorted({r["tier"] for r in rows}):
+        tier_rows = [r for r in rows if r["tier"] == tier]
+        if tier in INDEPENDENT_TIERS:
+            by_tier[tier] = {
+                "overall": recall_summary(tier_rows),
+                "per_class": per_class_recall(tier_rows),
+            }
+        else:
+            by_tier[tier] = {"smoke": smoke_summary(tier_rows)}
+
+    independent = [r for r in rows if r["tier"] in INDEPENDENT_TIERS and r["status"] != "no_source"]
+    result = {
+        "corpus": meta["corpus"],
+        "version": meta["version"],
+        "analyzer": meta["analyzer"],
+        "independent_recall": (
+            recall_summary(independent)
+            if independent
+            else {"note": "no native-2x/onchain contracts yet; see porting roadmap"}
+        ),
+        "by_tier": by_tier,
+        "rows": rows,
+    }
+    print(
+        json.dumps(
+            {
+                "independent_recall": result["independent_recall"],
+                "by_tier": {t: next(iter(v.values())) for t, v in by_tier.items()},
+            },
+            indent=1,
+        )
+    )
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(result, indent=1) + "\n")
+        print(f"\nwrote {args.out}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

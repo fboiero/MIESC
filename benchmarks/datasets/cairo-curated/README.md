@@ -1,0 +1,67 @@
+# cairo-curated — labelled Cairo/Starknet vulnerability benchmark corpus
+
+Grant Starknet Foundation **Milestone 1**: a reproducible, externally-labelled Cairo corpus
+with honest per-class recall, comparable to the SmartBugs-curated suite for EVM. Prerequisite
+for M2 (≥90% recall on this corpus).
+
+- **Methodology & roadmap**: [`docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md`](../../../docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md)
+- **Labels (ground truth)**: [`benchmarks/ground_truth/cairo_curated_labels.json`](../../ground_truth/cairo_curated_labels.json)
+- **Scorer**: [`benchmarks/cairo_curated_eval.py`](../../cairo_curated_eval.py)
+- **Results**: `benchmarks/results/cairo-curated/<date>_*.json`
+
+## Status: v0 seed (harness smoke test — NO recall is claimed yet)
+
+This increment lands the **measurement harness** and a 2-contract **smoke test**, not the corpus
+and not a recall rate. The smoke contracts were *written to exhibit* a known Cairo vulnerability
+class and then scanned, so a "recall" on them would be circular — the scorer therefore reports
+detection counts for the smoke tier and publishes **no recall or confidence interval** for it.
+
+The path to 30–50 externally-sourced contracts is the itemized porting roadmap in the plan
+document. A recall figure appears only once the independent tiers (`native-2x` / `onchain`) are
+populated.
+
+```
+cairo-curated/
+  README.md
+  PROVENANCE.md                 # per-contract origin, license, compile status, authorship
+  smoke/
+    vulnerable/*.cairo          # constructed minimal examples of a class (harness smoke test)
+  ported/                       # (pending) external corpora ported Cairo 0/1 -> 2.x
+  native-2x/                    # (pending) external contracts already on 2.20, unmodified  [independent]
+  onchain/                      # (pending) real exploited contracts (e.g. zkLend)          [independent]
+```
+
+## How to run
+
+```bash
+python benchmarks/cairo_curated_eval.py \
+  --out benchmarks/results/cairo-curated/$(date +%Y-%m-%d)_seed.json
+```
+
+Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `PATH` or via
+`--caracal` / `CARACAL_BIN`. See `docs/guides/CAIRO.md` and `scripts/bootstrap_researcher_tools.sh`.
+
+## Honesty rules
+
+1. **Labels are fixed before scanning** — never read from tool output.
+2. **No circularity**: Caracal's own detector test fixtures (`examples/contracts/cairo/caracal_poc/`)
+   are EXCLUDED. Recall on them would be true by construction (see `benchmarks/cairo_conformance.py`).
+   The `smoke` tier here is likewise built-to-be-caught, so it publishes no recall.
+3. **Compile failures** are reported as `no_compile` (decided by Caracal's exit code) and are
+   excluded from the recall denominator — the same way `no_source` is — never silently dropped.
+4. **Tiers are reported separately.** The headline *independent* recall is computed on
+   `native-2x` + `onchain` only. `smoke` and `ported` never fold into that figure.
+5. **The finding→class match is PROVISIONAL** until a null control exists: the match is
+   class-level, so an incidental finding of the right class still credits a hit. A control run
+   (contracts with no real vulnerability) is required before any recall is published.
+6. **No curation toward detectable bugs.** Real exploits are often logic/economic/oracle bugs
+   static analysis cannot catch; a MISS is a published result.
+7. **No Cairo rate** goes into README/MULTICHAIN/grant/paper text until a dated independent result exists.
+
+## v0 seed result (2026-12-10)
+
+`smoke` tier: 2 contracts, both compile under the fork, both detected at the class level
+(access_control, l1_l2_messaging). This validates the pipeline — compile → scan → class-map via
+the live adapter taxonomy → tier-separated report. It establishes a working, reproducible harness,
+**not** a recall rate. `independent_recall` is intentionally empty until the porting roadmap lands
+`native-2x`/`onchain` contracts.

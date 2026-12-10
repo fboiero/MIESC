@@ -1,0 +1,55 @@
+{
+ "corpus": "cairo-curated",
+ "version": "v0-seed",
+ "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
+ "independent_recall": {
+  "note": "no native-2x/onchain contracts yet; see porting roadmap"
+ },
+ "by_tier": {
+  "smoke": {
+   "smoke": {
+    "labeled": 2,
+    "class_detected": 2,
+    "class_missed": 0,
+    "no_compile": 0,
+    "note": "harness smoke test; recall is intentionally NOT computed for this tier"
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "CC-001",
+   "file": "smoke/vulnerable/unprotected_vault_upgrade.cairo",
+   "tier": "smoke",
+   "class": "access_control",
+   "kind": "constructed-example",
+   "source": "Documented 'unprotected upgrade' class: replace_class_syscall reachable with no caller/owner check lets anyone hijack the contract class. Reference: Caracal `unprotected-replace-class` / `controlled-replace-class` detectors (Starknet upgrade-safety class). NOTE: this is a CONSTRUCTED example of the class, not a reproduction of a specific audit finding.",
+   "status": "hit",
+   "detected_detectors": [
+    "controlled-replace-class",
+    "unprotected-replace-class"
+   ],
+   "detected_classes": [
+    "access_control"
+   ]
+  },
+  {
+   "id": "CC-002",
+   "file": "smoke/vulnerable/unvalidated_l1_deposit.cairo",
+   "tier": "smoke",
+   "class": "l1_l2_messaging",
+   "kind": "constructed-example",
+   "source": "Trail of Bits, 'Not So Smart Contracts' (Cairo) \u2014 Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler . Quote: 'Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function.' The contract here is a CONSTRUCTED minimal example of that class.",
+   "status": "hit",
+   "detected_detectors": [
+    "felt252-unsafe-arithmetic",
+    "unchecked-l1-handler-from",
+    "unused-arguments"
+   ],
+   "detected_classes": [
+    "arithmetic",
+    "l1_l2_messaging"
+   ]
+  }
+ ]
+}
