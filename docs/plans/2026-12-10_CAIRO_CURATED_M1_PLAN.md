@@ -83,11 +83,9 @@ captured in `benchmarks/results/cairo-curated/<date>_seed.json`. A recall figure
 
 ## Porting roadmap to 30–50 (itemized grant deliverable)
 
-Each row is a fundable unit of work. **The license, contract count, and Cairo version for
-P2–P5 are UNVERIFIED estimates** — every source must be fetched and checked (license, version,
-compile under the fork) before any contract is admitted. In particular, not-so-smart-cairo's
-license still needs confirming: the Apache-2.0 seen in search was on the archived Solidity repo
-`crytic/not-so-smart-contracts`, not the Cairo examples under `crytic/building-secure-contracts`.
+Each row is a fundable unit of work. **P1, P2, P3 and P5 were VERIFIED by cloning each source at a
+pinned SHA (2026-12-10); P4 remains an estimate.** The findings below replace the earlier
+unverified projections.
 
 **P1 is VERIFIED (2026-12-10)** by cloning the repo at a pinned SHA. The earlier "~15" was an
 unverified projection of the Solidity DVD challenge count onto an incomplete Cairo port: at
@@ -100,27 +98,40 @@ target. DVD therefore contributes 2 `ported` contracts, not a volume backbone.
 
 | # | Source | License | Contracts | From → to | Effort | Tier |
 |---|--------|---------|-----------|-----------|--------|------|
-| P1 | credence0x/cairo-damn-vulnerable-defi @ `0c807a2` | MIT | **2 (verified)** | Cairo 2.0.1 (Scarb 0.5.1) → 2.20 | Med (2 self-contained files, dispatcher-scoped) | ported |
-| P2 | crytic not-so-smart-cairo (building-secure-contracts) | TBD (verify) | ~6–8 (est.) | Cairo 0 → 2.20 | High (rewrite) | ported |
-| P3 | devnet0x Starknet-Security-Challenges | TBD | ~10 | version TBD | Med (verify first) | ported/native |
-| P4 | Public audit findings (Nethermind, ChainSecurity, Consensys, ScaleBit) | per-report | ~8–12 | documented → minimal 2.x repro | Med | audit-repro |
-| P5 | zkLend on-chain (amanusk/zklend_repro) | TBD | 1–2 | Starknet-Foundry repro | Low | onchain |
+| P1 | credence0x/cairo-damn-vulnerable-defi @ `0c807a2` | MIT | **2 (verified, landed)** | Cairo 2.0.1 → 2.20 | Med | ported |
+| P2 | crytic not-so-smart-cairo (building-secure-contracts @ `0e67990`) | **AGPL-3.0 (verified)** | **0 portable** — write-ups only (6 README classes w/ snippets; `unchecked_from_address` = CC-002) | n/a | High | audit-repro (constructed only; NOT independent) |
+| P3 | devnet0x Starknet-Security-Challenges-**Factory** @ `85b1e8f2` | **NONE declared (verified)** — not vendored, fetched by reference | **9 (verified, landed)** | Cairo 2.x, **unmodified** | Low (compiles as-is) | **native-2x (independent)** |
+| P4 | Public audit findings (Nethermind, ChainSecurity, Consensys, ScaleBit) | per-report | ~8–12 (est.) | documented → minimal 2.x repro | Med | audit-repro |
+| P5 | zkLend V1 Core (mirror `jhua1125/zklend-v1-core`; official repo 404) | **BUSL-1.1 → MIT/Apache (change date 2025-04-27 passed)** | real exploited Market, **but exit 101 on the 2.20 fork** (old Cairo 1.x) | — | High (old toolchain, or a port that forfeits independence) | onchain — **BLOCKED on toolchain** |
 
-The 30–50 target now clearly needs P2–P4 to carry the volume; DVD (P1) alone yields 2. Each port
-records original URL + commit + who ported, in `PROVENANCE.md`.
+**Status after this verification pass:** P1 (2 ported) + P3 (9 native-2x) have landed = 13
+labelled contracts. P2 yields no independent contracts (write-ups only). P5's real onchain contract
+does not ingest on the 2.20 fork. So the independent tier is populated **only** by P3 (constructed
+CTF), and the **onchain tier is still empty** — the 30–50 volume and any real-world onchain entry
+still need P4 and/or an old-toolchain path for zkLend v1. `amanusk/zklend_repro` (MIT) is an
+attacker PoC forking mainnet: a label/mechanism source, not a scan target. Each entry records its
+origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
 
 ## Done-definition for M1
 
 - [ ] ≥30 labelled contracts across tiers, each with recorded provenance and compile status.
-      (progress: 4 labelled — 2 smoke, 2 ported; P1 of the roadmap done, P2–P5 pending.)
-- [ ] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
+      (progress: **13 labelled** — 2 smoke, 2 ported, 9 native-2x; P1 + P3 landed, P2 = no
+      independent contracts, P5 onchain blocked on toolchain, P4 pending.)
+- [x] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
+      (native-2x v0.2: per-class access_control 2/2, bad_randomness 1/2, business_logic 0/5.)
 - [ ] A paper-quality writeup of methodology + honest results (no curation toward detectable bugs).
 - [x] Seed v0 pipeline working end-to-end.
 - [x] Wrong-label control implemented + unit-tested (class-level matcher check, PROVISIONAL).
 - [ ] **Negatives null control** (contracts with no real vulnerability) — STILL OUTSTANDING; this
       is the gate rule 4/5 require before any recall is published. The wrong-label control does
-      not substitute for it.
+      not substitute for it. The native-2x independent recall (3 of 9 evaluable; the rate lives only
+      in the result JSON) is tagged PROVISIONAL precisely because this control does not yet exist
+      (and the set is constructed CTF, not real-world onchain).
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
+- [x] Roadmap P3 (devnet0x factory) landed: 9 independent native-2x challenges **by reference**
+      (unlicensed upstream, not vendored), 9/9 compile unmodified, 3 HIT. First independent tier.
+- [ ] A real-world **onchain** entry: zkLend v1 is redistributable now but needs an old Cairo-1.x
+      toolchain to ingest (exit 101 on the 2.20 fork), or P4 audit-repros for volume.
 
 ### Porting rule for P2–P4 (learned from P1)
 

@@ -63,16 +63,71 @@ match stays PROVISIONAL and **no recall is published**. All findings are scoped 
 modules (`side_entrance_lender_pool::…`, `puppet_pool::…`); the inlined interface traits produced
 no stray findings.
 
-## Pending tiers — porting roadmap (P1 DONE above; P2–P5 facts are UNVERIFIED pending per-source checks)
+## v0.2 native-2x (tier: native-2x — external, UNMODIFIED, compiles @2.20; independent)
 
-Licenses, contract counts, and Cairo versions for the rows below are NOT yet confirmed; each must
-be fetched and checked before any contract is admitted. Do not treat these as established.
+Nine contracts from **devnet0x Starknet Security Challenges Factory**
+(`devnet0x/Starknet-Security-Challenges-Factory` @ `85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc`),
+Cairo 2.x (edition 2023_10). They are **independent** of us — a third party wrote them and we did
+**not** edit a single line — and each **compiles UNMODIFIED on the 2.20 fork** (verified
+2026-12-10, caracal exit 0). Several are faithful Cairo ports of OpenZeppelin Ethernaut levels.
 
-| source | license (unverified) | Cairo ver (unverified) | target tier | status |
-|--------|----------------------|------------------------|-------------|--------|
-| crytic/building-secure-contracts (not-so-smart-cairo) | TBD — the Apache-2.0 seen was on the ARCHIVED Solidity repo `crytic/not-so-smart-contracts`, NOT the Cairo examples; must verify | Cairo 0 (likely) | ported | fetch + verify version & license |
-| devnet0x/Starknet-Security-Challenges | TBD | TBD | ported / native-2x | verify version first |
-| zkLend (amanusk/zklend_repro) | TBD | TBD | onchain | reproduce / extract victim contract |
+**Stored BY REFERENCE, not vendored.** This upstream declares **no license** (GitHub API
+`license = null`, no `LICENSE` file, no grant in the README — "open source" in prose is not a
+redistribution grant), so its source is **never copied into this repo**. Each label carries a
+`fetch` block (repo + pinned commit + path); `cairo_curated_eval.py` clones that commit into the
+gitignored `.fetch-cache/` at eval time and scans from there. Reproducible via the SHA (verified
+after fetch), license-clean (nothing redistributed). These are also **constructed CTF challenges**,
+independent but not real-world onchain exploits — which is why the independent recall stays
+PROVISIONAL (see below). Class is DERIVED BY US from the author's challenge description (quoted in
+each label's `source`) plus, for the Ethernaut ports, the canonical Ethernaut classification and
+the code mechanism — it is not a quoted Cairo-specific spec.
+
+| id | challenge (upstream path) | class | Caracal result (2026-12-10) | why |
+|----|---------------------------|-------|-----------------------------|-----|
+| CC-005 | challenge4 GUESS A NUMBER | business_logic | **MISS (expected)** | answer readable from on-chain state; no detector |
+| CC-006 | challenge6 GUESS RANDOM NUMBER | bad_randomness | **HIT** | entropy = `pedersen(block_number-1, block_timestamp)` |
+| CC-007 | challenge9 FAL1OUT (Ethernaut Fallout) | access_control | **HIT (incidental)** | label = public `#[external(v0)]` "constructor" sets owner; but `tx-origin` fired on `isComplete`'s tx-origin check, a different site |
+| CC-008 | challenge10 COIN FLIP (Ethernaut CoinFlip) | bad_randomness | **MISS** | entropy = `tx_info.transaction_hash`; detector misses tx-hash source |
+| CC-009 | challenge11 TELEPHONE (Ethernaut Telephone) | access_control | **HIT** | auth on `account_contract_address != caller` (tx.origin analogue) |
+| CC-010 | challenge12 VAULT (Ethernaut Vault) | business_logic | **MISS (expected)** | "private" storage readable on-chain; no detector |
+| CC-011 | challenge13 NAUGHTY COIN (Ethernaut NaughtCoin) | business_logic | **MISS (expected)** | lockout bypassed via approve/transfer_from; no detector |
+| CC-012 | challenge14 GOOD SAMARITAN (Ethernaut) | business_logic | **MISS (expected)** | error-driven full-balance drain; no detector |
+| CC-013 | challenge5 GUESS SECRET NUMBER | business_logic | **MISS (expected)** | hash of a 1..5000 number, brute-forceable; no detector |
+
+**Result: of the 9 scored challenges, all 9 compile and 3 are HIT. The independent recall rate
+is PROVISIONAL and lives only in the result JSON — not a published headline.** Two further
+challenges are recorded as `no_compile` (next paragraph); challenges 1–3 are intro stubs with no
+bug and are not labelled. The per-class COUNTS are the real signal, and they are honest:
+
+- **access_control — 2 of 2 caught.** Telephone (CC-009) is a DIRECT hit: Caracal's `tx-origin`
+  detector fires on its tx.origin-analogue auth check. Fallout (CC-007) is an INCIDENTAL hit: the
+  `tx-origin` detector fired on a tx-origin check in `isComplete`, NOT on the labelled
+  fake-`#[external(v0)]`-constructor mechanism — right class, different code site.
+- **bad_randomness — 1 of 2 caught.** CC-006 caught by `block-values-for-randomness` (block
+  number/timestamp into a hash); **CC-008 CoinFlip MISSED** — that detector keys on block
+  timestamp/number and did not fire on CC-008's `transaction_hash` entropy. A genuine detector gap.
+- **business_logic — 0 of 5 (all MISS, expected)** — maps to no detector, by design.
+
+**Excluded / no_compile (recorded, not hidden — honesty rule 3).** CC-014 (`challenge7_erc20`, the
+VitaToken theft bug) and CC-015 (`challenge8_dex`, the InsecureDexLP drain) are labelled but their
+source depends on sibling contracts and does **not** compile standalone on the fork (caracal exit
+2); they are reported as `no_compile` and excluded from the recall denominator. Challenges 1–3
+(DEPLOY / CALL ME / CHOOSE A NICKNAME) are intro exercises with no vulnerability and are not
+labelled — they are, however, candidate material for the future **negatives null control**.
+
+The figure stays provisional because (1) the **negatives null control** the plan requires is still
+**outstanding**, and (2) these are constructed CTF challenges, not real-world onchain contracts. The
+wrong-label control runs over all 13 compiled contracts (the spurious-hit rate is in the result
+JSON); read its `per_contract` list, not the aggregate.
+
+## Pending tiers — porting roadmap (P1 + native-2x DONE above; onchain still empty)
+
+| source | finding (verified 2026-12-10) | target tier | status |
+|--------|-------------------------------|-------------|--------|
+| crytic/building-secure-contracts (not-so-smart-cairo) | **AGPL-3.0; write-ups only**, no portable `.cairo` contracts — 6 README classes with illustrative snippets; `unchecked_from_address` already = CC-002 | audit-repro (constructed) | not a porting source; constructed repros only, NOT independent |
+| devnet0x/Starknet-Security-Challenges-Factory | **DONE** — 9 native-2x entries by reference (CC-005..CC-013); no license → not vendored | native-2x | **landed (v0.2)** |
+| zkLend V1 Core (the real exploited Market; mirror `jhua1125/zklend-v1-core`, official repo 404) | BUSL-1.1 with Change Date 2025-04-27 **passed** → now MIT/Apache-2.0 (redistributable); exploited accumulator logic present. BUT **does not ingest on the 2.20 fork**: old Cairo 1.x crate (`use super::super as crate`) → caracal exit 101 (salsa dep-cycle panic) | onchain | BLOCKED on toolchain — needs an old Cairo-1.x caracal/toolchain, or a port (which forfeits "unmodified"/independence) |
+| amanusk/zklend_repro | MIT; Starknet-Foundry **attacker PoC** that forks live mainnet — no vulnerable source in-repo | — | label/mechanism source only, not a scan target |
 
 ## Real audit findings noted for later (not yet entries)
 

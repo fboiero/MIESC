@@ -29,7 +29,12 @@ def test_labels_file_is_valid_and_classes_known():
     for lab in LABELS["labels"]:
         assert lab["class"] in ALL_CLASSES, f"{lab['id']} has unknown class {lab['class']}"
         assert lab["tier"] in LABELS["tiers"], f"{lab['id']} has unknown tier {lab['tier']}"
-        assert lab["file"].startswith(lab["tier"] + "/"), f"{lab['id']} file not under its tier"
+        # A label is either VENDORED (file under its tier dir) or BY REFERENCE (fetch block).
+        if "file" in lab:
+            assert lab["file"].startswith(lab["tier"] + "/"), f"{lab['id']} file not under tier"
+            assert "fetch" not in lab, f"{lab['id']} must not be both vendored and referenced"
+        else:
+            assert "fetch" in lab, f"{lab['id']} has neither 'file' nor 'fetch'"
 
 
 def test_ported_labels_carry_full_provenance():
@@ -47,9 +52,44 @@ def test_ported_labels_carry_full_provenance():
 def test_label_files_when_present_are_non_empty():
     # Green before porting (ported files absent) and after (present + non-trivial).
     for lab in LABELS["labels"]:
+        if "file" not in lab:
+            continue  # referenced (fetch) labels are never vendored locally
         f = ev.DATASET / lab["file"]
         if f.exists():
             assert f.stat().st_size > 0, f"{lab['id']} points to an empty file"
+
+
+# --- referenced (native-2x by fetch) labels ------------------------------------------------
+
+
+def test_referenced_labels_carry_a_valid_fetch_block():
+    referenced = [lab for lab in LABELS["labels"] if "fetch" in lab]
+    assert referenced, "expected at least one referenced (native-2x) label"
+    for lab in referenced:
+        assert "file" not in lab, f"{lab['id']} referenced label must not vendor a file"
+        fx = lab["fetch"]
+        assert fx["repo"].startswith("https://"), f"{lab['id']} fetch repo not https"
+        assert re.fullmatch(r"[0-9a-f]{40}", fx["commit"]), f"{lab['id']} fetch commit not a SHA"
+        assert fx["path"].endswith(".cairo"), f"{lab['id']} fetch path not a .cairo file"
+        assert fx.get("license"), f"{lab['id']} fetch block must state a license posture"
+
+
+def test_resolve_target_handles_vendored_missing_and_malformed():
+    # Vendored + present -> (path, None). Use CC-001's real smoke file.
+    vendored = next(lab for lab in LABELS["labels"] if lab.get("file"))
+    path, err = ev.resolve_target(vendored)
+    assert err is None and path is not None and path.exists()
+    # Vendored + missing -> (None, note), never an exception.
+    path, err = ev.resolve_target({"file": "smoke/vulnerable/does_not_exist.cairo"})
+    assert path is None and "missing" in err
+    # Neither file nor fetch -> (None, note).
+    path, err = ev.resolve_target({"id": "Z"})
+    assert path is None and "neither" in err
+
+
+def test_native_2x_is_an_independent_tier():
+    assert "native-2x" in ev.INDEPENDENT_TIERS and "onchain" in ev.INDEPENDENT_TIERS
+    assert "smoke" not in ev.INDEPENDENT_TIERS and "ported" not in ev.INDEPENDENT_TIERS
 
 
 # --- taxonomy: business_logic must map to NO detector (expected-MISS class) -----------------

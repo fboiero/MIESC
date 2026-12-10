@@ -1,16 +1,16 @@
 {
   "corpus": "cairo-curated",
-  "version": "v0.1-ported-dvd",
+  "version": "v0.2-native2x-ref",
   "date": "2026-12-10",
   "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
   "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
   "tiers": {
     "smoke": "harness smoke test ONLY. These contracts were WRITTEN to exhibit a known Cairo vulnerability class, then scanned. Because the contract was constructed to be caught, NO recall or confidence interval is published for this tier; it exists to validate the measurement pipeline end-to-end (compile -> scan -> class-map -> report).",
     "ported": "external labelled contract ported from Cairo 0/1 to 2.x; code edited by us, bug + label external. Reported separately; NOT in the independent figure.",
-    "native-2x": "external contract already compiling under 2.20, unmodified; independent.",
-    "onchain": "real on-chain exploited contract; independent."
+    "native-2x": "external contract that already compiles under the 2.20 fork UNMODIFIED; independent of us (we neither wrote nor edited it). May be stored BY REFERENCE (a `fetch` block, not a vendored file) when the upstream has no redistribution license. NOTE: the current native-2x entries are third-party CONSTRUCTED CTF challenges (devnet0x), independent but not real-world onchain exploits.",
+    "onchain": "real on-chain exploited contract; independent. (none yet: the real target, zkLend V1 Core, does not ingest on the 2.20 fork -- old Cairo 1.x crate -> caracal exit 101; see the plan doc.)"
   },
-  "note": "The independent recall figure (when one ever exists) is computed on native-2x + onchain ONLY. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
+  "note": "The independent recall figure is computed on native-2x + onchain ONLY, and remains PROVISIONAL (not a published headline) until the negatives null control the plan requires exists AND real-world onchain contracts are present; the current native-2x set is independent but CONSTRUCTED CTF challenges. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
   "labels": [
     {
       "id": "CC-001",
@@ -61,6 +61,160 @@
         "ported_by": "MIESC (Fernando Boiero)",
         "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; constants moved to const; prelude imports dropped. OUR CHOICES (not forced): token/ether_token Dispatchers stored as bare ContractAddress (original stored dispatchers); constructor takes ContractAddress; minimal IERC20 and IUniswapExchangeStorage (only ether_token_balance) interface subsets inlined; reentrancy guard inlined as an internal bool flag in the contract's own storage (original used a separate guard contract via unsafe_new_contract_state); unused private send_ether dropped. The oracle vulnerability is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on 2 of 3 constructor params, and reentrancy on the inlined guard flag written in guard_end. None maps to business_logic, so the MISS holds."
       }
+    },
+    {
+      "id": "CC-005",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "readable_secret",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge4.cairo",
+        "license": "NONE DECLARED upstream (gh api license=null, no LICENSE file, no grant in README). NOT vendored into this repo; fetched at eval time at the pinned commit (reproducible, license-clean)."
+      },
+      "source": "devnet0x Starknet Security Challenges, challenge 4 'GUESS A NUMBER'. Author scenario is in src/components/Challenge.jsx at the pinned commit (not quoted here: upstream declares no license). CLASS DERIVED BY US from that scenario + the code: the constructor writes answer=42 into contract storage and guess(n) asserts n == self.answer.read(), so the 'secret' is readable from on-chain state -> business_logic / data-exposure. business_logic maps to no Caracal detector, so a MISS is expected (this entry stresses the hard class, as CC-004 does)."
+    },
+    {
+      "id": "CC-006",
+      "tier": "native-2x",
+      "class": "bad_randomness",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge6.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 6 'GUESS RANDOM NUMBER'. Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + the code: the Random module seeds hash_result = core::pedersen::pedersen(block_number - 1, block_timestamp) in its constructor and guess(n) compares n to it, so the 'secret' is a deterministic function of block number + timestamp -> predictable on-chain entropy = bad_randomness. RESULT 2026-12-10: HIT on the labelled mechanism — Caracal's `block-values-for-randomness` detector fired directly (sequencer-controlled block value flowing into a hash)."
+    },
+    {
+      "id": "CC-007",
+      "tier": "native-2x",
+      "class": "access_control",
+      "subtype": "fake_constructor",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge9.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 9 'FAL1OUT' (a Cairo port of OpenZeppelin Ethernaut level 'Fallout'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: 'constructor(amount)' is declared as an ordinary #[external(v0)] method on the impl (not a Cairo #[constructor]), so it stays publicly callable after deploy and sets self.owner = get_caller_address() for any caller -> anyone claims ownership (unguarded owner-setting function) = access_control. CAUTION: Caracal scored this a HIT, but via its `tx-origin` detector firing on a SEPARATE tx-origin check in isComplete (get_tx_info().account_contract_address == owner), NOT on the fake-constructor mechanism described here. The class credit is therefore INCIDENTAL — right class (access_control), different code site — which is exactly why the class-level match is PROVISIONAL."
+    },
+    {
+      "id": "CC-008",
+      "tier": "native-2x",
+      "class": "bad_randomness",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge10.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 10 'COIN FLIP' (a Cairo port of Ethernaut 'CoinFlip'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: compute_answer() derives the outcome from get_tx_info().transaction_hash, which an attacker reads in the same transaction -> predictable entropy = bad_randomness. RESULT 2026-12-10: MISS. Caracal's `block-values-for-randomness` detector keys on block timestamp/number (it fired on CC-006) but did NOT fire on this transaction_hash source — a genuine detector gap, not a labelling error."
+    },
+    {
+      "id": "CC-009",
+      "tier": "native-2x",
+      "class": "access_control",
+      "subtype": "tx_origin_auth",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge11.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 11 'TELEPHONE' (a Cairo port of Ethernaut 'Telephone'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: changeOwner(_owner) authorizes on get_tx_info().account_contract_address != get_caller_address() (the Starknet analogue of tx.origin != msg.sender), so routing the call through an intermediate contract lets an attacker set the owner -> origin-based authentication flaw = access_control. RESULT 2026-12-10: HIT on the labelled mechanism — Caracal's `tx-origin` detector fired directly on this check."
+    },
+    {
+      "id": "CC-010",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "readable_private_state",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge12.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 12 'VAULT' (a Cairo port of Ethernaut 'Vault'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: the constructor computes password = pedersen(tx nonce, account address) and stores it; unlock() compares an argument to that stored value. The password lives in public on-chain storage (and is derivable from the tx fields) -> reliance on 'private' on-chain data = business_logic / data-exposure. No Caracal detector; MISS expected."
+    },
+    {
+      "id": "CC-011",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "lockout_bypass",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge13.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 13 'NAUGHTY COIN' (a Cairo port of Ethernaut 'NaughtCoin'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: only transfer() enforces the 10-year time_lock assert; the inherited approve()+transfer_from() path calls transfer_helper directly, so the holder bypasses the lock via an allowance -> incomplete restriction on an ERC20 invariant = business_logic. No business_logic detector; MISS expected. CAUTION (like CC-003): the contract reads get_tx_info().account_contract_address (minting in the constructor and in isComplete), so Caracal's `tx-origin` detector fires on it; a WRONG `access_control` label would therefore have scored a spurious HIT. This is a reason the match is PROVISIONAL, not a reason to relabel."
+    },
+    {
+      "id": "CC-012",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "error_driven_drain",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge14.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 14 'GOOD SAMARITAN' (a Cairo port of Ethernaut 'GoodSamaritan'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: request_donation() donates 10 and, when the wallet's donate10() returns false, calls transfer_remainder(sender) which sends the ENTIRE remaining balance; an attacker's receiver forces the false path to drain the wallet -> cross-contract control-flow / error-handling logic flaw = business_logic. No Caracal detector; MISS expected."
+    },
+    {
+      "id": "CC-013",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "brute_forceable_commitment",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge5.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 5 'GUESS SECRET NUMBER'. Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + the code: guess(n) checks core::pedersen::pedersen(1000, n) == a hard-coded hash constant; the committed number is small-range (the author states 1..5000), so it is brute-forceable off-chain -> weak-commitment business_logic. No Caracal detector; MISS expected."
+    },
+    {
+      "id": "CC-014",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "erc20_token_theft",
+      "kind": "external-referenced",
+      "no_compile_expected": true,
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge7_erc20.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 7 'VitaToken seems safe, right?' — the VToken ERC20 that holds the 'steal Vitalik's tokens' bug. Recorded for transparency (honesty rule 3): this file does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator, never silently dropped. Class is taken from the author scenario, NOT code-verified, precisely because the file does not compile; the scanned challenge7.cairo is only the deployer/checker and carries no bug, so it is not labelled."
+    },
+    {
+      "id": "CC-015",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "dex_liquidity_manipulation",
+      "kind": "external-referenced",
+      "no_compile_expected": true,
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge8_dex.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 8 'InsecureDexLP' — the Uniswap-style pool that is the 'drain the liquidity' target. Recorded for transparency (honesty rule 3): it depends on sibling token contracts and does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator. Class (economic / liquidity-manipulation business_logic) is from the author scenario, not code-verified, because the file does not compile standalone."
     }
   ]
 }
