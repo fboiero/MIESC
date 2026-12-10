@@ -17,14 +17,14 @@ third-party CTF challenges that compile on 2.20 unmodified, stored **by referenc
 contracts were *written to exhibit* a class, so a "recall" on them would be circular; the ported
 contracts are logic/economic bugs static analysis is expected to miss — both report **counts
 only**. The native-2x tier produces an independent recall number, but it is **PROVISIONAL**: the
-negatives null control the plan's gate needs exists only as an insufficient seed (it controls just
-access_control and l1_l2_messaging), and these are constructed CTF challenges, not real-world
-onchain exploits.
+negatives null control the plan's gate needs exists only as an insufficient seed (its independent
+negatives control only access_control, itself a false positive), and these are constructed CTF
+challenges, not real-world onchain exploits.
 
 The path to the full 30–50 externally-sourced contracts is the itemized roadmap in the plan
 document. A **published** recall figure appears only once the independent tiers are populated with
-real-world contracts **and** every scored class is controlled by independent clean negatives at a
-low false-positive rate.
+real-world contracts **and** every class with a mapped detector is controlled by an independent
+clean negative at a low false-positive rate.
 
 ```
 cairo-curated/
@@ -67,10 +67,11 @@ Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `
    excluded from the recall denominator — the same way `no_source` is — never silently dropped.
 4. **Tiers are reported separately.** The headline *independent* recall is computed on
    `native-2x` + `onchain` only. `smoke` and `ported` never fold into that figure.
-5. **The finding→class match is PROVISIONAL** until every scored class is controlled by independent
-   clean negatives at a low false-positive rate: the match is class-level, so an incidental finding
-   of the right class still credits a hit. A null-control seed now exists but controls only two
-   classes, so no recall is published yet.
+5. **The finding→class match is PROVISIONAL** until every class with a mapped detector is controlled
+   by an independent clean negative at a low false-positive rate: the match is class-level, so an
+   incidental finding of the right class still credits a hit. A null-control seed now exists but its
+   independent negatives control only access_control (a false positive), so no recall is published
+   yet.
 6. **No curation toward detectable bugs.** Real exploits are often logic/economic/oracle bugs
    static analysis cannot catch; a MISS is a published result.
 7. **No Cairo rate** goes into README/MULTICHAIN/grant/paper text until a dated independent result exists.
@@ -131,9 +132,10 @@ honest signal:
 - **business_logic — 0 of 5 (all MISS, by design).** Readable secret, brute-forceable commitment,
   ERC20 lockout bypass, error-driven drain, "private" vault: none maps to a detector.
 
-The figure is **provisional** for two reasons: the **negatives null control is only a seed** (it
-controls just access_control and l1_l2_messaging, and access_control false-positives on both its
-negatives), and native-2x here is independent but **constructed** (CTF), not real-world onchain.
+The figure is **provisional** for two reasons: the **negatives null control is only a seed** (its
+independent negatives control only access_control, itself a false positive; the constructed
+negatives probe the rest, and `use-after-pop-front` turned out dormant), and native-2x here is
+independent but **constructed** (CTF), not real-world onchain.
 The result JSON
 tags `independent_recall` accordingly. The wrong-label control runs over all 13 compiled contracts;
 read its `per_contract` list in the JSON, not the aggregate.
@@ -176,19 +178,23 @@ the gate). Three kinds, reported separately and never pooled:
   arithmetic with no user-controlled operand; a block value used for a deadline, not entropy). Each
   `.cairo` source, its `clean_for` claim and the expected-silent slug were committed BEFORE the scan
   result. These are ours and **not independent**, so they probe specificity but do not open the
-  gate. Outcome: four are clean for their claimed class (bad_randomness, reentrancy,
-  unchecked_return, array_span_misuse). **NEG-007 is a false positive**: `felt252-unsafe-arithmetic`
-  fired on an internal `counter + 1` with no user-controlled operand, over-firing relative to its
-  own description — a real over-fire the null control caught (the "expected silent" claim was
-  committed before the scan). Full outcome in `2026-12-10_negatives-null-control-expanded.json`.
+  gate. Outcome: three are clean for their claimed class (bad_randomness, reentrancy,
+  unchecked_return), each with a demonstrated firing twin. **NEG-007 is a false positive**:
+  `felt252-unsafe-arithmetic` fired on an internal `counter + 1` with no user-controlled operand,
+  over-firing relative to its own description — a real over-fire the null control caught (the
+  "expected silent" claim was committed before the scan). **NEG-011 is inconclusive**:
+  `use-after-pop-front` stayed silent, but a probe that reuses a span after `pop_front` also fired
+  nothing, so the detector is dormant on this fork and array_span_misuse is not meaningfully
+  controlled. Full outcome in `2026-12-10_negatives-null-control-expanded.json`.
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
 control only `access_control` (a false positive) — the other six mapped classes have NO independent
-negative. The constructed-clean set adds specificity coverage for five of them (four clean;
-arithmetic a false positive, NEG-007) but is not independent, so `uncontrolled_mapped_by_independent`
-still lists all six. `business_logic` is outside the gate (no detector). It does not open the
-recall-publication gate; the independent recall stays PROVISIONAL.
+negative. The constructed-clean set probes five of them (three clean — bad_randomness, reentrancy,
+unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, its
+detector dormant) but is not independent, so `uncontrolled_mapped_by_independent` still lists all
+six. `business_logic` is outside the gate (no detector). It does not open the recall-publication
+gate; the independent recall stays PROVISIONAL.
 
 ```
   negatives/
