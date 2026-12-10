@@ -18,8 +18,9 @@ contracts were *written to exhibit* a class, so a "recall" on them would be circ
 contracts are logic/economic bugs static analysis is expected to miss — both report **counts
 only**. The native-2x tier produces an independent recall number, but it is **PROVISIONAL**: the
 negatives null control the plan's gate needs exists only as an insufficient seed (its independent
-negatives control only access_control and l1_l2_messaging, both false positives), and these are
-constructed CTF challenges, not real-world onchain exploits.
+negatives control four of seven mapped classes — access_control, l1_l2_messaging, arithmetic,
+array_span_misuse — all four false positives), and these are constructed CTF challenges, not
+real-world onchain exploits.
 
 The path to the full 30–50 externally-sourced contracts is the itemized roadmap in the plan
 document. A **published** recall figure appears only once the independent tiers are populated with
@@ -70,8 +71,8 @@ Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `
 5. **The finding→class match is PROVISIONAL** until every class with a mapped detector is controlled
    by an independent clean negative at a low false-positive rate: the match is class-level, so an
    incidental finding of the right class still credits a hit. A null-control seed now exists but its
-   independent negatives control only access_control and l1_l2_messaging (both false positives), so
-   no recall is published yet.
+   independent negatives control four of seven mapped classes (access_control, l1_l2_messaging,
+   arithmetic, array_span_misuse), all four false positives, so no recall is published yet.
 6. **No curation toward detectable bugs.** Real exploits are often logic/economic/oracle bugs
    static analysis cannot catch; a MISS is a published result.
 7. **No Cairo rate** goes into README/MULTICHAIN/grant/paper text until a dated independent result exists.
@@ -133,9 +134,9 @@ honest signal:
   ERC20 lockout bypass, error-driven drain, "private" vault: none maps to a detector.
 
 The figure is **provisional** for two reasons: the **negatives null control is only a seed** (its
-independent negatives control access_control and l1_l2_messaging, both false positives; the
-constructed negatives probe the rest, and two of them — NEG-007 arithmetic and NEG-011
-array_span_misuse — are over-fire false positives, not clean controls), and native-2x here is
+independent negatives control four of seven mapped classes — access_control, l1_l2_messaging,
+arithmetic, array_span_misuse — all four false positives; the three remaining classes
+(bad_randomness, reentrancy, unchecked_return) have no independent negative), and native-2x here is
 independent but **constructed** (CTF), not real-world onchain.
 The result JSON
 tags `independent_recall` accordingly. The wrong-label control runs over all 14 compiled contracts;
@@ -156,8 +157,19 @@ classes, **seven have a mapped detector**; **`business_logic` has none**, so it 
 credited and is uncontrollable by construction (reported under `classes_without_detector`, outside
 the gate). Three kinds, reported separately and never pooled:
 
-- **referenced-clean** (5, by reference — the only independent kind): the 4 devnet0x intros plus the
-  StarkGate token bridge **NEG-013**. challenge1/2/7 exercise no class surface (nothing to spuriously
+- **referenced-clean** (7, by reference — the only independent kind): the 4 devnet0x intros plus three
+  StarkWare Cairo-compiler test fixtures — **NEG-013** (token_bridge, l1_l2_messaging), **NEG-014**
+  (test_contract, arithmetic) and **NEG-015** (account, array_span_misuse). NEG-014/NEG-015 were
+  selected by a **fixed rule** over the depth-1 `contracts/` files of `cairo_level_tests` (every
+  self-contained `.cairo` exercising a still-uncontrolled class's detector surface for which a clean
+  claim can be made from the source); NEG-013 predates the rule and satisfies it retroactively. Rule +
+  per-file include/exclude table in `PROVENANCE.md`.
+  **All three are FALSE POSITIVES**, and NEG-014/NEG-015 independently reproduce the NEG-007/NEG-011
+  over-fires on StarkWare compiler test fixtures: `felt252-unsafe-arithmetic` fires on test_contract's
+  `x += 1` / `x + internal_func()` (a felt252 storage counter, no entrypoint-parameter operand —
+  `felt252_overflow.rs` reports felt252 arithmetic even when untainted by a parameter), and
+  `use-after-pop-front` fires on account's `__execute__` drain of `Array<Call>` (a struct array the
+  detector does not skip, consumed in a loop and never reused). challenge1/2/7 exercise no class surface (nothing to spuriously
   fire); **challenge3** does exercise `access_control` (it uses the tx-origin value to read a nickname,
   guarding nothing) and Caracal's `tx-origin` detector fires on it — a **false positive** for
   access_control (these four were scanned during the native-2x pass before being designated negatives,
@@ -219,16 +231,21 @@ the gate). Three kinds, reported separately and never pooled:
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
-now control **two** mapped classes — `access_control` (NEG-003) and `l1_l2_messaging` (NEG-013) — and
-**both are false positives**, so the five remaining mapped classes still have NO independent negative.
-The constructed-clean set probes those five (three clean — bad_randomness, reentrancy,
-unchecked_return; arithmetic an over-fire false positive via NEG-007; array_span_misuse BOTH a false
-positive (NEG-011) and a clean true-negative (NEG-012, post-hoc), with its detector shown live by
-the CC-016 true positive) but is not independent, so `uncontrolled_mapped_by_independent` lists
-those **five** (arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return).
-`business_logic` is outside the gate (no detector). Even the two controlled classes are controlled
-only by false positives, so the gate stays CLOSED; the independent recall stays PROVISIONAL. Full
-outcome in `2026-12-10_negatives-null-control-v3.json`.
+now control **four of seven** mapped classes — `access_control` (NEG-003), `l1_l2_messaging` (NEG-013),
+`arithmetic` (NEG-014) and `array_span_misuse` (NEG-015) — and **all four are FALSE POSITIVES**. So the
+coverage is 4 of 7, but with a 4-of-4 independent false-positive rate, which is the opposite of what the
+gate's "low false-positive rate" clause needs: the gate stays **CLOSED**. The three classes with no
+independent negative at all are **bad_randomness, reentrancy, unchecked_return** — and their absence is
+bound to the detector surfaces found in `cairo_level_tests`: no depth-1 contract cleanly exercises
+bad_randomness (only the excluded kitchen-sink `libfuncs_coverage` touches block values) or
+unchecked_return (no contract there calls an external token besides token_bridge, which is NEG-013),
+and the reentrancy surface IS present (`new_syntax_test_contract` calls out before its state write;
+token_bridge emits after its burn at :123) but is recorded as *surface exercised, clean not asserted* —
+a clean claim there would be selecting on predicted output. The constructed-clean set still probes the
+three remaining classes (bad_randomness/reentrancy/unchecked_return clean, each with a firing twin) but
+is not independent. `business_logic` is outside the gate (no detector). The independent recall stays
+PROVISIONAL. Full outcome in `2026-12-10_negatives-null-control-v4.json` (NEG-007/NEG-011 context in
+`...-v2.json`, NEG-013 in `...-v3.json`).
 
 ```
   negatives/
