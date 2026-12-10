@@ -215,6 +215,17 @@
         "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
       },
       "source": "devnet0x challenge 8 'InsecureDexLP' — the Uniswap-style pool that is the 'drain the liquidity' target. Recorded for transparency (honesty rule 3): it depends on sibling token contracts and does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator. Class (economic / liquidity-manipulation business_logic) is from the author scenario, not code-verified, because the file does not compile standalone."
+    },
+    {
+      "id": "CC-016",
+      "tier": "smoke",
+      "class": "array_span_misuse",
+      "subtype": "use_after_pop_front",
+      "kind": "constructed-vulnerable",
+      "file": "smoke/vulnerable/array_use_after_pop.cairo",
+      "expected_detector": "use-after-pop-front",
+      "expected_to_fire": true,
+      "source": "MIESC-constructed smoke contract reproducing the Starknet use-after-pop-front footgun (a u128 Array emptied with pop_front then emitted in an event). Written BEFORE scanning; claimed to FIRE use-after-pop-front. It is the FIRING TWIN for the constructed-clean negative NEG-011: it proves the detector is live on this fork for integer element types, so NEG-011's silence (same detector, popped without reuse) is genuine specificity rather than a dormant/blind-spot artifact. Structurally mirrors the detector's own `bad` fixture in the pinned fork; NOT copied from it."
     }
   ],
   "negatives": [
@@ -328,8 +339,8 @@
       "file": "negatives/clean/clean_span_sum.cairo",
       "surface": ["array_span_misuse"],
       "clean_for": ["array_span_misuse"],
-      "firing_twin": null,
-      "firing_twin_note": "NONE FOUND — use-after-pop-front stayed silent (exit 0, no findings) on every unsafe shape tried: span reused via .len() after pop_front, index via .at() after pop, span returned (escaped) after pop, and Array.pop_front then .len(). So this negative's silence does NOT demonstrate specificity; array_span_misuse is NOT meaningfully controlled on this fork.",
+      "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo) fires use-after-pop-front on a u128 Array emitted after pop_front, so the detector is demonstrably live for integer element types and this negative's silence is genuine specificity",
+      "firing_twin_note": "This negative uses u128 (not felt252): use-after-pop-front on the pinned fork is live only for integer element types — a felt252 array/span used after pop_front does NOT fire, a u128 one DOES (verified 2026-12-10). An earlier felt252 version of this negative sat in a type blind spot; u128 keeps it in the detector's tracked space so the silence is meaningful.",
       "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     }
   ]
