@@ -1,6 +1,6 @@
 {
   "corpus": "cairo-curated",
-  "version": "v0.3-negatives-null-control",
+  "version": "v0.4-negatives-null-control",
   "date": "2026-12-10",
   "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
   "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
@@ -356,6 +356,20 @@
       "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo:26) fires use-after-pop-front on the real footgun, so this silent result is meaningful",
       "outcome_note": "POST-HOC, disclosed as such: unlike NEG-007..011 this shape was NOT pre-registered — it was written after one-variable probes (2026-12-10) had already shown use-after-pop-front stays silent on it, so the 'expected silent' claim is confirmatory, not blind, and this negative does NOT count as independent evidence. It drains a Span<u128> with pop_front to COUNT elements: the popped VALUES are never used in a computation or call (only Some/None control flow drives a content-independent u32 counter) and the span is unused after the loop. It is the clean counterpart that marks the detector's boundary — CC-016 (emit after pop) and NEG-011 (arithmetic on the popped value) FIRE, this one is SILENT — so use-after-pop-front is not a fire-on-everything detector; its over-fire (NEG-011) specifically needs the popped value to flow into a call/arithmetic. Constructed and ours, so it probes specificity but is NOT independent and does not open the gate. See 2026-12-10_negatives-null-control-v2.json.",
       "source": "MIESC-constructed post-hoc clean negative for array_span_misuse (the true-negative counterpart of CC-016 / NEG-011). Counts only; `constructed-clean` kind, never pooled with referenced or constructed-fixed negatives."
+    },
+    {
+      "id": "NEG-013",
+      "kind": "referenced-clean",
+      "surface": ["l1_l2_messaging"],
+      "clean_for": ["l1_l2_messaging"],
+      "contract_file": "contracts/token_bridge.cairo",
+      "fetch": {
+        "repo": "https://github.com/starkware-libs/cairo",
+        "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+        "path": "crates/cairo-lang-starknet/cairo_level_tests",
+        "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. The single file contracts/token_bridge.cairo does NOT compile standalone (the bundled 2.20 corelib makes is_zero/is_non_zero ambiguous under caracal's default single-file edition), so the TARGET is the whole crate directory, which carries a cairo_project.toml (edition 2024_07) that caracal compiles IN-PROCESS with source locations; findings are then scoped to contract_file via their locations[].file."
+      },
+      "source": "The StarkGate reference token bridge (CONTRACT_IDENTITY 'STARKGATE') from the Cairo compiler's own cairo_level_tests. INDEPENDENT: written and maintained by StarkWare, neither authored nor edited by us, carried unmodified by reference. It EXERCISES the l1_l2_messaging surface on the SAFE side of both mapped detectors: the #[l1_handler] handle_deposit asserts from_address == l1_bridge before acting (safe side of `unchecked-l1-handler-from`), and initiate_withdraw's send_message_to_l1 targets the stored, governor-set L1 bridge, not a caller-supplied address (safe side of `controlled-l1-message`). Expected SILENT for l1_l2_messaging (claim stated from reading the source BEFORE the scan). CLEAN BASIS: a reference implementation plus our reading of the code — weaker than an external audit, so recorded as such. First INDEPENDENT negative that controls l1_l2_messaging (previously controlled only by the constructed-fixed NEG-006). Counts toward the gate's INDEPENDENCE requirement; `referenced-clean` kind, never pooled with the constructed kinds. NOTE: the contract also governs set_l1_bridge/set_l2_token with get_caller_address() == governor (owner-style access control, not tx-origin) and checks non-zero in its constructor, but this label SCOPES its clean claim to l1_l2_messaging only; an access_control claim is left to a future increment."
     }
   ]
 }
