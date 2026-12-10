@@ -325,8 +325,16 @@ def test_detect_parses_json_after_a_stdout_preamble(monkeypatch):
     assert status == "ok" and slugs == {"reentrancy"} and len(findings) == 1
 
 
-def test_scan_negatives_scopes_findings_to_contract_file(monkeypatch):
+def _crate_with_token_bridge(tmp_path):
+    cf = tmp_path / "contracts" / "token_bridge.cairo"
+    cf.parent.mkdir(parents=True)
+    cf.write_text("// present\n")
+    return tmp_path
+
+
+def test_scan_negatives_scopes_findings_to_contract_file(monkeypatch, tmp_path):
     # A project scan sees findings in several files; only the labelled contract_file is credited.
+    crate = _crate_with_token_bridge(tmp_path)
     all_findings = [
         {
             "detector": "unchecked-l1-handler-from",
@@ -337,7 +345,7 @@ def test_scan_negatives_scopes_findings_to_contract_file(monkeypatch):
             "locations": [{"file": "contracts/token_bridge.cairo", "line": 1}],
         },
     ]
-    monkeypatch.setattr(ev, "resolve_target", lambda neg: (Path("crate_dir"), None))
+    monkeypatch.setattr(ev, "resolve_target", lambda neg: (crate, None))
     monkeypatch.setattr(
         ev, "detect", lambda c, p: ({f["detector"] for f in all_findings}, "ok", all_findings)
     )
@@ -354,3 +362,24 @@ def test_scan_negatives_scopes_findings_to_contract_file(monkeypatch):
     assert rows[0]["detected_classes"] == ["reentrancy"]
     assert rows[0]["detected_detectors"] == ["reentrancy"]
     assert len(rows[0]["detected_findings"]) == 1
+
+
+def test_scan_negatives_missing_contract_file_is_no_source_not_clean(monkeypatch, tmp_path):
+    # A misspelt/moved contract_file must NOT be scored as a silent clean negative: a scan that
+    # scopes to zero findings would look clean. It is reported no_source and detect() is not run.
+    monkeypatch.setattr(ev, "resolve_target", lambda neg: (tmp_path, None))
+
+    def _boom(*a, **k):  # detect must not be reached
+        raise AssertionError("detect() should not run when contract_file is absent")
+
+    monkeypatch.setattr(ev, "detect", _boom)
+    neg = {
+        "id": "NEG-Y",
+        "kind": "referenced-clean",
+        "surface": ["l1_l2_messaging"],
+        "clean_for": ["l1_l2_messaging"],
+        "contract_file": "contracts/does_not_exist.cairo",
+    }
+    rows = ev.scan_negatives("caracal", [neg], {})
+    assert rows[0]["status"] == "no_source"
+    assert rows[0]["detected_classes"] == [] and "does_not_exist" in rows[0]["source_note"]

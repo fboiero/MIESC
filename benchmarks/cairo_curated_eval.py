@@ -310,6 +310,19 @@ def scan_negatives(caracal: str, negatives: list[dict], slug_class: dict[str, st
         if target is None:
             rows.append({**neg, "status": "no_source", "detected_classes": [], "source_note": ferr})
             continue
+        cf = neg.get("contract_file")
+        if cf and not (target / cf).exists():
+            # A misspelt or moved contract_file would otherwise scope to ZERO findings and be
+            # recorded as a clean (silent) negative — a false clean. Fail loudly instead.
+            rows.append(
+                {
+                    **neg,
+                    "status": "no_source",
+                    "detected_classes": [],
+                    "source_note": f"contract_file not found under target: {cf}",
+                }
+            )
+            continue
         _slugs, status, findings = detect(caracal, target)
         if status == "no_compile":
             rows.append({**neg, "status": "no_compile", "detected_classes": []})
