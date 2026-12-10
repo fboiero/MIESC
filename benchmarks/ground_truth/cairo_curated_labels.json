@@ -363,6 +363,8 @@
       "surface": ["l1_l2_messaging"],
       "clean_for": ["l1_l2_messaging"],
       "contract_file": "contracts/token_bridge.cairo",
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "CLAIMED clean for l1_l2_messaging (committed from the source before the scan in 0466472d), but `controlled-l1-message` FIRED at contracts/token_bridge.cairo:130. This is a genuine OVER-FIRE on StarkGate's reference bridge: initiate_withdraw sends to self.read_initialized_l1_bridge(), i.e. the stored L1 bridge address that only the governor can set (set_l1_bridge is governor-gated), NOT a caller-supplied value, yet the detector reports a 'user controlled to_address'. The INBOUND side is correctly clean: the #[l1_handler] handle_deposit validates from_address (assert from_address == l1_bridge) and `unchecked-l1-handler-from` did NOT fire. So l1_l2_messaging is now controlled by an INDEPENDENT negative, and the control is a false positive on audited reference code (the same shape as access_control via NEG-003 tx-origin). The contract also fires `reentrancy-events` at :123 (the WithdrawInitiated event is emitted after the external burn call); that is credited_outside_claim, not a false positive, because this label SCOPES its clean claim to l1_l2_messaging only. Verified in-process (the crate's cairo_project.toml, edition 2024_07; source locations present; findings scoped to contract_file). See 2026-12-10_negatives-null-control-v3.json.",
       "fetch": {
         "repo": "https://github.com/starkware-libs/cairo",
         "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
