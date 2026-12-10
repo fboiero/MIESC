@@ -271,33 +271,40 @@ contract pulls in (e.g. `components/upgradable.cairo`) has a different `location
 dropped, so this route credits only classes whose detector fires in the contract file itself.
 
 The three classes still uncontrolled by an independent negative are **bad_randomness, reentrancy,
-unchecked_return**. A corpus search for independent clean candidates (2026-12-10) returned a BOUNDED
-NEGATIVE — no viable candidate exists under the frozen toolchain:
+unchecked_return**. A corpus search (2026-12-10) found that the known-compiling StarkWare fixtures do not
+yield a clean candidate, but a **viable independent compilable corpus was identified (OpenZeppelin
+v0.20.0)** — so the gate's three remaining classes are NOT toolchain-blocked.
 
-- **Known-compiling corpus (`starkware-libs/cairo` fixtures).** Detector surfaces re-swept against the
-  detector source (`block_values_for_randomness.rs` keys on `get_block_timestamp`/`get_block_number`;
-  `unchecked_transfer.rs` on an external `.transfer`/`.transfer_from` call; `unused_return.rs` on any
-  dropped non-storage return). Among the depth-1 `contracts/` files: bad_randomness appears only in the
-  excluded kitchen-sink `libfuncs_coverage`; an external `.transfer` call appears **nowhere in the whole
-  crate** (unchecked-transfer surface absent); the `unused_return` surface (dispatcher/syscall calls)
-  exists only in contracts whose findings are already seen (test_contract/account came back clean for it
-  but post-hoc) or already used. The reentrancy surface exists only in test harnesses or `new_syntax`
-  (which fires `reentrancy-events`, so not clean). No registerable independent candidate.
-- **Route 4 — plain `cairo_project.toml` over third-party source (OpenZeppelin v0.20.0).** Distinct from
-  the Scarb walls (routes 1, 2): a hand-written manifest with `[crate_roots]` over the OZ package `src`
-  dirs. Caracal DID compile it in-process (no pre-built-artifact fallback), and a single leaf package
-  (`openzeppelin_security`) compiled clean (only "Contract not found" — it is components-only, no
-  `#[starknet::contract]`). But OZ v0.20.0 as a whole does NOT build under the bundled 2.20 compiler:
-  `use crate::accesscontrol::interface;` at `access/src/accesscontrol/accesscontrol.cairo:22` →
-  `error[E0006] Identifier not found` (the `crate::` self-path under the hand-wired edition), cascading
-  to 332 errors without the umbrella re-export crate and 901 with it (plus component
-  method-not-found). Same wall CLASS as routes 1/2 (OZ needs its own Scarb + compiler pipeline), reached
-  by a new route. Recorded as route 4.
+- **Known-compiling StarkWare fixtures (`starkware-libs/cairo`).** Detector surfaces re-swept against the
+  detector source (`block_values_for_randomness.rs` keys on `get_block_timestamp`/`get_block_number`/
+  `get_block_info`/`get_execution_info`; `unchecked_transfer.rs` on an external `.transfer`/`.transfer_from`
+  call; `unused_return.rs` on any user-function call whose return is dropped; `reentrancy.rs` on a storage
+  var read before an external call and written after; `reentrancy_events.rs` on an event emitted after an
+  external call). Among the depth-1 `contracts/` files: bad_randomness appears only in the excluded
+  kitchen-sink `libfuncs_coverage` (and the `contract_tests` harness); an external `.transfer` call
+  appears only in `erc20_test.cairo` (a test file), not in any depth-1 contract; the `unused_return`
+  dispatcher/syscall surface sits only in contracts whose findings are already seen (test_contract/account
+  came back clean for it but post-hoc) or already used. The reentrancy surface sits in test harnesses or
+  `new_syntax` (which fires `reentrancy-events`, not clean); the six `#[starknet::contract]` files outside
+  `contracts/` are **outside the rule's candidate set**, not scanned. No registerable candidate HERE.
+- **Route 4 — plain `cairo_project.toml` over third-party source (OpenZeppelin v0.20.0) — VIABLE.**
+  Distinct from the Scarb walls (routes 1, 2): a hand-written manifest driving caracal's in-process
+  bundled 2.20 compiler. A first manifest with `[crate_roots]` ALONE failed at
+  `access/src/accesscontrol/accesscontrol.cairo:22:9` (`openzeppelin_introspection`, a sibling crate) with
+  `error[E0006] Identifier not found` — that was an **incomplete-manifest bug on our side**, not an OZ or
+  toolchain incompatibility. Adding per-crate dependency edges plus `experimental_features`
+  (`negative_impls`), in the shape of StarkWare's own `tests/benches/staking/cairo_project.toml.template`,
+  makes **the whole OZ v0.20.0 workspace compile in-process with 0 errors** (only a `corelib-internal-use`
+  deprecation warning). So OZ v0.20.0 is a viable independent compilable corpus; the manifest is carried
+  as harness. (A leaf-only probe of `openzeppelin_security` gives "Contract not found" — it is
+  components-only.)
 
-So closing bad_randomness/reentrancy/unchecked_return needs either the **onchain tier** (real deployed
-Starknet contracts — their own compile constraints apply) or a **deliberate toolchain change** (a scarb
-whose compiler matches the bundle), which remains out of scope. **This is a bounded negative, not a
-safety claim about the detectors.** **P4 audit-repros** still add VOLUME toward the ≥30 done-definition
+So closing bad_randomness/reentrancy/unchecked_return is **a live corpus task**, not toolchain-blocked:
+pick clean candidates from OZ v0.20.0 source by the fixed selection rule (e.g. a `ReentrancyGuard`-wrapped
+flow for reentrancy, a checked-return path for unchecked_return), pre-register the clean claim from source
+BEFORE scanning, then scan through the harness manifest. The OZ **presets** are **post-hoc** (their
+findings were viewed in an earlier feasibility probe), so a negative must be drawn from an OZ contract
+whose findings have not been seen. **P4 audit-repros** still add VOLUME toward the ≥30 done-definition
 (disclosed hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays
 blocked on an old Cairo-1.x toolchain. A negative drawn from `upgradable` would be post-hoc (its finding
 was viewed in the feasibility probe) and is component-located, so file-scoping would not credit it.
