@@ -81,7 +81,7 @@ recall, no Wilson interval**. Its purpose is to validate the measurement pipelin
 captured in `benchmarks/results/cairo-curated/<date>_seed.json`. A recall figure appears only once
 `native-2x`/`onchain` entries exist AND every class with a mapped detector is controlled by an
 independent clean negative at a low false-positive rate (the current null-control seed's independent
-negatives control only access_control, itself a false positive, so this condition is not yet met).
+negatives control only access_control and l1_l2_messaging, both false positives, so this condition is not yet met).
 
 ## Porting roadmap to 30–50 (itemized grant deliverable)
 
@@ -217,12 +217,23 @@ the licence, or the detector.
    locations and no fallback NOTE. `--contract-path` does NOT scope the findings (it selects what to
    compile; the JSON still lists every contract), so the scorer scopes by each finding's
    `locations[].file` to the labelled `contract_file`. This is now **NEG-013**, the first INDEPENDENT
-   negative controlling l1_l2_messaging — and it is a FALSE POSITIVE: `controlled-l1-message` fires on
-   the StarkGate bridge's `send_message_to_l1` (:130) because the recipient is read from storage
-   (governor-set), which the detector treats as user-controlled; the inbound `#[l1_handler]` is
-   correctly clean (`unchecked-l1-handler-from` does NOT fire — from_address is asserted). It also
-   fires `reentrancy-events` (:123, event after an external call), credited_outside_claim since the
-   label scopes its clean claim to l1_l2_messaging only. See `2026-12-10_negatives-null-control-v3.json`.
+   negative controlling l1_l2_messaging — and it is a FALSE POSITIVE. The target is a StarkWare
+   Cairo-compiler test contract (identity string `'STARKGATE'`, modeling the StarkGate bridge — it is a
+   test fixture, not an audited production deployment): `controlled-l1-message` fires on its
+   `send_message_to_l1` (:130) although the recipient is a governor-set storage value, not
+   caller-controlled; the detector reports a "user controlled to_address" (the precise taint cause is
+   not isolated — the recipient reaches the syscall through a `self` helper). The inbound `#[l1_handler]`
+   is correctly clean (`unchecked-l1-handler-from` does NOT fire — from_address is asserted; confirmed
+   the file-scope filter dropped no token_bridge finding). It also fires `reentrancy-events` (:123, event
+   after an external call), credited_outside_claim since the label scopes its clean claim to
+   l1_l2_messaging only. See `2026-12-10_negatives-null-control-v3.json`.
+   **Pre-scan disclosure.** Whole-crate exploratory scans of `cairo_level_tests` (token_bridge included)
+   ran during the feasibility probe BEFORE the NEG-013 claim was committed (`0466472d`); the aggregate
+   finding count and one finding (`components/upgradable.cairo:35`, `controlled-replace-class`) were
+   viewed. token_bridge's own two findings were not inspected until after the claim commit, but the
+   crate's findings were not fully un-seen — so NEG-013's "committed before the scan" discipline is
+   weaker here than for the constructed negatives, and any later negative drawn from a contract whose
+   finding was already viewed (e.g. `upgradable`) is post-hoc, not pre-registered.
 
 Result: the gate's `uncontrolled_mapped_by_independent` drops from **6 to 5 of 7**
 (arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return remain). Two mapped
@@ -232,13 +243,22 @@ PROVISIONAL (3/9, unchanged). The OZ library routes (1, 2) remain blocked withou
 toolchain change (a scarb whose compiler matches the bundle, so a dependency-built target compiles
 in-process); that change was **deliberately not undertaken** (do NOT upgrade scarb, Rust or snforge).
 
-Scorer hardening landed with NEG-013 (commit): `detect()` treats the pre-built-artifact fallback NOTE
-as not-evaluable (so a degraded scan is never read as a clean negative), tolerates a stdout compile
-preamble, and `scan_negatives` scopes a project scan's findings to the negative's `contract_file`.
+Scorer hardening landed with NEG-013 (commits `0466472d`, follow-up): `detect()` treats the
+pre-built-artifact fallback NOTE as not-evaluable (so a degraded scan is never read as a clean
+negative), tolerates a stdout compile preamble; `scan_negatives` scopes a project scan's findings to
+the negative's `contract_file` and now fails to `no_source` when that file is absent under the target
+(a misspelt path would otherwise scope to zero findings and look clean). **Scoping limit:**
+file-scoping only holds for a self-contained contract file — a finding located in a *component* the
+contract pulls in (e.g. `components/upgradable.cairo`) has a different `locations[].file` and is
+dropped, so this route credits only classes whose detector fires in the contract file itself.
 
-Next: the compiler repo's `cairo_level_tests` holds more reference contracts that may yield INDEPENDENT
-negatives for the five classes still uncontrolled (e.g. `replace_class`/upgradable for access_control,
-ERC-20-style fixtures for unchecked_return/arithmetic) — each needs its own source-grounded clean claim,
-pre-registered before scanning. **P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed
-hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays blocked on an
-old Cairo-1.x toolchain.
+Next (each needs a source-grounded clean claim pre-registered BEFORE its scan; pick by a fixed rule over
+`contracts/`, not hand-picked): the five classes still uncontrolled are arithmetic, array_span_misuse,
+bad_randomness, reentrancy, unchecked_return (access_control and l1_l2_messaging already have
+independent — false-positive — control, so they are NOT on this list). The compiler repo's
+`cairo_level_tests` may hold reference contracts for some (e.g. ERC-20-style fixtures for
+unchecked_return/arithmetic). Note: a negative drawn from `upgradable` would be post-hoc (its finding was
+viewed in the feasibility probe), and upgradable's finding is component-located so the current
+file-scoping would not credit it anyway. **P4 audit-repros** add VOLUME toward the ≥30 done-definition
+(disclosed hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays
+blocked on an old Cairo-1.x toolchain.

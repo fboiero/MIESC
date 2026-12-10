@@ -161,14 +161,17 @@ the gate). Three kinds, reported separately and never pooled:
   fire); **challenge3** does exercise `access_control` (it uses the tx-origin value to read a nickname,
   guarding nothing) and Caracal's `tx-origin` detector fires on it — a **false positive** for
   access_control (these four were scanned during the native-2x pass before being designated negatives,
-  disclosed in `PROVENANCE.md`; designation is from the source, not the scan). **NEG-013** is the
-  StarkGate reference `token_bridge.cairo` from the Cairo compiler repo (`starkware-libs/cairo`
-  v2.20.0, Apache-2.0, unmodified by reference), the first independent negative exercising
-  `l1_l2_messaging`. The single file does not compile standalone (edition ambiguity as a bare file),
+  disclosed in `PROVENANCE.md`; designation is from the source, not the scan). **NEG-013** is a
+  StarkWare Cairo-compiler test contract `token_bridge.cairo` (identity `'STARKGATE'`, a test fixture
+  modeling the StarkGate bridge — not an audited production deployment) from the compiler repo
+  (`starkware-libs/cairo` v2.20.0, Apache-2.0, unmodified by reference), the first independent negative
+  exercising `l1_l2_messaging`. The single file does not compile standalone (edition ambiguity as a bare file),
   so the target is its crate directory (`cairo_level_tests`, whose `cairo_project.toml` sets
   `edition = 2024_07`), compiled in-process with source locations and findings scoped to the file. It
   is a **false positive**: `controlled-l1-message` fires on `send_message_to_l1` (:130) because the
-  recipient is read from storage (governor-set), which the detector treats as user-controlled; the
+  recipient is read from storage (governor-set), which the detector reports as a "user controlled
+  to_address" (the precise taint cause is not isolated — the recipient reaches the syscall through a
+  `self` helper); the
   inbound `#[l1_handler]` is correctly clean (`unchecked-l1-handler-from` does not fire — from_address
   is asserted). It also fires `reentrancy-events` (:123), credited-outside-claim (the clean claim is
   scoped to `l1_l2_messaging`).
