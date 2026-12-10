@@ -1,6 +1,6 @@
 {
   "corpus": "cairo-curated",
-  "version": "v0.4-negatives-null-control",
+  "version": "v0.5-negatives-null-control",
   "date": "2026-12-10",
   "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
   "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
@@ -372,6 +372,34 @@
         "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. The single file contracts/token_bridge.cairo does NOT compile standalone (the bundled 2.20 corelib makes is_zero/is_non_zero ambiguous under caracal's default single-file edition), so the TARGET is the whole crate directory, which carries a cairo_project.toml (edition 2024_07) that caracal compiles IN-PROCESS with source locations; findings are then scoped to contract_file via their locations[].file."
       },
       "source": "A StarkWare Cairo-compiler test contract (CONTRACT_IDENTITY 'STARKGATE', a test fixture modeling the StarkGate token bridge, NOT an audited production deployment) from the compiler's own cairo_level_tests. INDEPENDENT: written and maintained by StarkWare, neither authored nor edited by us, carried unmodified by reference. It EXERCISES the l1_l2_messaging surface on the SAFE side of both mapped detectors: the #[l1_handler] handle_deposit asserts from_address == l1_bridge before acting (safe side of `unchecked-l1-handler-from`), and initiate_withdraw's send_message_to_l1 targets the stored, governor-set L1 bridge, not a caller-supplied address (safe side of `controlled-l1-message`). Expected SILENT for l1_l2_messaging (claim stated from reading the source BEFORE the scan). CLEAN BASIS: a reference implementation plus our reading of the code — weaker than an external audit, so recorded as such. First INDEPENDENT negative that controls l1_l2_messaging (previously controlled only by the constructed-fixed NEG-006). Counts toward the gate's INDEPENDENCE requirement; `referenced-clean` kind, never pooled with the constructed kinds. NOTE: the contract also governs set_l1_bridge/set_l2_token with get_caller_address() == governor (owner-style access control, not tx-origin) and checks non-zero in its constructor, but this label SCOPES its clean claim to l1_l2_messaging only; an access_control claim is left to a future increment."
+    },
+    {
+      "id": "NEG-014",
+      "kind": "referenced-clean",
+      "surface": ["arithmetic", "l1_l2_messaging"],
+      "clean_for": ["arithmetic"],
+      "contract_file": "contracts/test_contract.cairo",
+      "fetch": {
+        "repo": "https://github.com/starkware-libs/cairo",
+        "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+        "path": "crates/cairo-lang-starknet/cairo_level_tests",
+        "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. Single files in this crate do not compile standalone under caracal's default single-file edition, so the TARGET is the whole crate directory, which carries a cairo_project.toml (edition 2024_07) that caracal compiles IN-PROCESS with source locations; findings are scoped to contract_file via their locations[].file."
+      },
+      "source": "A StarkWare Cairo-compiler test contract (contracts/test_contract.cairo) from cairo_level_tests, carried unmodified by reference (INDEPENDENT: authored/maintained by StarkWare, not by us). FIXED SELECTION RULE (not hand-picked): every self-contained .cairo file directly under contracts/ (depth 1) was evaluated for the five mapped-detector classes still uncontrolled by an independent negative; a file qualifies for a class iff its SOURCE exercises that class's detector surface. For felt252-unsafe-arithmetic the surface is felt252 +/-/* (u128/u256/usize arithmetic is overflow-checked and out of scope); test_contract is the ONLY depth-1 contract with felt252 arithmetic. The `test` entrypoint does `x += 1` then `x + internal_func()` where x is the felt252 storage var my_storage_var (seeded by the constructor's `initial`, incremented by any caller) — so NO entrypoint PARAMETER is an operand (arg/arg1/arg2 are unused in the arithmetic). CLAIM (from the source, before the scan): clean for arithmetic, since the detector's own description is 'felt252 arithmetic with user-controlled params' and no parameter feeds these operands. PRIOR: expected to FIRE anyway, like the constructed NEG-007 over-fire, because felt252_overflow.rs reports felt252 arithmetic even in its 'Not tainted by any parameter' branch (src/detectors/felt252_overflow.rs, db75d06). If so, this is INDEPENDENT confirmation of the NEG-007 over-fire on StarkWare reference code. SURFACE also lists l1_l2_messaging (l1_handle ignores from_address, so unchecked-l1-handler-from is expected to fire) but it is NOT in clean_for — already controlled by NEG-013 — so any l1/library/dispatcher finding is credited-outside-claim, not a false positive. PRE-SCAN DISCLOSURE: whole-crate probe scans ran in the feasibility pass, one invoked with `--contract-path test_contract`; only aggregate finding COUNTS were viewed and the probe output files were deleted unread, so test_contract's specific findings were not inspected before this claim was committed. CLEAN BASIS: a reference test fixture plus our reading — weaker than an audit."
+    },
+    {
+      "id": "NEG-015",
+      "kind": "referenced-clean",
+      "surface": ["array_span_misuse"],
+      "clean_for": ["array_span_misuse"],
+      "contract_file": "contracts/account.cairo",
+      "fetch": {
+        "repo": "https://github.com/starkware-libs/cairo",
+        "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+        "path": "crates/cairo-lang-starknet/cairo_level_tests",
+        "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. Single files in this crate do not compile standalone under caracal's default single-file edition, so the TARGET is the whole crate directory (cairo_project.toml, edition 2024_07), compiled IN-PROCESS; findings are scoped to contract_file via their locations[].file."
+      },
+      "source": "A StarkWare Cairo-compiler account test contract (contracts/account.cairo) from cairo_level_tests, unmodified by reference (INDEPENDENT). Same FIXED selection rule as NEG-014. For use-after-pop-front the surface is a pop_front on a NON-felt252 array/span: the detector source (src/detectors/use_after_pop_front.rs, db75d06, lines 67-74) skips ONLY pops whose element type ends with '<felt252>' / '<core::felt252>', so a struct-element array is IN scope. account.__execute__ drains `mut calls: Array<Call>` (Call is a struct, not felt252) with pop_front in a loop, uses each popped call in call_contract_syscall, and NEVER reuses the array after the loop. It is the only depth-1 contract (besides the excluded kitchen-sink libfuncs_coverage) that pops a non-felt252 array. CLAIM (from the source, before the scan): clean for array_span_misuse — a drain-and-consume loop with no post-loop reuse is legitimate array consumption, not use-after-pop. PRIOR: uncertain — the detector over-fired on NEG-011 when the popped VALUE flowed into a call/arithmetic, and here the popped `call` flows into a syscall, so it MAY over-fire; recorded whichever way the scan lands. PRE-SCAN DISCLOSURE: as NEG-014 — whole-crate probe counts were viewed in the feasibility pass, but account's specific findings were not inspected (probe outputs deleted unread). CLEAN BASIS: reference fixture plus our reading."
     }
   ]
 }
