@@ -1,13 +1,13 @@
-// NEGATIVE / constructed-clean (null control) for the ARRAY_SPAN_MISUSE class.
-// Caracal's `use-after-pop-front` keys on using an array/span AFTER elements were removed. This
-// function consumes the span with pop_front in a loop and never touches it again afterwards, so
-// there is no use-after-pop. Clean claim scoped to: array_span_misuse.
-// Element type is u128, NOT felt252: `use-after-pop-front` on the pinned fork is live only for
-// integer element types (verified 2026-12-10 — a felt252 array used after pop_front does not fire,
-// a u128 one does), so a felt252 negative would sit in a type blind spot and prove nothing. u128
-// keeps this in the detector's tracked space, so its silence is genuine specificity. The summation
-// uses bounded u128 (not felt252) so it does not also exercise the arithmetic detector. The file is
-// written to EXERCISE span pop_front on the safe side; it is NOT edited to chase silence.
+// NEGATIVE / constructed-clean (null control) for the ARRAY_SPAN_MISUSE class — and a FALSE POSITIVE.
+// This function is legitimate clean code: it sums a Span<u128> with pop_front in a loop and never
+// touches the span after the loop. It was CLAIMED clean (committed before the scan). But Caracal's
+// `use-after-pop-front` FIRED on it: the detector flags a span whose popped CONTENTS are accumulated
+// into a loop-carried value (a running sum), even when that value is not returned — an over-fire on
+// normal span consumption. One-variable probes (2026-12-10) isolated it: using and discarding the
+// popped value per iteration is silent; a counter not derived from the contents is silent.
+// Element type is u128 because use-after-pop-front skips ALL felt252 pop_front by design (they are
+// the compiler's inlined Serde::deserialize plumbing); a felt252 negative would be a blind spot.
+// NOT edited after the scan to change the detector's verdict (comment corrected to tell the truth).
 #[starknet::contract]
 mod CleanSpanSum {
     #[storage]
