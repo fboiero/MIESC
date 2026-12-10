@@ -5,7 +5,8 @@
  "independent_recall": {
   "note": "no native-2x/onchain contracts yet; see porting roadmap"
  },
- "null_control": {
+ "wrong_label_control": {
+  "control_type": "wrong-label (NOT the negatives null control the plan requires, which is still outstanding)",
   "evaluable": 4,
   "wrong_label_trials": 28,
   "spurious_hits": 6,
@@ -41,7 +42,7 @@
     ]
    }
   ],
-  "note": "PROVISIONAL class-level matcher sanity gate (mirrors evmbench_matcher_null_control). Low spurious_hit_rate is necessary, not sufficient, to publish recall; needs a larger class-diverse corpus to be meaningful."
+  "note": "PROVISIONAL. Mirrors the spirit of evmbench_matcher_null_control. A low rate is necessary, not sufficient, to publish recall; the negatives null control and a larger class-diverse corpus are still required. Read per_contract, not the aggregate, at n=4."
  },
  "by_tier": {
   "ported": {

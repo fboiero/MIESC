@@ -168,16 +168,18 @@ COUNTS_TIER_NOTE = {
 }
 
 
-def null_control(rows: list[dict], all_classes: list[str]) -> dict:
+def wrong_label_control(rows: list[dict], all_classes: list[str]) -> dict:
     """Spurious-hit rate of the class-level matcher under WRONG labels.
 
-    Mirrors ``evmbench_matcher_null_control`` (which credits ground-truth vulns to generic,
-    contract-agnostic findings): here, for each compiled contract we ask how many of the
-    classes it is NOT labelled with would still be credited as a hit — i.e. appear in the
-    contract's ``detected_classes``. A high spurious rate means the class-level match credits
-    hits by chance, so any recall figure is untrustworthy. A low rate is a NECESSARY (not
-    sufficient) condition for publishing recall, and this control needs an adequately sized,
-    class-diverse set to mean anything — it is PROVISIONAL on the current corpus.
+    This is NOT the negatives null control the plan document requires (a run on contracts with
+    no real vulnerability, to measure spurious class credits) — that control is still
+    OUTSTANDING. This is a weaker, complementary check in the spirit of
+    ``evmbench_matcher_null_control``: for each compiled contract we ask how many of the classes
+    it is NOT labelled with would still be credited as a hit (appear in its ``detected_classes``).
+    A high spurious rate means the class-level match credits hits by chance. It runs over every
+    compiled contract passed in (here: smoke + ported), and is only meaningful on an adequately
+    sized, class-diverse set, so it is PROVISIONAL on the current corpus; see per_contract, not
+    the aggregate rate, at this size.
     """
     ev = [r for r in rows if r["status"] in ("hit", "miss")]
     trials = spurious = 0
@@ -190,14 +192,16 @@ def null_control(rows: list[dict], all_classes: list[str]) -> dict:
         spurious += len(spur)
         per.append({"id": r.get("id"), "true_class": r["class"], "spurious_classes": spur})
     return {
+        "control_type": "wrong-label (NOT the negatives null control the plan requires, "
+        "which is still outstanding)",
         "evaluable": len(ev),
         "wrong_label_trials": trials,
         "spurious_hits": spurious,
         "spurious_hit_rate": round(spurious / trials, 4) if trials else None,
         "per_contract": per,
-        "note": "PROVISIONAL class-level matcher sanity gate (mirrors "
-        "evmbench_matcher_null_control). Low spurious_hit_rate is necessary, not sufficient, "
-        "to publish recall; needs a larger class-diverse corpus to be meaningful.",
+        "note": "PROVISIONAL. Mirrors the spirit of evmbench_matcher_null_control. A low rate is "
+        "necessary, not sufficient, to publish recall; the negatives null control and a larger "
+        "class-diverse corpus are still required. Read per_contract, not the aggregate, at n=4.",
     }
 
 
@@ -269,20 +273,22 @@ def main() -> int:
             if independent
             else {"note": "no native-2x/onchain contracts yet; see porting roadmap"}
         ),
-        # Run over every compiled contract (ported + independent); PROVISIONAL at this size.
-        "null_control": null_control(rows, all_classes),
+        # Wrong-label control over every compiled contract (smoke + ported here); PROVISIONAL.
+        # NOT the negatives null control the plan requires — that one is still outstanding.
+        "wrong_label_control": wrong_label_control(rows, all_classes),
         "by_tier": by_tier,
         "rows": rows,
     }
-    nc = result["null_control"]
+    wlc = result["wrong_label_control"]
     print(
         json.dumps(
             {
                 "independent_recall": result["independent_recall"],
-                "null_control": {
-                    "evaluable": nc["evaluable"],
-                    "spurious_hit_rate": nc["spurious_hit_rate"],
-                    "note": nc["note"],
+                "wrong_label_control": {
+                    "control_type": wlc["control_type"],
+                    "evaluable": wlc["evaluable"],
+                    "spurious_hit_rate": wlc["spurious_hit_rate"],
+                    "note": wlc["note"],
                 },
                 "by_tier": {t: next(iter(v.values())) for t, v in by_tier.items()},
             },
