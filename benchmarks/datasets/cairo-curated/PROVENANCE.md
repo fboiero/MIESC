@@ -119,7 +119,7 @@ labelled — they are, however, candidate material for the future **negatives nu
 
 The figure stays provisional because (1) the **negatives null control** the plan's gate needs
 exists only as an **insufficient SEED** — its independent negatives control only access_control,
-itself a false positive (the full per-kind picture, including the five constructed-clean negatives,
+itself a false positive (the full per-kind picture, including the six constructed-clean negatives,
 is in the null-control section below) — and (2) these are constructed CTF challenges, not
 real-world onchain contracts. The
 wrong-label control runs over all 14 compiled contracts (the spurious-hit rate is in the result
@@ -152,14 +152,18 @@ by construction — it is reported under `classes_without_detector` and excluded
 | NEG-009 | constructed-clean | CEI withdraw (effects + event before the external call) | reentrancy | **clean for reentrancy** — no reentrancy-family finding (CEI holds). Outside the claim it fired `unchecked-transfer` + `unused-return` (a REAL gap: the withdraw does not check the transfer bool) and `unchecked-zero-owner` → credited-outside-claim, not false positives |
 | NEG-010 | constructed-clean | ERC20 transfer with the returned bool asserted | unchecked_return | **clean** — no `unchecked-transfer`/`unused-return` (the bool is checked). `unchecked-zero-owner` fired on the constructor's token setter → credited-outside-claim (access_control), not a false positive |
 | NEG-011 | constructed-clean | legitimate `Span<u128>` summed via pop_front, span not reused after the loop | array_span_misuse | **FALSE POSITIVE** — claimed silent, but `use-after-pop-front` FIRED (clean_span_sum.cairo:17). The detector counts the POPPED VALUE used in an arithmetic/function call as "using the span" (taint-linked); `let _x = *v + 1;` fires while `let _x = *v;` is silent — an over-fire on normal span consumption. Pre-scan claim was "expected silent"; recorded as credited, source NOT edited to change the verdict. Detector shown live by the CC-016 true positive |
+| NEG-012 | constructed-clean (POST-HOC) | drains a `Span<u128>` with pop_front to COUNT elements; popped values never used in a computation/call, span unused after the loop | array_span_misuse | **TRUE NEGATIVE (silent)** — the clean counterpart of CC-016/NEG-011. Disclosed as post-hoc: the shape was validated by diagnostic probes before it was committed, so its "expected silent" claim is confirmatory, not pre-registered, and it is NOT independent evidence. Completes the boundary: CC-016 fires, NEG-011 over-fires, NEG-012 is silent — so the detector needs the popped value to reach a call/arithmetic |
 
-**Constructed-clean kind (NEG-007..011).** Five fresh clean contracts, one per mapped-detector class
-that no referenced or constructed-fixed negative yet controls (reentrancy, arithmetic,
-unchecked_return, bad_randomness, array_span_misuse). Each is written to CONTAIN the exact construct
+**Constructed-clean kind (NEG-007..012; NEG-012 is post-hoc).** Six fresh clean contracts covering the
+five mapped-detector classes that no referenced or constructed-fixed negative yet controls (reentrancy,
+arithmetic, unchecked_return, bad_randomness, array_span_misuse — array_span_misuse has two: NEG-011
+and the post-hoc NEG-012). Each is written to CONTAIN the exact construct
 its class's detector keys on, but on the safe side of that detector (derived from the fork's
 detector descriptions: e.g. felt252 arithmetic only on user-controlled operands, block values only
-when hashed/modulo'd). Each `.cairo` source, its `clean_for` claim and the slug it is expected to
-keep silent were committed BEFORE the scan result, so they cannot be tuned to Caracal's output.
+when hashed/modulo'd). For NEG-007..011 the `.cairo` source, its `clean_for` claim and the slug it is
+expected to keep silent were committed BEFORE the scan result, so they cannot be tuned to Caracal's
+output; NEG-012 is the one exception — explicitly POST-HOC (its silent shape was known from diagnostic
+probes before it was committed), disclosed as such and not counted as independent evidence.
 These are OUR contracts and counts-only — they probe specificity but are **not independent**, so
 they never open the gate on their own; they are reported under their own `constructed-clean` kind
 and never pooled with the referenced or constructed-fixed negatives.
@@ -167,7 +171,8 @@ and never pooled with the referenced or constructed-fixed negatives.
 **Constructed-clean results (2026-12-10, `2026-12-10_negatives-null-control-v2.json`; the earlier
 6-negative `...-null-control.json` and 11-negative `...-expanded.json` are left unchanged as prior
 checkpoints — the expanded one describes the felt252 version of NEG-011, since superseded).** All
-five compile. Three are clean for their claimed class; **two (NEG-007, NEG-011) are over-fire false
+six compile. **Four are clean for their claimed class** (bad_randomness, reentrancy, unchecked_return,
+and the post-hoc array_span_misuse NEG-012); **two (NEG-007, NEG-011) are over-fire false
 positives**. (Both `...-expanded.json` and `...-v2.json` carry labels `version` v0.3 — the version
 string predates the NEG-011 felt252→u128 source change and does not distinguish them; the current
 file is `...-v2.json`, and the 16-label positive snapshot is `2026-12-10_positive-16label.json`,
@@ -220,7 +225,7 @@ after the scan) and both NEG-009/NEG-010 fired `unchecked-zero-owner`, whose mes
 the constructor's ContractAddress parameter written to storage without a zero-address check.
 
 **Results — six-negative checkpoint (2026-12-10, `2026-12-10_negatives-null-control.json`; the
-constructed-clean results below supersede this with eleven negatives).** All 6 compile. A class is
+constructed-clean results below supersede this with twelve negatives).** All 6 compile. A class is
 scored only where a negative both exercises it (`surface`) and is **claimed clean** for it
 (`clean_for`); a credit on a class never claimed clean is recorded as *credited-outside-claim*, not
 a false positive. Per controlled class:
@@ -259,9 +264,10 @@ false-positive rate. Only the referenced negatives are independent, and they con
 — `access_control`, which is itself a false positive (NEG-003). Every other mapped class is
 controlled, if at all, only by a constructed (non-independent) negative: l1_l2_messaging by the
 constructed-fixed NEG-006 (clean), and arithmetic / bad_randomness / reentrancy / unchecked_return /
-array_span_misuse by the constructed-clean NEG-007..011 (three clean — bad_randomness, reentrancy,
-unchecked_return; and two over-fire false positives — arithmetic via NEG-007 and array_span_misuse
-via NEG-011, the latter's detector shown live by the CC-016 true positive). So
+array_span_misuse by the constructed-clean NEG-007..012 (three clean — bad_randomness, reentrancy,
+unchecked_return; two over-fire false positives — arithmetic via NEG-007 and array_span_misuse via
+NEG-011; and the post-hoc NEG-012, a clean true-negative for array_span_misuse whose silence is
+meaningful because CC-016 fires the detector). So
 `uncontrolled_mapped_by_independent` lists six of the seven mapped classes,
 and the one that is covered false-positives. `business_logic` has no detector and is outside the gate by
 construction. See the dated result file for the per-kind outcome. Note that `tx-origin` is a

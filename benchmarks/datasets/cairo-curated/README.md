@@ -172,9 +172,10 @@ the gate). Three kinds, reported separately and never pooled:
   recorded as credited-outside-claim, not a false positive, and arithmetic stays uncontrolled. So
   the class-level matcher is noisy — a class can be credited by a detector unrelated to the fixed
   bug — which is exactly why the positive recall stays provisional. Fixes not edited after the scan.
-- **constructed-clean** (5, vendored, NEG-007..011, counts only, never pooled): fresh clean
+- **constructed-clean** (6, vendored, NEG-007..012, counts only, never pooled): fresh clean
   contracts we wrote, one per mapped-detector class that the referenced/constructed-fixed negatives
-  do not yet control (reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse).
+  do not yet control (reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse),
+  plus NEG-012 (a second, post-hoc array_span_misuse clean — see below).
   Each CONTAINS the construct its detector keys on but on the **safe side** of it (e.g. felt252
   arithmetic with no user-controlled operand; a block value used for a deadline, not entropy). Each
   `.cairo` source, its `clean_for` claim and the expected-silent slug were committed BEFORE the scan
@@ -193,17 +194,24 @@ the gate). Three kinds, reported separately and never pooled:
   **CC-016** (`array_use_after_pop.cairo`, a u128 array emitted after `pop_front`) is a committed
   TRUE-POSITIVE that fires `use-after-pop-front` at line 26. The element type is u128 throughout
   because the detector **skips all felt252 `pop_front` by design** (source: those pops are the
-  compiler's inlined `Serde::deserialize`, indistinguishable from user pops). Full outcome in
-  `2026-12-10_negatives-null-control-v2.json` (positive tiers in `2026-12-10_positive-16label.json`).
+  compiler's inlined `Serde::deserialize`, indistinguishable from user pops). **NEG-012** (post-hoc,
+  disclosed as such) is the clean counterpart: it drains a `Span<u128>` with `pop_front` to COUNT
+  elements (popped values never used in a computation, span unused after the loop) and stays SILENT.
+  So the three together mark the detector's boundary — CC-016 fires (true positive), NEG-011 fires
+  (false positive), NEG-012 is silent (true negative) — proving `use-after-pop-front` is not a
+  fire-on-everything detector: its over-fire needs the popped value to flow into a call/arithmetic.
+  Full outcome in `2026-12-10_negatives-null-control-v2.json` (positive tiers in
+  `2026-12-10_positive-16label.json`).
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
 control only `access_control` (a false positive) — the other six mapped classes have NO independent
 negative. The constructed-clean set probes five of them (three clean — bad_randomness, reentrancy,
-unchecked_return; and two over-fire false positives — arithmetic via NEG-007, array_span_misuse via
-NEG-011, the latter's detector shown live by the CC-016 true positive) but is not independent, so
-`uncontrolled_mapped_by_independent` still lists all six. `business_logic` is outside the gate (no
-detector). It does not open the recall-publication gate; the independent recall stays PROVISIONAL.
+unchecked_return; arithmetic an over-fire false positive via NEG-007; array_span_misuse BOTH a false
+positive (NEG-011) and a clean true-negative (NEG-012, post-hoc), with its detector shown live by
+the CC-016 true positive) but is not independent, so `uncontrolled_mapped_by_independent` still lists
+all six. `business_logic` is outside the gate (no detector). It does not open the recall-publication
+gate; the independent recall stays PROVISIONAL.
 
 ```
   negatives/
