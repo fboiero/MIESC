@@ -270,13 +270,34 @@ file-scoping only holds for a self-contained contract file — a finding located
 contract pulls in (e.g. `components/upgradable.cairo`) has a different `locations[].file` and is
 dropped, so this route credits only classes whose detector fires in the contract file itself.
 
-Next (each needs a source-grounded clean claim pre-registered BEFORE its scan; pick by the same fixed
-rule): the three classes still uncontrolled by an independent negative are **bad_randomness, reentrancy,
-unchecked_return**. None has a viable independent candidate in `cairo_level_tests` (reentrancy surface
-present but exploitability unsettled; bad_randomness/unchecked_return surfaces absent among the depth-1
-contracts), so progress on them needs a DIFFERENT independent corpus (another audited/reference
-repository under a compatible edition, or the onchain tier), each fixture picked by a fixed rule and
-pre-registered. A negative drawn from `upgradable` would be post-hoc (its finding was viewed in the
-feasibility probe) and is component-located, so the current file-scoping would not credit it anyway.
-**P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed hand-written tier; they do NOT
-open the gate). A real-world onchain entry (zkLend v1) stays blocked on an old Cairo-1.x toolchain.
+The three classes still uncontrolled by an independent negative are **bad_randomness, reentrancy,
+unchecked_return**. A corpus search for independent clean candidates (2026-12-10) returned a BOUNDED
+NEGATIVE — no viable candidate exists under the frozen toolchain:
+
+- **Known-compiling corpus (`starkware-libs/cairo` fixtures).** Detector surfaces re-swept against the
+  detector source (`block_values_for_randomness.rs` keys on `get_block_timestamp`/`get_block_number`;
+  `unchecked_transfer.rs` on an external `.transfer`/`.transfer_from` call; `unused_return.rs` on any
+  dropped non-storage return). Among the depth-1 `contracts/` files: bad_randomness appears only in the
+  excluded kitchen-sink `libfuncs_coverage`; an external `.transfer` call appears **nowhere in the whole
+  crate** (unchecked-transfer surface absent); the `unused_return` surface (dispatcher/syscall calls)
+  exists only in contracts whose findings are already seen (test_contract/account came back clean for it
+  but post-hoc) or already used. The reentrancy surface exists only in test harnesses or `new_syntax`
+  (which fires `reentrancy-events`, so not clean). No registerable independent candidate.
+- **Route 4 — plain `cairo_project.toml` over third-party source (OpenZeppelin v0.20.0).** Distinct from
+  the Scarb walls (routes 1, 2): a hand-written manifest with `[crate_roots]` over the OZ package `src`
+  dirs. Caracal DID compile it in-process (no pre-built-artifact fallback), and a single leaf package
+  (`openzeppelin_security`) compiled clean (only "Contract not found" — it is components-only, no
+  `#[starknet::contract]`). But OZ v0.20.0 as a whole does NOT build under the bundled 2.20 compiler:
+  `use crate::accesscontrol::interface;` at `access/src/accesscontrol/accesscontrol.cairo:22` →
+  `error[E0006] Identifier not found` (the `crate::` self-path under the hand-wired edition), cascading
+  to 332 errors without the umbrella re-export crate and 901 with it (plus component
+  method-not-found). Same wall CLASS as routes 1/2 (OZ needs its own Scarb + compiler pipeline), reached
+  by a new route. Recorded as route 4.
+
+So closing bad_randomness/reentrancy/unchecked_return needs either the **onchain tier** (real deployed
+Starknet contracts — their own compile constraints apply) or a **deliberate toolchain change** (a scarb
+whose compiler matches the bundle), which remains out of scope. **This is a bounded negative, not a
+safety claim about the detectors.** **P4 audit-repros** still add VOLUME toward the ≥30 done-definition
+(disclosed hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays
+blocked on an old Cairo-1.x toolchain. A negative drawn from `upgradable` would be post-hoc (its finding
+was viewed in the feasibility probe) and is component-located, so file-scoping would not credit it.
