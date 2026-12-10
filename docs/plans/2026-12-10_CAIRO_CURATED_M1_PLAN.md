@@ -270,13 +270,46 @@ file-scoping only holds for a self-contained contract file — a finding located
 contract pulls in (e.g. `components/upgradable.cairo`) has a different `locations[].file` and is
 dropped, so this route credits only classes whose detector fires in the contract file itself.
 
-Next (each needs a source-grounded clean claim pre-registered BEFORE its scan; pick by the same fixed
-rule): the three classes still uncontrolled by an independent negative are **bad_randomness, reentrancy,
-unchecked_return**. None has a viable independent candidate in `cairo_level_tests` (reentrancy surface
-present but exploitability unsettled; bad_randomness/unchecked_return surfaces absent among the depth-1
-contracts), so progress on them needs a DIFFERENT independent corpus (another audited/reference
-repository under a compatible edition, or the onchain tier), each fixture picked by a fixed rule and
-pre-registered. A negative drawn from `upgradable` would be post-hoc (its finding was viewed in the
-feasibility probe) and is component-located, so the current file-scoping would not credit it anyway.
-**P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed hand-written tier; they do NOT
-open the gate). A real-world onchain entry (zkLend v1) stays blocked on an old Cairo-1.x toolchain.
+The three classes still uncontrolled by an independent negative are **bad_randomness, reentrancy,
+unchecked_return**. A corpus search (2026-12-10) WITHDREW the toolchain-wall verdict (OpenZeppelin
+v0.20.0 does compile in-process) but did NOT find a registerable independent clean host for these three:
+
+- **Known-compiling StarkWare fixtures (`starkware-libs/cairo`).** Detector surfaces re-swept against the
+  detector source (`block_values_for_randomness.rs` fires only when a block timestamp/number is HASHED or
+  reduced by MODULO — reading it for a deadline or comparison is clean; `unchecked_transfer.rs` on an
+  external `.transfer`/`.transfer_from` call; `unused_return.rs` on any user-function call whose return is
+  dropped; `reentrancy.rs` on a storage var read before an external call and written after;
+  `reentrancy_events.rs` on an event emitted after an external call). Among the depth-1 `contracts/`
+  files: no block value is hashed/reduced anywhere (bad_randomness surface present only in the excluded
+  `libfuncs_coverage` and the `contract_tests` harness); an external `.transfer` call appears only in
+  `erc20_test.cairo` (a test file), not in any depth-1 contract; the `unused_return` dispatcher/syscall
+  surface sits only in contracts whose findings are already seen (test_contract/account came back clean
+  for it but post-hoc) or already used. The reentrancy surface sits in test harnesses or `new_syntax`
+  (which fires `reentrancy-events`, not clean); the six `#[starknet::contract]` files outside `contracts/`
+  are **outside the rule's candidate set**, not scanned. No registerable candidate HERE.
+- **Route 4 — plain `cairo_project.toml` over third-party source (OpenZeppelin v0.20.0): WALL WITHDRAWN,
+  but no independent host.** Distinct from the Scarb walls (routes 1, 2): a hand-written manifest driving
+  caracal's in-process bundled 2.20 compiler. A first manifest with `[crate_roots]` ALONE failed at
+  `access/src/accesscontrol/accesscontrol.cairo:22:9` (`openzeppelin_introspection`, a sibling crate) with
+  `error[E0006] Identifier not found` — that was an **incomplete-manifest bug on our side**, not an OZ or
+  toolchain incompatibility. Adding per-crate dependency edges plus `experimental_features`
+  (`negative_impls`), in the shape of StarkWare's own `tests/benches/staking/cairo_project.toml.template`,
+  makes **OZ v0.20.0 compile in-process with 0 errors** (only a `corelib-internal-use` deprecation
+  warning), with the `testing`/`test_common` dev-only crates and the `#[cfg(test)]` modules excluded. The
+  wall verdict is therefore withdrawn. HOWEVER, the only non-test `#[starknet::contract]` host modules in
+  the whole OZ v0.20.0 workspace are the five **presets** (erc20, erc721, erc1155, universal_deployer,
+  vesting); everything else is components (no host → "Contract not found") or test mocks. Those presets
+  are **post-hoc** (their findings were viewed in an earlier feasibility probe), so OZ yields NO unseen
+  independent host for these classes. The manifest exists only as a scratchpad probe (not committed as
+  benchmark harness).
+
+So the toolchain is NOT the blocker, but no independent referenced-clean host is available for
+bad_randomness/reentrancy/unchecked_return in either corpus: the StarkWare depth-1 contracts have no
+clean surface, and OZ's only hosts are the post-hoc presets. Closing these classes needs a decision the
+maintainer owns — either a **hand-written host contract** that embeds an OZ component on its safe side
+(a CONSTRUCTED negative, not `referenced-clean`, and file-scoping to the host would drop the
+component-located finding, so the scoping rule must be settled first), or the **onchain tier** (real
+deployed Starknet contracts). **P4 audit-repros** still add VOLUME toward the ≥30 done-definition
+(disclosed hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays
+blocked on an old Cairo-1.x toolchain. A negative drawn from `upgradable` would be post-hoc (its finding
+was viewed in the feasibility probe) and is component-located, so file-scoping would not credit it.
