@@ -112,6 +112,9 @@ records original URL + commit + who ported, in `PROVENANCE.md`.
 ## Done-definition for M1
 
 - [ ] ≥30 labelled contracts across tiers, each with recorded provenance and compile status.
+      (progress: 4 labelled — 2 smoke, 2 ported; P1 of the roadmap done, P2–P5 pending.)
 - [ ] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
 - [ ] A paper-quality writeup of methodology + honest results (no curation toward detectable bugs).
-- [x] Seed v0 pipeline working end-to-end (this increment).
+- [x] Seed v0 pipeline working end-to-end.
+- [x] Null control implemented + unit-tested (class-level matcher sanity gate; PROVISIONAL at this size).
+- [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
