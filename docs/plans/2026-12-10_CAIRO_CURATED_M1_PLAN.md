@@ -117,15 +117,15 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
 ## Done-definition for M1
 
 - [ ] ≥30 labelled contracts across tiers, each with recorded provenance and compile status.
-      (progress: **13 labelled** — 2 smoke, 2 ported, 9 native-2x; P1 + P3 landed, P2 = no
-      independent contracts, P5 onchain blocked on toolchain, P4 pending.)
+      (progress: **16 labelled** — 3 smoke, 2 ported, 11 native-2x (9 evaluable + 2 no_compile);
+      P1 + P3 landed, P2 = no independent contracts, P5 onchain blocked on toolchain, P4 pending.)
 - [x] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
       (native-2x v0.2: per-class access_control 2/2, bad_randomness 1/2, business_logic 0/5.)
 - [ ] A paper-quality writeup of methodology + honest results (no curation toward detectable bugs).
 - [x] Seed v0 pipeline working end-to-end.
 - [x] Wrong-label control implemented + unit-tested (class-level matcher check, PROVISIONAL).
 - [ ] **Negatives null control** (contracts with no real vulnerability) — SEED landed, still
-      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). 11 negatives, three
+      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). 12 negatives, three
       kinds never pooled: 4 referenced-clean devnet0x intros (only challenge3 exercises a surface —
       access_control, a tx-origin false positive) + 2 constructed-fixed (clean_for access_control /
       l1_l2_messaging) + 6 constructed-clean (NEG-007..012, covering the remaining mapped-detector
@@ -165,3 +165,65 @@ contract whose true class IS statically detectable, a port-induced finding of th
 a **false HIT** and inflate recall. So: prefer storing dispatchers as upstream did; keep guards/
 helpers as the original structured them; and record every port-induced finding in `PROVENANCE.md`,
 tagged, so hits can be audited.
+
+## Independent-negative feasibility pass — VERIFIED BLOCKED (2026-12-10)
+
+Goal: obtain INDEPENDENT (`referenced-clean`) negatives that EXERCISE the six still-uncontrolled
+mapped classes on the safe side (reentrancy, arithmetic, unchecked_return, bad_randomness,
+array_span_misuse, l1_l2_messaging). Only independent negatives open the gate; the constructed-clean
+NEG-007..012 probe specificity but do not. A feasibility pass was run against external, audited or
+reference Cairo 2.x code — not the devnet0x CTF (which is designed vulnerable, not clean on these
+surfaces). Toolchain recorded: **caracal 0.3.0 (bundled Cairo 2.20.0); scarb 2.9.2 (cairo 2.9.2)**.
+
+Enabling discovery (useful regardless): **caracal `detect` can target a whole Scarb project**, not
+only a single `.cairo` file — it runs `scarb metadata` and, when it can, compiles the project
+IN-PROCESS with the bundled 2.20 compiler. So audited libraries are reachable *in principle*. Three
+concrete routes were attempted; each is blocked by a distinct **toolchain** wall (none is the Cairo
+source, the licence, or the detector):
+
+1. **Audited library scanned as a workspace member** — OpenZeppelin cairo-contracts v0.20.0
+   (`7756fd1…`, MIT; pinned to `starknet = 2.9.1`, which the installed scarb 2.9.2 satisfies), e.g.
+   `packages/access`. BLOCKED: the workspace graph pulls proc-macro **dev-dependencies**
+   (`assert_macros`, `snforge_scarb_plugin`) that the bundled compiler cannot expand, so caracal
+   cannot compile in-process; the scarb fallback then fails to even **build** `snforge_scarb_plugin
+   v0.34.0` on this machine (`cairo-lang-filesystem 2.22.0` vs `salsa-macro-rules`: `error: no rules
+   expected lru`). A Rust/salsa build wall, unrelated to the Cairo code.
+
+2. **Audited library via a consumer manifest** (harness only — a `Scarb.toml` with OZ as a normal
+   git dependency and NO dev-deps, an empty `src/lib.cairo`, so zero Cairo of ours is scanned) using
+   `build-external-contracts` to compile OZ's own preset contracts (`ERC20Upgradeable`,
+   `ERC721Upgradeable`, `AccountUpgradeable`, `VestingWallet`, `UniversalDeployer`). It compiled and
+   caracal exited 0 with 79 findings — BUT stderr: `cannot compile this Scarb project in-process:
+   build-external-contracts … only scarb can reproduce → analyzing pre-built artifacts instead —
+   source locations are unavailable`. This is a **degraded** scan of scarb-built sierra, not a
+   source-level analysis, so it is NOT evaluable against the honest-measurement bar (no source
+   locations; unscoped across the whole dependency graph). Observation only, NOT scored: even
+   degraded it fired 66 `felt252-unsafe-arithmetic` across OZ's audited graph, directionally
+   consistent with the NEG-007 over-fire — but unscoped and quality-caveated, so it grounds no claim.
+
+3. **Single-file reference fixture from the Cairo compiler repo** — `starkware-libs/cairo` at the tag
+   matching the bundled compiler (`v2.20.0`, `eea264f…`, Apache-2.0), e.g. the self-contained
+   StarkGate `token_bridge.cairo`, which is an ideal l1_l2_messaging clean negative (its `#[l1_handler]`
+   validates `from_address`; its `send_message_to_l1` pins the stored L1 recipient). BLOCKED: as a
+   bare single file caracal uses a default edition under which the bundled 2.20 corelib exposes both
+   `Zeroable` and `core::num::traits::Zero`, so `is_zero`/`is_non_zero` are ambiguous (`error[E2046]`)
+   → `no_compile`. The fixture compiles only inside the compiler's own crate (`cairo_project.toml`,
+   `edition = 2024_07`). Edition/prelude drift, not the Cairo code or the detector. (The devnet0x
+   single files compiled only because their idioms happen to match caracal's default edition.)
+
+Conclusion: with the pinned fork + the installed scarb 2.9.2, independent clean negatives for the
+uncontrolled mapped classes are **not reachable** without a toolchain change — a scarb whose compiler
+matches the bundle so a dependency-built target compiles in-process, or an edition-pinned single-file
+path. That change is open-ended and was **deliberately not undertaken** (do NOT upgrade scarb, Rust or
+snforge). So `uncontrolled_mapped_by_independent` stays at **6 of 7**, the gate stays CLOSED, and the
+native-2x independent recall stays PROVISIONAL. The probes were diagnostic only (scratchpad; nothing
+vendored or committed).
+
+**Prerequisite for any future Scarb-project negative** (before trusting such a scan): harden
+`cairo_curated_eval.detect()` so a caracal run whose stderr carries the `cannot compile … in-process`
+/ `analyzing pre-built artifacts` NOTE is recorded as **not evaluable**, never as a clean (silent)
+negative — the degraded fallback exits 0 with no source locations and must not be read as specificity.
+
+Next: **P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed hand-written tier; they
+do NOT open the gate). The gate itself waits on a toolchain path for independent library scanning, or
+a real-world onchain entry (zkLend v1, blocked on an old Cairo-1.x toolchain).
