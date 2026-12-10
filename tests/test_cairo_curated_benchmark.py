@@ -273,3 +273,84 @@ def test_counts_summary_tallies_without_recall():
         "note": "note",
     }
     assert "recall" not in c and "wilson95" not in c
+
+
+# --- project-scoped findings + degraded-fallback guard -------------------------------------
+
+
+class _Proc:
+    def __init__(self, returncode, stdout, stderr):
+        self.returncode, self.stdout, self.stderr = returncode, stdout, stderr
+
+
+def test_scope_findings_filters_by_location_file():
+    findings = [
+        {"detector": "a", "locations": [{"file": "contracts/token_bridge.cairo", "line": 1}]},
+        {"detector": "b", "locations": [{"file": "contracts/test_contract.cairo", "line": 2}]},
+        {"detector": "c", "locations": [{"file": "components/upgradable.cairo", "line": 3}]},
+    ]
+    scoped = ev._scope_findings(findings, "contracts/token_bridge.cairo")
+    assert [f["detector"] for f in scoped] == ["a"]
+    # a finding spanning several files is kept if ANY location is in the scoped file
+    multi = [
+        {
+            "detector": "d",
+            "locations": [{"file": "x.cairo"}, {"file": "contracts/token_bridge.cairo"}],
+        }
+    ]
+    assert ev._scope_findings(multi, "contracts/token_bridge.cairo") == multi
+    # no contract_file -> unchanged (single-file targets already scope themselves)
+    assert ev._scope_findings(findings, None) == findings
+
+
+def test_detect_treats_prebuilt_artifact_fallback_as_not_evaluable(monkeypatch):
+    # caracal exits 0 but could not compile in-process, so it analyzed pre-built artifacts: this
+    # degraded run must be recorded not-evaluable, never as a clean (silent) negative.
+    note = (
+        "NOTE: cannot compile this Scarb project in-process: build-external-contracts ...\n"
+        "NOTE: analyzing pre-built artifacts instead - source locations are unavailable\n"
+    )
+    monkeypatch.setattr(ev.subprocess, "run", lambda *a, **k: _Proc(0, "[]", note))
+    slugs, status, findings = ev.detect("caracal", Path("proj"))
+    assert status == "no_compile" and slugs == set() and findings == []
+
+
+def test_detect_parses_json_after_a_stdout_preamble(monkeypatch):
+    stdout = (
+        "Compiling with Cairo. Found cairo_project.toml.\n"
+        '[{"detector": "reentrancy", "locations": []}]'
+    )
+    monkeypatch.setattr(ev.subprocess, "run", lambda *a, **k: _Proc(0, stdout, ""))
+    slugs, status, findings = ev.detect("caracal", Path("proj"))
+    assert status == "ok" and slugs == {"reentrancy"} and len(findings) == 1
+
+
+def test_scan_negatives_scopes_findings_to_contract_file(monkeypatch):
+    # A project scan sees findings in several files; only the labelled contract_file is credited.
+    all_findings = [
+        {
+            "detector": "unchecked-l1-handler-from",
+            "locations": [{"file": "contracts/other_bridge.cairo", "line": 9}],
+        },
+        {
+            "detector": "reentrancy",
+            "locations": [{"file": "contracts/token_bridge.cairo", "line": 1}],
+        },
+    ]
+    monkeypatch.setattr(ev, "resolve_target", lambda neg: (Path("crate_dir"), None))
+    monkeypatch.setattr(
+        ev, "detect", lambda c, p: ({f["detector"] for f in all_findings}, "ok", all_findings)
+    )
+    neg = {
+        "id": "NEG-X",
+        "kind": "referenced-clean",
+        "surface": ["reentrancy"],
+        "clean_for": ["reentrancy"],
+        "contract_file": "contracts/token_bridge.cairo",
+    }
+    slug_class = {"reentrancy": "reentrancy", "unchecked-l1-handler-from": "l1_l2_messaging"}
+    rows = ev.scan_negatives("caracal", [neg], slug_class)
+    # the other file's l1_l2 finding is excluded; only token_bridge's reentrancy is credited
+    assert rows[0]["detected_classes"] == ["reentrancy"]
+    assert rows[0]["detected_detectors"] == ["reentrancy"]
+    assert len(rows[0]["detected_findings"]) == 1

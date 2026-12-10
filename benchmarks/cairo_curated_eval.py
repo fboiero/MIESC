@@ -161,11 +161,19 @@ def detect(caracal: str, path: Path) -> tuple[set[str], str, list[dict]]:
             [caracal, "detect", "--format", "json", str(path)],
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=420,  # a whole Cairo project (cairo_project.toml) can take minutes to compile
         )
     except (subprocess.TimeoutExpired, FileNotFoundError):
         return set(), "no_compile", []
     if proc.returncode in (2, 101):
+        return set(), "no_compile", []
+    err = proc.stderr or ""
+    # When caracal cannot compile a project in-process it falls back to analyzing PRE-BUILT
+    # artifacts (scarb-compiled sierra): source locations are unavailable and the result is
+    # quality-caveated. That degraded mode must NEVER be read as a clean (silent) scan, so it is
+    # treated as not-evaluable, the same bucket as a compile failure. (In-process runs print
+    # "Compiling with Cairo/Scarb ..." but not these NOTEs.)
+    if "analyzing pre-built artifacts" in err or ("cannot compile" in err and "in-process" in err):
         return set(), "no_compile", []
     out = proc.stdout.strip()
     if not out:
@@ -173,9 +181,15 @@ def detect(caracal: str, path: Path) -> tuple[set[str], str, list[dict]]:
     try:
         findings = json.loads(out)
     except json.JSONDecodeError:
-        return set(), "no_compile", []  # unparseable output == unusable run
+        # Some project targets print a compile preamble on stdout before the JSON array; recover
+        # by parsing from the first bracket rather than discarding an otherwise good run.
+        start = out.find("[")
+        try:
+            findings = json.loads(out[start:]) if start >= 0 else None
+        except json.JSONDecodeError:
+            findings = None
     if not isinstance(findings, list):
-        return set(), "no_compile", []
+        return set(), "no_compile", []  # unparseable output == unusable run
     return {f.get("detector") for f in findings if f.get("detector")}, "ok", findings
 
 
@@ -260,23 +274,48 @@ def wrong_label_control(rows: list[dict], all_classes: list[str]) -> dict:
     }
 
 
+def _scope_findings(findings: list[dict], contract_file: str | None) -> list[dict]:
+    """Keep only findings located in ``contract_file`` (a path relative to the crate root, as it
+    appears in each finding's ``locations[].file``).
+
+    Some independent negatives can only be reached as a WHOLE Cairo project: a single component
+    file does not compile on its own, but the project's ``cairo_project.toml`` lets caracal compile
+    it in-process (with source locations). Scanning the project yields findings across every
+    contract in it, so when a negative names one ``contract_file`` we attribute only the findings
+    that land in that file to it — the message string can reference several contracts, so the
+    authoritative scope is the ``locations`` file, matched exactly. Without a ``contract_file`` the
+    findings are returned unchanged (single-file targets already scope themselves)."""
+    if not contract_file:
+        return findings
+    scoped = []
+    for f in findings:
+        if any((loc.get("file") == contract_file) for loc in (f.get("locations") or [])):
+            scoped.append(f)
+    return scoped
+
+
 def scan_negatives(caracal: str, negatives: list[dict], slug_class: dict[str, str]) -> list[dict]:
     """Scan the ``negatives`` (contracts asserted to have NO vulnerability in any class).
 
     Kept entirely OUT of the positive scoring path: negatives have no ``class``, so they never
     enter the label loop, recall, per-class recall or the wrong-label trials. Each row records the
     classes Caracal spuriously credited (``detected_classes``) and the ``surface`` the label
-    asserts the contract exercises (which classes its code could in principle trip)."""
+    asserts the contract exercises (which classes its code could in principle trip).
+
+    A negative may name a ``contract_file`` (relative to a fetched Cairo project): findings are then
+    scoped to that file, so a project-level scan credits only the labelled contract."""
     rows = []
     for neg in negatives:
         target, ferr = resolve_target(neg)
         if target is None:
             rows.append({**neg, "status": "no_source", "detected_classes": [], "source_note": ferr})
             continue
-        slugs, status, findings = detect(caracal, target)
+        _slugs, status, findings = detect(caracal, target)
         if status == "no_compile":
             rows.append({**neg, "status": "no_compile", "detected_classes": []})
             continue
+        findings = _scope_findings(findings, neg.get("contract_file"))
+        slugs = {f.get("detector") for f in findings if f.get("detector")}
         detected = sorted({slug_class[s] for s in slugs if s in slug_class})
         rows.append(
             {
