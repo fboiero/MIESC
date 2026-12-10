@@ -1,0 +1,109 @@
+# Cairo-curated benchmark corpus — Milestone 1 plan (Option C: seed v0 + porting roadmap)
+
+- **Date**: 2026-12-10
+- **Author**: Fernando Boiero <fboiero@frvm.utn.edu.ar>
+- **Status**: ACTIVE — seed v0 landed; porting roadmap itemized for the grant
+- **Grant**: Starknet Foundation, Milestone 1 (`benchmarks/datasets/cairo-curated/`, 30–50
+  labelled real Cairo contracts + benchmark script + honest recall/FP). Prerequisite for
+  M2 (≥90% recall on the M1 set).
+- **Related**: `docs/plans/2026-11-10_CAIRO_CARACAL_POC_ADR.md` (fork @ Cairo 2.20 decision),
+  `benchmarks/cairo_conformance.py` (why the Caracal-authored PoC fixtures are NOT a benchmark).
+
+## Why Option C (and not "just build 30–50 now")
+
+A feasibility pass (candidate table) established a hard constraint: the independent, labelled
+Cairo vulnerability corpus that exists publicly is **almost entirely Cairo 0 / Cairo 1
+(2022–2023)**, and the pinned Caracal fork bundles a **Cairo 2.20** compiler. Contracts that
+do not compile under 2.20 cannot be scanned, so they cannot be scored.
+
+Two failure modes were explicitly rejected:
+
+1. **Circularity.** Reusing Caracal's own detector test suite (`examples/contracts/cairo/
+   caracal_poc/`) makes recall true by construction. Those fixtures are EXCLUDED from the
+   corpus (they remain a pipeline-conformance fixture only — see `cairo_conformance.py`).
+2. **Padding.** Hitting "30–50" by writing contracts ourselves and scoring them as if they
+   were an independent corpus would inflate recall. Hand-written material is a **separate,
+   disclosed tier**, never mixed into the independent denominator.
+
+Option C ships a small, genuine, end-to-end-working seed now, and turns the porting of older
+independent corpora into an itemized, fundable deliverable instead of a hidden assumption.
+
+## Tiers (provenance is recorded per contract; tiers are scored and reported separately)
+
+| Tier | What | Independence | Counts toward "real independent recall"? |
+|------|------|--------------|------------------------------------------|
+| `audit-repro` | Minimal Cairo 2.x repro of a bug described in a PUBLIC audit report | bug + label external; code ours | No — disclosed hand-written tier |
+| `ported` | External labelled contract (CTF/wargame/ToB) ported from Cairo 0/1 to 2.x | bug + label external; code edited by us | Partial — disclosed; original URL+commit recorded |
+| `native-2x` | External contract already compiling under 2.20, unmodified | fully external | Yes |
+| `onchain` | Real on-chain exploited contract (e.g. zkLend), where it compiles | fully external | Yes (expect many MISS — logic/econ) |
+
+The headline recall number, when one is ever published, is computed on `native-2x` + `onchain`
+only. `audit-repro` and `ported` are reported in their own rows and never folded into the
+independent figure. No Cairo rate goes into README/MULTICHAIN/grant text until a dated result
+file exists under `benchmarks/results/cairo-curated/`.
+
+## Admission rules (fixed BEFORE any detector runs on a candidate)
+
+1. Label (vulnerability class) is taken from the external source and written into
+   `benchmarks/ground_truth/cairo_curated_labels.json` BEFORE the scan.
+2. A candidate is `evaluable` only if it COMPILES under the pinned fork. Compile failures are
+   kept in the denominator as status `no_compile` (their own category), never silently dropped.
+3. Negatives = the patched commit of the entry where one exists (a `safe/` counterpart).
+4. The match layer (finding → hit) uses Caracal's own OWASP taxonomy, imported live from
+   `miesc.adapters.caracal_adapter.CaracalAdapter.DETECTOR_MAP` (no hand-maintained copy).
+   This match is **class-level and PROVISIONAL**: an incidental finding of the right class
+   still credits a hit, so a **null control** (contracts with no real vulnerability, to measure
+   spurious class credits) is REQUIRED before any recall figure is published.
+5. `caracal_poc`, `VulnerableVault.cairo`, `Modern2024Exploits.cairo` are development material
+   and are EXCLUDED.
+
+## Taxonomy (corpus class ← Caracal OWASP SC Top-10 2025 category)
+
+| Corpus class | OWASP | Example Caracal detectors |
+|--------------|-------|---------------------------|
+| access_control | SC02 | tx-origin, unprotected-replace-class, controlled-deploy, unchecked-zero-owner |
+| reentrancy | SC01 | reentrancy, read-only-reentrancy, reentrancy-events |
+| arithmetic | SC03 | felt252-unsafe-arithmetic |
+| unchecked_return | SC04 | unchecked-transfer, unused-return |
+| l1_l2_messaging | Starknet | unchecked-l1-handler-from, controlled-l1-message |
+| bad_randomness | SC06 | block-values-for-randomness |
+| array_span_misuse | Starknet | use-after-pop-front |
+| business_logic | (none) | — expect MISS; static analysis does not model protocol logic |
+
+## Seed v0 (this increment) — harness smoke test, NO recall claimed
+
+`smoke` tier only — two minimal Cairo 2.x contracts, each **constructed to exhibit** a known
+vulnerability class (access_control via unprotected `replace_class_syscall`; l1_l2_messaging via
+an `#[l1_handler]` that does not validate `from_address`, per Trail of Bits not-so-smart-cairo).
+Because the contracts were written to be caught, this tier reports **detection counts only — no
+recall, no Wilson interval**. Its purpose is to validate the measurement pipeline end-to-end
+(compile under the fork → scan → class-map via the live adapter taxonomy → tier-separated report),
+captured in `benchmarks/results/cairo-curated/<date>_seed.json`. A recall figure appears only once
+`native-2x`/`onchain` entries exist AND a null control has been run.
+
+## Porting roadmap to 30–50 (itemized grant deliverable)
+
+Each row is a fundable unit of work. **The license, contract count, and Cairo version in the
+table below are UNVERIFIED estimates** — every source must be fetched and checked (license,
+version, compile under the fork) before any contract is admitted. In particular,
+not-so-smart-cairo's license still needs confirming: the Apache-2.0 seen in search was on the
+archived Solidity repo `crytic/not-so-smart-contracts`, not the Cairo examples under
+`crytic/building-secure-contracts`.
+
+| # | Source | License | Est. contracts | From → to | Effort | Tier |
+|---|--------|---------|----------------|-----------|--------|------|
+| P1 | credence0x/cairo-damn-vulnerable-defi | MIT | ~15 | Cairo 1.0 (Scarb 0.5.1) → 2.20 | High (full port) | ported |
+| P2 | crytic not-so-smart-cairo (building-secure-contracts) | TBD (verify) | ~6–8 (est.) | Cairo 0 → 2.20 | High (rewrite) | ported |
+| P3 | devnet0x Starknet-Security-Challenges | TBD | ~10 | version TBD | Med (verify first) | ported/native |
+| P4 | Public audit findings (Nethermind, ChainSecurity, Consensys, ScaleBit) | per-report | ~8–12 | documented → minimal 2.x repro | Med | audit-repro |
+| P5 | zkLend on-chain (amanusk/zklend_repro) | TBD | 1–2 | Starknet-Foundry repro | Low | onchain |
+
+Target after P1–P4: 30–50 total, with a clearly-separated independent (`native-2x`+`onchain`)
+subset. Each port records original URL + commit + who ported, in `PROVENANCE.md`.
+
+## Done-definition for M1
+
+- [ ] ≥30 labelled contracts across tiers, each with recorded provenance and compile status.
+- [ ] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
+- [ ] A paper-quality writeup of methodology + honest results (no curation toward detectable bugs).
+- [x] Seed v0 pipeline working end-to-end (this increment).
