@@ -1,0 +1,102 @@
+# Optional, non-required workflow for the experimental Cairo/Starknet path.
+#
+# It builds the PINNED Caracal fork (adrienlacombe/caracal @ Cairo 2.20.0 — a
+# multi-minute Rust + cairo-lang build) and runs the Cairo integration tests
+# LIVE against the committed PoC fixtures. It is intentionally NOT part of the
+# main CI pipeline and is not a required check, so a failure here never blocks a
+# merge; it exists to catch drift between the fork's output contract and the
+# CaracalAdapter. The binary-free coverage (JSON parsing, per-detector mapping,
+# honest-error exit codes) already runs in the main pipeline's Unit Tests job.
+#
+# The pin (fork URL + commit) is the single source of truth recorded in
+# docs/plans/2026-11-10_CAIRO_CARACAL_POC_ADR.md and must match docker/
+# Dockerfile.full and scripts/bootstrap_researcher_tools.sh.
+name: Cairo (Caracal) — optional
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+  pull_request:
+    paths:
+      - "miesc/adapters/caracal_adapter.py"
+      - "miesc/adapters/cairo_adapter.py"
+      - "miesc/cli/commands/scan.py"
+      - "tests/test_cairo_integration.py"
+      - "tests/test_caracal_adapter.py"
+      - "tests/test_cairo_routing.py"
+      - "examples/contracts/cairo/**"
+      - "tests/fixtures/caracal/**"
+      - ".github/workflows/cairo.yml"
+
+permissions:
+  contents: read
+
+env:
+  # Keep in lockstep with the ADR pin, Dockerfile.full and the bootstrap script.
+  CARACAL_FORK_URL: "https://github.com/adrienlacombe/caracal"
+  CARACAL_FORK_REV: "db75d06bbf3f1872755ed615b095039e7db457ea"
+  RUST_VERSION: "1.95.0" # Cairo 2.20 needs rustc >= 1.94
+  SCARB_VERSION: "2.20.0"
+
+jobs:
+  cairo:
+    name: Cairo integration (Caracal fork @ 2.20)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install project (dev extras for pytest)
+        run: pip install -e ".[dev]"
+
+      - name: Install Rust toolchain (>= 1.94 for Cairo 2.20)
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          rustc --version
+
+      - name: Cache the pinned Caracal binary
+        id: caracal-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/caracal
+          key: caracal-${{ env.CARACAL_FORK_REV }}-rust${{ env.RUST_VERSION }}
+
+      - name: Build + install Caracal (pinned fork, cache miss only)
+        if: steps.caracal-cache.outputs.cache-hit != 'true'
+        run: |
+          cargo install --git "$CARACAL_FORK_URL" --rev "$CARACAL_FORK_REV" \
+            --locked --profile release --force
+
+      - name: Install Scarb ${{ env.SCARB_VERSION }}
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://docs.swmansion.com/scarb/install.sh \
+            | sh -s -- -v "$SCARB_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verify the toolchain is usable (hard-fail, never skip silently)
+        run: |
+          # If either binary is missing the integration tests would skip and the
+          # job would pass having analyzed nothing. Fail loudly instead.
+          caracal --version
+          scarb --version
+
+      - name: Run Cairo integration tests (fail if any are skipped)
+        env:
+          CARACAL_BIN: /home/runner/.cargo/bin/caracal
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_cairo_integration.py \
+            -v --no-header -o console_output_style=classic | tee /tmp/cairo_pytest.txt
+          if grep -qiE '[0-9]+ skipped' /tmp/cairo_pytest.txt; then
+            echo "::error::Cairo integration tests were skipped — Caracal/Scarb not usable in this job"
+            exit 1
+          fi
