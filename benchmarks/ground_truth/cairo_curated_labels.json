@@ -285,6 +285,46 @@
       "surface": ["l1_l2_messaging", "arithmetic"],
       "clean_for": ["l1_l2_messaging"],
       "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
+    },
+    {
+      "id": "NEG-007",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_internal_counter.cairo",
+      "surface": ["arithmetic"],
+      "clean_for": ["arithmetic"],
+      "source": "Constructed-clean negative for arithmetic. Caracal's `felt252-unsafe-arithmetic` fires on felt252 arithmetic with USER-CONTROLLED params; this contract increments an internal felt252 counter by a CONSTANT (no function argument feeds the add), the safe side of that detector. Expected silent for arithmetic (claim stated before scanning). A fresh clean contract, not a fix of any smoke contract; counts only; reported as its own `constructed-clean` kind, never pooled with the referenced or constructed-fixed negatives."
+    },
+    {
+      "id": "NEG-008",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_timestamp_deadline.cairo",
+      "surface": ["bad_randomness"],
+      "clean_for": ["bad_randomness"],
+      "source": "Constructed-clean negative for bad_randomness. Caracal's `block-values-for-randomness` fires on a block timestamp/number used AS A RANDOMNESS SOURCE (hashed or reduced by modulo); this contract reads block_timestamp only to enforce a deadline via a comparison, the safe side of that detector. Expected silent for bad_randomness (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-009",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_cei_withdraw.cairo",
+      "surface": ["reentrancy"],
+      "clean_for": ["reentrancy"],
+      "source": "Constructed-clean negative for reentrancy. Caracal's reentrancy family fires on storage written/read or events emitted AFTER an external call; this withdraw follows checks-effects-interactions (zeroes the balance and emits its event BEFORE the external token transfer), the safe side of all four reentrancy detectors. Expected silent for reentrancy (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-010",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_checked_transfer.cairo",
+      "surface": ["unchecked_return"],
+      "clean_for": ["unchecked_return"],
+      "source": "Constructed-clean negative for unchecked_return. Caracal's `unchecked-transfer` fires on an ERC20 transfer whose returned bool is ignored and `unused-return` on any ignored return; this contract asserts the bool returned by transfer, the safe side of both. Expected silent for unchecked_return (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-011",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_span_sum.cairo",
+      "surface": ["array_span_misuse"],
+      "clean_for": ["array_span_misuse"],
+      "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     }
   ]
 }

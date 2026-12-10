@@ -145,10 +145,13 @@ forfeits "unmodified"/independence. Tracked in `PROVENANCE.md` and the plan.
 
 ## Negatives null control (SEED — does NOT open the recall gate)
 
-The specificity side: contracts with **no** vulnerability should credit **no** class; any class
-credited on them is a false positive. This is the control rule 4/5 require before any recall is
-published. The scorer scans the labels file's separate `negatives` list (kept entirely out of the
-positive path) via `--neg-out`, writing its own result file; the kinds are reported separately:
+The specificity side: a contract with **no** vulnerability should credit **no** class it is claimed
+clean for; any such class still credited is a false positive. This is the control rule 4/5 require
+before any recall is published. The scorer scans the labels file's separate `negatives` list (kept
+entirely out of the positive path) via `--neg-out`, writing its own result file. Of the eight
+classes, **seven have a mapped detector**; **`business_logic` has none**, so it can never be
+credited and is uncontrollable by construction (reported under `classes_without_detector`, outside
+the gate). Three kinds, reported separately and never pooled:
 
 - **referenced-clean** (4 devnet0x intros, by reference): challenge1/2/7 exercise no class surface
   (nothing to spuriously fire); **challenge3** does exercise `access_control` (it uses the tx-origin
@@ -166,12 +169,22 @@ positive path) via `--neg-out`, writing its own result file; the kinds are repor
   recorded as credited-outside-claim, not a false positive, and arithmetic stays uncontrolled. So
   the class-level matcher is noisy — a class can be credited by a detector unrelated to the fixed
   bug — which is exactly why the positive recall stays provisional. Fixes not edited after the scan.
+- **constructed-clean** (5, vendored, NEG-007..011, counts only, never pooled): fresh clean
+  contracts we wrote, one per mapped-detector class that the referenced/constructed-fixed negatives
+  do not yet control (reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse).
+  Each CONTAINS the construct its detector keys on but on the **safe side** of it (e.g. felt252
+  arithmetic with no user-controlled operand; a block value used for a deadline, not entropy). Each
+  `.cairo` source, its `clean_for` claim and the expected-silent slug were committed BEFORE the scan
+  result. These are ours and **not independent**, so they probe specificity but do not open the
+  gate. Outcome in the dated result file.
 
-**This seed is INSUFFICIENT.** It controls only `access_control` and `l1_l2_messaging` — and
-`access_control` false-positives on **both** its clean negatives (NEG-003 and NEG-005), while
-`l1_l2_messaging` is clean. The other six classes (reentrancy, arithmetic, unchecked_return,
-bad_randomness, array_span_misuse, business_logic) are **uncontrolled**. It does not open the
-recall-publication gate; the independent recall stays PROVISIONAL.
+**This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
+**independent** clean negative at a low false-positive rate. The independent (referenced) negatives
+control only `access_control` and `l1_l2_messaging` — and `access_control` false-positives on both
+its clean negatives (NEG-003, NEG-005), while `l1_l2_messaging` is clean. The constructed-clean set
+adds specificity coverage for the other five mapped classes but is not independent, so
+`uncontrolled_mapped_by_independent` still lists them. `business_logic` is outside the gate (no
+detector). It does not open the recall-publication gate; the independent recall stays PROVISIONAL.
 
 ```
   negatives/

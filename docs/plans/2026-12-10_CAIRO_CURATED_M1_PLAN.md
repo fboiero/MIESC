@@ -125,16 +125,20 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
 - [x] Seed v0 pipeline working end-to-end.
 - [x] Wrong-label control implemented + unit-tested (class-level matcher check, PROVISIONAL).
 - [ ] **Negatives null control** (contracts with no real vulnerability) — SEED landed, still
-      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). The seed has 6
-      negatives: 4 referenced-clean devnet0x intros (only challenge3 exercises a class surface —
-      access_control, where Caracal's tx-origin detector fires a false positive) + 2
-      constructed-fixed counterparts of the smoke contracts (clean_for access_control and
-      l1_l2_messaging respectively). It controls only TWO classes: access_control — which
-      false-positives on BOTH its clean negatives (NEG-003 and NEG-005, the latter via a fix-induced
-      unchecked-zero-owner) — and l1_l2_messaging, which is clean. The other six classes (reentrancy,
-      arithmetic, unchecked_return, bad_randomness, array_span_misuse, business_logic) remain
-      UNCONTROLLED. The native-2x independent recall (3 of 9 evaluable; rate only in the JSON)
-      therefore stays PROVISIONAL. The wrong-label control does not substitute for this.
+      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). 11 negatives, three
+      kinds never pooled: 4 referenced-clean devnet0x intros (only challenge3 exercises a surface —
+      access_control, a tx-origin false positive) + 2 constructed-fixed (clean_for access_control /
+      l1_l2_messaging) + 5 constructed-clean (NEG-007..011, one per remaining mapped-detector class:
+      reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse; each on the safe
+      side of its detector, claim committed before scan). GATE FRAMING: 7 of 8 classes have a mapped
+      detector; business_logic has NONE → uncontrollable by construction, outside the gate. The gate
+      needs every mapped class controlled by an INDEPENDENT clean negative at a low FP rate; only the
+      referenced negatives are independent and they control just access_control (false-positive on
+      BOTH its clean negatives, NEG-003 + NEG-005 via fix-induced unchecked-zero-owner) and
+      l1_l2_messaging (clean). The constructed-clean set adds specificity coverage for the other five
+      mapped classes but is not independent, so uncontrolled_mapped_by_independent still lists them.
+      The native-2x independent recall (3 of 9 evaluable; rate only in the JSON) stays PROVISIONAL.
+      The wrong-label control does not substitute for this.
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
 - [x] Roadmap P3 (devnet0x factory) landed: 9 independent native-2x challenges **by reference**
       (unlicensed upstream, not vendored), 9/9 compile unmodified, 3 HIT. First independent tier.
