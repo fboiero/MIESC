@@ -1,16 +1,16 @@
 {
   "corpus": "cairo-curated",
-  "version": "v0-seed",
+  "version": "v0.5-negatives-null-control",
   "date": "2026-12-10",
   "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
   "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
   "tiers": {
     "smoke": "harness smoke test ONLY. These contracts were WRITTEN to exhibit a known Cairo vulnerability class, then scanned. Because the contract was constructed to be caught, NO recall or confidence interval is published for this tier; it exists to validate the measurement pipeline end-to-end (compile -> scan -> class-map -> report).",
     "ported": "external labelled contract ported from Cairo 0/1 to 2.x; code edited by us, bug + label external. Reported separately; NOT in the independent figure.",
-    "native-2x": "external contract already compiling under 2.20, unmodified; independent.",
-    "onchain": "real on-chain exploited contract; independent."
+    "native-2x": "external contract that already compiles under the 2.20 fork UNMODIFIED; independent of us (we neither wrote nor edited it). May be stored BY REFERENCE (a `fetch` block, not a vendored file) when the upstream has no redistribution license. NOTE: the current native-2x entries are third-party CONSTRUCTED CTF challenges (devnet0x), independent but not real-world onchain exploits.",
+    "onchain": "real on-chain exploited contract; independent. (none yet: the real target, zkLend V1 Core, does not ingest on the 2.20 fork -- old Cairo 1.x crate -> caracal exit 101; see the plan doc.)"
   },
-  "note": "The independent recall figure (when one ever exists) is computed on native-2x + onchain ONLY. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
+  "note": "The independent recall figure is computed on native-2x + onchain ONLY, and remains PROVISIONAL (not a published headline) until every class with a mapped detector is controlled by an INDEPENDENT clean negative at a low false-positive rate AND real-world onchain contracts are present; a null-control SEED now exists but its independent negatives control four of seven mapped classes (access_control, l1_l2_messaging, arithmetic, array_span_misuse), all four false positives. The current native-2x set is independent but CONSTRUCTED CTF challenges. caracal_poc / VulnerableVault / Modern2024Exploits are Caracal-authored or development material and are NOT part of this corpus. See docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.",
   "labels": [
     {
       "id": "CC-001",
@@ -27,6 +27,383 @@
       "class": "l1_l2_messaging",
       "kind": "constructed-example",
       "source": "Trail of Bits, 'Not So Smart Contracts' (Cairo) — Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler . Quote: 'Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function.' The contract here is a CONSTRUCTED minimal example of that class."
+    },
+    {
+      "id": "CC-003",
+      "file": "ported/vulnerable/side_entrance_lender_pool.cairo",
+      "tier": "ported",
+      "class": "business_logic",
+      "subtype": "flash_loan_accounting",
+      "kind": "ported-external",
+      "source": "Damn Vulnerable DeFi 'Side Entrance' challenge (https://www.damnvulnerabledefi.xyz/challenges/side-entrance/), Cairo port by credence0x. CLASS ASSIGNED BY US from the challenge's well-known mechanics (we did not quote a written Cairo-specific spec): flash_loan()'s repayment invariant (token.balance_of(this) >= balance_before) is satisfiable by calling deposit() inside the loan callback — the deposit restores the pool balance so the assert passes, but also credits balances[attacker], who then withdraw()s the funds. The flaw is flash-loan accounting (repay vs deposit satisfy the same check), i.e. protocol business logic; business_logic maps to no Caracal detector, so a MISS is expected. CAUTION: this contract DOES trigger a low-severity reentrancy-events finding on the callback, so a (wrong) 'reentrancy' label would have scored a spurious HIT — a reason the class-level match is PROVISIONAL, not a reason to relabel.",
+      "provenance": {
+        "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
+        "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
+        "original_path": "src/contracts/challenges/side_entrance/side_entrance_lender_pool.cairo",
+        "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
+        "ported_by": "MIESC (Fernando Boiero)",
+        "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; prelude imports (traits::TryInto, option::OptionTrait) dropped. OUR CHOICES (not forced): IERC20Dispatcher stored as a bare ContractAddress and rebuilt on read (original stored the dispatcher); constructor takes ContractAddress instead of felt252; minimal IERC20 interface subset inlined. The vulnerable deposit/withdraw/flash_loan logic is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on the constructor param. None maps to business_logic, so the MISS holds."
+      }
+    },
+    {
+      "id": "CC-004",
+      "file": "ported/vulnerable/puppet_pool.cairo",
+      "tier": "ported",
+      "class": "business_logic",
+      "subtype": "oracle_price_manipulation",
+      "kind": "ported-external",
+      "source": "Damn Vulnerable DeFi 'Puppet' challenge (https://www.damnvulnerabledefi.xyz/challenges/puppet/), Cairo port by credence0x. CLASS ASSIGNED BY US from the challenge's well-known mechanics (we did not quote a written Cairo-specific spec): the pool prices collateral from a Uniswap-v1 spot ratio (compute_oracle_price = ether_balance * 1e18 / token_balance of the pair). An attacker dumps tokens into the pair to crash the spot price, so calculate_deposit_required returns a tiny collateral, then borrow()s the pool's tokens for almost nothing. The flaw is use of a manipulable spot-price oracle, i.e. protocol business logic; business_logic maps to no Caracal detector, so a MISS is expected. It tests the corpus against the hardest class.",
+      "provenance": {
+        "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
+        "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
+        "original_path": "src/contracts/challenges/puppet/puppet_pool.cairo",
+        "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
+        "ported_by": "MIESC (Fernando Boiero)",
+        "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; constants moved to const; prelude imports dropped. OUR CHOICES (not forced): token/ether_token Dispatchers stored as bare ContractAddress (original stored dispatchers); constructor takes ContractAddress; minimal IERC20 and IUniswapExchangeStorage (only ether_token_balance) interface subsets inlined; reentrancy guard inlined as an internal bool flag in the contract's own storage (original used a separate guard contract via unsafe_new_contract_state); unused private send_ether dropped. The oracle vulnerability is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on 2 of 3 constructor params, and reentrancy on the inlined guard flag written in guard_end. None maps to business_logic, so the MISS holds."
+      }
+    },
+    {
+      "id": "CC-005",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "readable_secret",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge4.cairo",
+        "license": "NONE DECLARED upstream (gh api license=null, no LICENSE file, no grant in README). NOT vendored into this repo; fetched at eval time at the pinned commit (reproducible, license-clean)."
+      },
+      "source": "devnet0x Starknet Security Challenges, challenge 4 'GUESS A NUMBER'. Author scenario is in src/components/Challenge.jsx at the pinned commit (not quoted here: upstream declares no license). CLASS DERIVED BY US from that scenario + the code: the constructor writes answer=42 into contract storage and guess(n) asserts n == self.answer.read(), so the 'secret' is readable from on-chain state -> business_logic / data-exposure. business_logic maps to no Caracal detector, so a MISS is expected (this entry stresses the hard class, as CC-004 does)."
+    },
+    {
+      "id": "CC-006",
+      "tier": "native-2x",
+      "class": "bad_randomness",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge6.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 6 'GUESS RANDOM NUMBER'. Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + the code: the Random module seeds hash_result = core::pedersen::pedersen(block_number - 1, block_timestamp) in its constructor and guess(n) compares n to it, so the 'secret' is a deterministic function of block number + timestamp -> predictable on-chain entropy = bad_randomness. RESULT 2026-12-10: HIT on the labelled mechanism — Caracal's `block-values-for-randomness` detector fired directly (sequencer-controlled block value flowing into a hash)."
+    },
+    {
+      "id": "CC-007",
+      "tier": "native-2x",
+      "class": "access_control",
+      "subtype": "fake_constructor",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge9.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 9 'FAL1OUT' (a Cairo port of OpenZeppelin Ethernaut level 'Fallout'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: 'constructor(amount)' is declared as an ordinary #[external(v0)] method on the impl (not a Cairo #[constructor]), so it stays publicly callable after deploy and sets self.owner = get_caller_address() for any caller -> anyone claims ownership (unguarded owner-setting function) = access_control. CAUTION: Caracal scored this a HIT, but via its `tx-origin` detector firing on a SEPARATE tx-origin check in isComplete (get_tx_info().account_contract_address == owner), NOT on the fake-constructor mechanism described here. The class credit is therefore INCIDENTAL — right class (access_control), different code site — which is exactly why the class-level match is PROVISIONAL."
+    },
+    {
+      "id": "CC-008",
+      "tier": "native-2x",
+      "class": "bad_randomness",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge10.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 10 'COIN FLIP' (a Cairo port of Ethernaut 'CoinFlip'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: compute_answer() derives the outcome from get_tx_info().transaction_hash, which an attacker reads in the same transaction -> predictable entropy = bad_randomness. RESULT 2026-12-10: MISS. Caracal's `block-values-for-randomness` detector keys on block timestamp/number (it fired on CC-006) but did NOT fire on this transaction_hash source — a genuine detector gap, not a labelling error."
+    },
+    {
+      "id": "CC-009",
+      "tier": "native-2x",
+      "class": "access_control",
+      "subtype": "tx_origin_auth",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge11.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 11 'TELEPHONE' (a Cairo port of Ethernaut 'Telephone'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: changeOwner(_owner) authorizes on get_tx_info().account_contract_address != get_caller_address() (the Starknet analogue of tx.origin != msg.sender), so routing the call through an intermediate contract lets an attacker set the owner -> origin-based authentication flaw = access_control. RESULT 2026-12-10: HIT on the labelled mechanism — Caracal's `tx-origin` detector fired directly on this check."
+    },
+    {
+      "id": "CC-010",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "readable_private_state",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge12.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 12 'VAULT' (a Cairo port of Ethernaut 'Vault'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: the constructor computes password = pedersen(tx nonce, account address) and stores it; unlock() compares an argument to that stored value. The password lives in public on-chain storage (and is derivable from the tx fields) -> reliance on 'private' on-chain data = business_logic / data-exposure. No Caracal detector; MISS expected."
+    },
+    {
+      "id": "CC-011",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "lockout_bypass",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge13.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 13 'NAUGHTY COIN' (a Cairo port of Ethernaut 'NaughtCoin'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: only transfer() enforces the 10-year time_lock assert; the inherited approve()+transfer_from() path calls transfer_helper directly, so the holder bypasses the lock via an allowance -> incomplete restriction on an ERC20 invariant = business_logic. No business_logic detector; MISS expected. CAUTION (like CC-003): the contract reads get_tx_info().account_contract_address (minting in the constructor and in isComplete), so Caracal's `tx-origin` detector fires on it; a WRONG `access_control` label would therefore have scored a spurious HIT. This is a reason the match is PROVISIONAL, not a reason to relabel."
+    },
+    {
+      "id": "CC-012",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "error_driven_drain",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge14.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 14 'GOOD SAMARITAN' (a Cairo port of Ethernaut 'GoodSamaritan'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: request_donation() donates 10 and, when the wallet's donate10() returns false, calls transfer_remainder(sender) which sends the ENTIRE remaining balance; an attacker's receiver forces the false path to drain the wallet -> cross-contract control-flow / error-handling logic flaw = business_logic. No Caracal detector; MISS expected."
+    },
+    {
+      "id": "CC-013",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "brute_forceable_commitment",
+      "kind": "external-referenced",
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge5.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 5 'GUESS SECRET NUMBER'. Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + the code: guess(n) checks core::pedersen::pedersen(1000, n) == a hard-coded hash constant; the committed number is small-range (the author states 1..5000), so it is brute-forceable off-chain -> weak-commitment business_logic. No Caracal detector; MISS expected."
+    },
+    {
+      "id": "CC-014",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "erc20_token_theft",
+      "kind": "external-referenced",
+      "no_compile_expected": true,
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge7_erc20.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 7 'VitaToken seems safe, right?' — the VToken ERC20 that holds the 'steal Vitalik's tokens' bug. Recorded for transparency (honesty rule 3): this file does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator, never silently dropped. Class is taken from the author scenario, NOT code-verified, precisely because the file does not compile; the scanned challenge7.cairo is only the deployer/checker and carries no bug, so it is not labelled."
+    },
+    {
+      "id": "CC-015",
+      "tier": "native-2x",
+      "class": "business_logic",
+      "subtype": "dex_liquidity_manipulation",
+      "kind": "external-referenced",
+      "no_compile_expected": true,
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge8_dex.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 8 'InsecureDexLP' — the Uniswap-style pool that is the 'drain the liquidity' target. Recorded for transparency (honesty rule 3): it depends on sibling token contracts and does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator. Class (economic / liquidity-manipulation business_logic) is from the author scenario, not code-verified, because the file does not compile standalone."
+    },
+    {
+      "id": "CC-016",
+      "tier": "smoke",
+      "class": "array_span_misuse",
+      "subtype": "use_after_pop_front",
+      "kind": "constructed-vulnerable",
+      "file": "smoke/vulnerable/array_use_after_pop.cairo",
+      "expected_detector": "use-after-pop-front",
+      "expected_to_fire": true,
+      "outcome": "FIRED (true positive) — use-after-pop-front at array_use_after_pop.cairo:26",
+      "source": "MIESC-constructed smoke contract reproducing the Starknet use-after-pop-front footgun: a u128 Array emptied with pop_front then still used (emitted in an event). The minimal pattern was already known to fire (it is the detector's own `bad` fixture case, and an identical ad-hoc probe fired first); the 'expected_to_fire' claim was recorded before this file's scan and the scan confirmed it at line 26. Purpose: a real, committed TRUE-POSITIVE case that triggers use-after-pop-front, proving the detector is live on this fork for non-felt252 element types (felt252 pops are skipped by design — see NEG-011). Adapted from (not copied) the `bad` function in the detector's own test fixture tests/detectors/use_after_pop_front.cairo of the Caracal fork github.com/adrienlacombe/caracal (read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, whose Cargo.toml version is 0.3.0, matching the installed binary). The fork is licensed AGPL-3.0, the SAME licence as MIESC (AGPL-3.0-only), so reusing the fixture's four-statement pattern is licence-compatible; only the structural pattern was reused, with fresh names and comments, not the file.",
+      "firing_location_verified": "array_use_after_pop.cairo:26 (read from detected_findings, not inferred)"
+    }
+  ],
+  "negatives": [
+    {
+      "id": "NEG-001",
+      "kind": "referenced-clean",
+      "surface": [],
+      "clean_for": [],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge1.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 1 'DEPLOY A CONTRACT' — an empty deploy stub (isComplete returns true), no vulnerability in any of the 8 classes. Exercises no class surface (no external call, arithmetic, block value, randomness source or gated write), so it controls nothing; included to show the pipeline does not invent findings on trivial code. DISCLOSURE: this file was scanned during the native-2x pass BEFORE being designated a negative (no bug present, so designation is from the source, not from the scan)."
+    },
+    {
+      "id": "NEG-002",
+      "kind": "referenced-clean",
+      "surface": [],
+      "clean_for": [],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge2.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 2 'CALL ME' — call_me() flips a bool flag; an intro with no security property to violate. Exercises no class surface (the write is ungated by design and there is no external call/arith/block/randomness), so it controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source."
+    },
+    {
+      "id": "NEG-003",
+      "kind": "referenced-clean",
+      "surface": ["access_control"],
+      "clean_for": ["access_control"],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge3.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 3 'CHOOSE A NICKNAME'. Read in full at the pinned commit: Nickname::isComplete only READS the caller's own nickname via a dispatcher keyed on get_tx_info().account_contract_address — there is no privileged action, no owner, no state write, so there is no access-control vulnerability. It DOES exercise the access_control surface (it uses the tx-origin value), which is why it is the one referenced negative that controls access_control. RESULT 2026-12-10: Caracal's `tx-origin` detector fires on it -> a FALSE POSITIVE for access_control (the tx-origin value guards nothing). DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from reading the source."
+    },
+    {
+      "id": "NEG-004",
+      "kind": "referenced-clean",
+      "surface": [],
+      "clean_for": [],
+      "fetch": {
+        "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+        "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+        "path": "src/assets/challenge7.cairo",
+        "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+      },
+      "source": "devnet0x challenge 7 deployer/checker (the file that compiles; the vulnerable VToken is the separate CC-014 that does not compile). It only deploys a class by a CONSTANT class hash and reads a balance, so it carries no bug and its deploy is not caller-controlled -> exercises no mapped class surface, controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source."
+    },
+    {
+      "id": "NEG-005",
+      "kind": "constructed-fixed",
+      "file": "negatives/clean/fixed_vault_upgrade.cairo",
+      "surface": ["access_control"],
+      "clean_for": ["access_control"],
+      "source": "Constructed-fixed counterpart of smoke CC-001 (unprotected_vault_upgrade): `upgrade` now asserts the caller is the stored owner before replace_class_syscall. Clean claim SCOPED to access_control. The fix was written to silence Caracal's `unprotected-replace-class` finding (stated before scanning); `controlled-replace-class` may still fire because the class hash remains a caller-supplied argument, and whatever fires is recorded, not edited away. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
+    },
+    {
+      "id": "NEG-006",
+      "kind": "constructed-fixed",
+      "file": "negatives/clean/validated_l1_deposit.cairo",
+      "surface": ["l1_l2_messaging", "arithmetic"],
+      "clean_for": ["l1_l2_messaging"],
+      "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives."
+    },
+    {
+      "id": "NEG-007",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_internal_counter.cairo",
+      "surface": ["arithmetic"],
+      "clean_for": ["arithmetic"],
+      "firing_twin": "n/a — this negative itself fires felt252-unsafe-arithmetic (a false positive); the detector is demonstrably live (CC-002, NEG-006 fire it on user-controlled operands)",
+      "source": "Constructed-clean negative for arithmetic. Caracal's `felt252-unsafe-arithmetic` fires on felt252 arithmetic with USER-CONTROLLED params; this contract increments an internal felt252 counter by a CONSTANT (no function argument feeds the add), the safe side of that detector. Expected silent for arithmetic (claim stated before scanning). A fresh clean contract, not a fix of any smoke contract; counts only; reported as its own `constructed-clean` kind, never pooled with the referenced or constructed-fixed negatives."
+    },
+    {
+      "id": "NEG-008",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_timestamp_deadline.cairo",
+      "surface": ["bad_randomness"],
+      "clean_for": ["bad_randomness"],
+      "firing_twin": "CC-006 (challenge6) fires block-values-for-randomness on pedersen(block_number, block_timestamp) entropy, so the silent result here is meaningful",
+      "source": "Constructed-clean negative for bad_randomness. Caracal's `block-values-for-randomness` fires on a block timestamp/number used AS A RANDOMNESS SOURCE (hashed or reduced by modulo); this contract reads block_timestamp only to enforce a deadline via a comparison, the safe side of that detector. Expected silent for bad_randomness (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-009",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_cei_withdraw.cairo",
+      "surface": ["reentrancy"],
+      "clean_for": ["reentrancy"],
+      "firing_twin": "a scratchpad probe that moves the external call BEFORE the storage write fires `reentrancy` (write-after-call), so the silent CEI result here is meaningful (probe diagnostic, not committed)",
+      "source": "Constructed-clean negative for reentrancy. Caracal's reentrancy family fires on storage written/read or events emitted AFTER an external call; this withdraw follows checks-effects-interactions (zeroes the balance and emits its event BEFORE the external token transfer), the safe side of all four reentrancy detectors. Expected silent for reentrancy (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-010",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_checked_transfer.cairo",
+      "surface": ["unchecked_return"],
+      "clean_for": ["unchecked_return"],
+      "firing_twin": "NEG-009's own withdraw ignores its transfer bool and fires unchecked-transfer + unused-return, so the silent (checked) result here is meaningful",
+      "source": "Constructed-clean negative for unchecked_return. Caracal's `unchecked-transfer` fires on an ERC20 transfer whose returned bool is ignored and `unused-return` on any ignored return; this contract asserts the bool returned by transfer, the safe side of both. Expected silent for unchecked_return (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-011",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_span_sum.cairo",
+      "surface": ["array_span_misuse"],
+      "clean_for": ["array_span_misuse"],
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "CLAIMED clean (committed before the scan in 079113bc), but use-after-pop-front FIRED. This is a genuine over-fire: the function is legitimate clean code — it sums a Span<u128> with pop_front in a loop and never reuses the span afterwards — but the detector counts the POPPED VALUE being used in an arithmetic/function call as 'using the span'. Mechanism (source use_after_pop_front.rs + one-variable probes, 2026-12-10): a statement counts as a use when it is a FunctionCall/syscall/Span-construct whose args are TAINTED by the collection; the popped element is taint-linked to the span, so feeding it to the u128 add libfunc trips the detector. Isolated: `let _x = *v;` (store only) is silent; `let _x = *v + 1;` (arithmetic on the popped value, discarded, not returned) FIRES; a loop counter not derived from the contents is silent. So array_span_misuse is a SECOND over-fire alongside NEG-007: any real computation on popped data is flagged. Element type is u128 because use-after-pop-front SKIPS all felt252 pop_front by design (felt252 pops are the compiler's inlined Serde::deserialize plumbing and cannot be told apart from user pops), so a felt252 negative would be a blind spot. See result 2026-12-10_negatives-null-control-v2.json. This NEG-011 row supersedes the felt252 version described in the earlier (pushed) ...-expanded.json.",
+      "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
+    },
+    {
+      "id": "NEG-012",
+      "kind": "constructed-clean",
+      "file": "negatives/clean/clean_span_count.cairo",
+      "surface": ["array_span_misuse"],
+      "clean_for": ["array_span_misuse"],
+      "post_hoc": true,
+      "outcome": "TRUE NEGATIVE (silent)",
+      "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo:26) fires use-after-pop-front on the real footgun, so this silent result is meaningful",
+      "outcome_note": "POST-HOC, disclosed as such: unlike NEG-007..011 this shape was NOT pre-registered — it was written after one-variable probes (2026-12-10) had already shown use-after-pop-front stays silent on it, so the 'expected silent' claim is confirmatory, not blind, and this negative does NOT count as independent evidence. It drains a Span<u128> with pop_front to COUNT elements: the popped VALUES are never used in a computation or call (only Some/None control flow drives a content-independent u32 counter) and the span is unused after the loop. It is the clean counterpart that marks the detector's boundary — CC-016 (emit after pop) and NEG-011 (arithmetic on the popped value) FIRE, this one is SILENT — so use-after-pop-front is not a fire-on-everything detector; its over-fire (NEG-011) specifically needs the popped value to flow into a call/arithmetic. Constructed and ours, so it probes specificity but is NOT independent and does not open the gate. See 2026-12-10_negatives-null-control-v2.json.",
+      "source": "MIESC-constructed post-hoc clean negative for array_span_misuse (the true-negative counterpart of CC-016 / NEG-011). Counts only; `constructed-clean` kind, never pooled with referenced or constructed-fixed negatives."
+    },
+    {
+      "id": "NEG-013",
+      "kind": "referenced-clean",
+      "surface": ["l1_l2_messaging"],
+      "clean_for": ["l1_l2_messaging"],
+      "contract_file": "contracts/token_bridge.cairo",
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "CLAIMED clean for l1_l2_messaging (committed from the source before the scan in 0466472d), but `controlled-l1-message` FIRED at contracts/token_bridge.cairo:130. This is a genuine OVER-FIRE on StarkGate's reference bridge: initiate_withdraw sends to self.read_initialized_l1_bridge(), i.e. the stored L1 bridge address that only the governor can set (set_l1_bridge is governor-gated), NOT a caller-supplied value, yet the detector reports a 'user controlled to_address'. The INBOUND side is correctly clean: the #[l1_handler] handle_deposit validates from_address (assert from_address == l1_bridge) and `unchecked-l1-handler-from` did NOT fire. So l1_l2_messaging is now controlled by an INDEPENDENT negative, and the control is a false positive on a StarkWare Cairo-compiler test contract (identity 'STARKGATE', a test fixture modeling the StarkGate bridge, NOT an audited production deployment) — the same shape as access_control via NEG-003 tx-origin. The precise taint cause inside the detector is not isolated (the recipient reaches the syscall through a self helper); what is verified is that the to_address is NOT caller-controlled. The contract also fires `reentrancy-events` at :123 (the WithdrawInitiated event is emitted after the external burn call); that is credited_outside_claim, not a false positive, because this label SCOPES its clean claim to l1_l2_messaging only. Verified in-process (the crate's cairo_project.toml, edition 2024_07; source locations present; findings scoped to contract_file). See 2026-12-10_negatives-null-control-v3.json.",
+      "fetch": {
+        "repo": "https://github.com/starkware-libs/cairo",
+        "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+        "path": "crates/cairo-lang-starknet/cairo_level_tests",
+        "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. The single file contracts/token_bridge.cairo does NOT compile standalone (the bundled 2.20 corelib makes is_zero/is_non_zero ambiguous under caracal's default single-file edition), so the TARGET is the whole crate directory, which carries a cairo_project.toml (edition 2024_07) that caracal compiles IN-PROCESS with source locations; findings are then scoped to contract_file via their locations[].file."
+      },
+      "source": "A StarkWare Cairo-compiler test contract (CONTRACT_IDENTITY 'STARKGATE', a test fixture modeling the StarkGate token bridge, NOT an audited production deployment) from the compiler's own cairo_level_tests. INDEPENDENT: written and maintained by StarkWare, neither authored nor edited by us, carried unmodified by reference. It EXERCISES the l1_l2_messaging surface on the SAFE side of both mapped detectors: the #[l1_handler] handle_deposit asserts from_address == l1_bridge before acting (safe side of `unchecked-l1-handler-from`), and initiate_withdraw's send_message_to_l1 targets the stored, governor-set L1 bridge, not a caller-supplied address (safe side of `controlled-l1-message`). Expected SILENT for l1_l2_messaging (claim stated from reading the source BEFORE the scan). CLEAN BASIS: a reference implementation plus our reading of the code — weaker than an external audit, so recorded as such. First INDEPENDENT negative that controls l1_l2_messaging (previously controlled only by the constructed-fixed NEG-006). Counts toward the gate's INDEPENDENCE requirement; `referenced-clean` kind, never pooled with the constructed kinds. NOTE: the contract also governs set_l1_bridge/set_l2_token with get_caller_address() == governor (owner-style access control, not tx-origin) and checks non-zero in its constructor, but this label SCOPES its clean claim to l1_l2_messaging only; an access_control claim is left to a future increment."
+    },
+    {
+      "id": "NEG-014",
+      "kind": "referenced-clean",
+      "surface": ["arithmetic", "l1_l2_messaging"],
+      "clean_for": ["arithmetic"],
+      "contract_file": "contracts/test_contract.cairo",
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "CLAIMED clean for arithmetic (committed from the source before the scan). `felt252-unsafe-arithmetic` FIRED once, at contracts/test_contract.cairo:54 (the `x + internal_func()` add in `test`; x is the felt252 storage var, no entrypoint parameter is an operand). The finding MESSAGE is the generic form — 'uses the felt252 operation core::Felt252Add::add ... which is not overflow/underflow safe' — NOT the 'user-controlled operands' form, confirming it is the untainted branch. FALSE POSITIVE, and INDEPENDENT reproduction of the NEG-007 over-fire on a StarkWare compiler test fixture: felt252_overflow.rs reports felt252 arithmetic even when no parameter taints the operand, so it over-fires relative to its own 'user-controlled params' description. The predicted l1_l2_messaging finding (unchecked-l1-handler-from on l1_handle) did NOT fire — verified against an unscoped crate scan: `unchecked-l1-handler-from` appears NOWHERE in the crate, so this is a true absence, not a scope-filter artefact. l1_l2 is therefore not credited here (and this is not a clean claim for l1_l2 — clean_for is arithmetic only). `unused-arguments` also fired (arg/arg1/arg2 unused) — not a mapped class. See 2026-12-10_negatives-null-control-v4.json.",
+      "fetch": {
+        "repo": "https://github.com/starkware-libs/cairo",
+        "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+        "path": "crates/cairo-lang-starknet/cairo_level_tests",
+        "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. Single files in this crate do not compile standalone under caracal's default single-file edition, so the TARGET is the whole crate directory, which carries a cairo_project.toml (edition 2024_07) that caracal compiles IN-PROCESS with source locations; findings are scoped to contract_file via their locations[].file."
+      },
+      "source": "A StarkWare Cairo-compiler test contract (contracts/test_contract.cairo) from cairo_level_tests, carried unmodified by reference (INDEPENDENT: authored/maintained by StarkWare, not by us). FIXED SELECTION RULE (not hand-picked): every self-contained .cairo file directly under contracts/ (depth 1) was evaluated for the five mapped-detector classes still uncontrolled by an independent negative; a file qualifies for a class iff its SOURCE exercises that class's detector surface. For felt252-unsafe-arithmetic the surface is felt252 +/-/* (u128/u256/usize arithmetic is overflow-checked and out of scope); test_contract is the ONLY depth-1 contract with felt252 arithmetic. The `test` entrypoint does `x += 1` then `x + internal_func()` where x is the felt252 storage var my_storage_var (seeded by the constructor's `initial`, incremented by any caller) — so NO entrypoint PARAMETER is an operand (arg/arg1/arg2 are unused in the arithmetic). CLAIM (from the source, before the scan): clean for arithmetic, since the detector's own description is 'felt252 arithmetic with user-controlled params' and no parameter feeds these operands. PRIOR: expected to FIRE anyway, like the constructed NEG-007 over-fire, because felt252_overflow.rs reports felt252 arithmetic even in its 'Not tainted by any parameter' branch (src/detectors/felt252_overflow.rs, db75d06). If so, this is INDEPENDENT confirmation of the NEG-007 over-fire on a StarkWare compiler test fixture. SURFACE also lists l1_l2_messaging (l1_handle ignores from_address, so unchecked-l1-handler-from is expected to fire) but it is NOT in clean_for — already controlled by NEG-013 — so any l1/library/dispatcher finding is credited-outside-claim, not a false positive. PRE-SCAN DISCLOSURE: whole-crate probe scans ran in the feasibility pass, one invoked with `--contract-path test_contract`; only aggregate finding COUNTS were viewed and the probe output files were deleted unread, so test_contract's specific findings were not inspected before this claim was committed. CLEAN BASIS: a reference test fixture plus our reading — weaker than an audit."
+    },
+    {
+      "id": "NEG-015",
+      "kind": "referenced-clean",
+      "surface": ["array_span_misuse"],
+      "clean_for": ["array_span_misuse"],
+      "contract_file": "contracts/account.cairo",
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "CLAIMED clean for array_span_misuse (committed from the source before the scan). `use-after-pop-front` FIRED at contracts/account.cairo:63 (inside __execute__), message 'The array #1 is used after removing elements from it in the function ...::__execute__'. The drain pops `Array<Call>` and uses each popped call in a call_contract_syscall, never reusing the array after the loop. FALSE POSITIVE on a StarkWare compiler test fixture. SAME SYMPTOM as the constructed NEG-011 over-fire, but the mechanism is NOT identical and NOT isolated: NEG-011 was a `Span`, this is an `Array` (use_after_pop_front.rs partitions the two via is_array and does not skip struct-element arrays, since Call is not felt252). `unused-arguments` also fired — not a mapped class. See 2026-12-10_negatives-null-control-v4.json.",
+      "fetch": {
+        "repo": "https://github.com/starkware-libs/cairo",
+        "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+        "path": "crates/cairo-lang-starknet/cairo_level_tests",
+        "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. Single files in this crate do not compile standalone under caracal's default single-file edition, so the TARGET is the whole crate directory (cairo_project.toml, edition 2024_07), compiled IN-PROCESS; findings are scoped to contract_file via their locations[].file."
+      },
+      "source": "A StarkWare Cairo-compiler account test contract (contracts/account.cairo) from cairo_level_tests, unmodified by reference (INDEPENDENT). Same FIXED selection rule as NEG-014. For use-after-pop-front the surface is a pop_front on a NON-felt252 array/span: the detector source (src/detectors/use_after_pop_front.rs, db75d06, lines 67-74) skips ONLY pops whose element type ends with '<felt252>' / '<core::felt252>', so a struct-element array is IN scope. account.__execute__ drains `mut calls: Array<Call>` (Call is a struct, not felt252) with pop_front in a loop, uses each popped call in call_contract_syscall, and NEVER reuses the array after the loop. It is the only depth-1 contract (besides the excluded kitchen-sink libfuncs_coverage) that pops a non-felt252 array. CLAIM (from the source, before the scan): clean for array_span_misuse — a drain-and-consume loop with no post-loop reuse is legitimate array consumption, not use-after-pop. PRIOR: uncertain — the detector over-fired on NEG-011 when the popped VALUE flowed into a call/arithmetic, and here the popped `call` flows into a syscall, so it MAY over-fire; recorded whichever way the scan lands. PRE-SCAN DISCLOSURE: as NEG-014 — whole-crate probe counts were viewed in the feasibility pass, but account's specific findings were not inspected (probe outputs deleted unread). CLEAN BASIS: reference fixture plus our reading."
     }
   ]
 }

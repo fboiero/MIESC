@@ -1,0 +1,1314 @@
+{
+ "corpus": "cairo-curated",
+ "version": "v0.3-negatives-null-control",
+ "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
+ "independent_recall": {
+  "labeled": 11,
+  "evaluable": 9,
+  "no_compile": 2,
+  "hits": 3,
+  "recall": 0.3333,
+  "wilson95": [
+   0.1206,
+   0.6458
+  ],
+  "provisional": true,
+  "gate": "PROVISIONAL \u2014 do NOT quote as the headline recall. The negatives null control the plan requires exists only as an INSUFFICIENT SEED (most classes uncontrolled; see negatives_null_control), and native-2x here are independent but CONSTRUCTED CTF challenges (third-party, unmodified), not real-world onchain exploits."
+ },
+ "wrong_label_control": {
+  "control_type": "wrong-label (NOT the negatives null control the plan requires, which exists only as an insufficient seed; see negatives_null_control)",
+  "evaluable": 14,
+  "wrong_label_trials": 98,
+  "spurious_hits": 12,
+  "spurious_hit_rate": 0.1224,
+  "per_contract": [
+   {
+    "id": "CC-001",
+    "true_class": "access_control",
+    "spurious_classes": []
+   },
+   {
+    "id": "CC-002",
+    "true_class": "l1_l2_messaging",
+    "spurious_classes": [
+     "arithmetic"
+    ]
+   },
+   {
+    "id": "CC-003",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "access_control",
+     "reentrancy",
+     "unchecked_return"
+    ]
+   },
+   {
+    "id": "CC-004",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "access_control",
+     "reentrancy"
+    ]
+   },
+   {
+    "id": "CC-005",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "reentrancy"
+    ]
+   },
+   {
+    "id": "CC-006",
+    "true_class": "bad_randomness",
+    "spurious_classes": [
+     "arithmetic",
+     "reentrancy"
+    ]
+   },
+   {
+    "id": "CC-007",
+    "true_class": "access_control",
+    "spurious_classes": [
+     "reentrancy"
+    ]
+   },
+   {
+    "id": "CC-008",
+    "true_class": "bad_randomness",
+    "spurious_classes": []
+   },
+   {
+    "id": "CC-009",
+    "true_class": "access_control",
+    "spurious_classes": []
+   },
+   {
+    "id": "CC-010",
+    "true_class": "business_logic",
+    "spurious_classes": []
+   },
+   {
+    "id": "CC-011",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "access_control"
+    ]
+   },
+   {
+    "id": "CC-012",
+    "true_class": "business_logic",
+    "spurious_classes": []
+   },
+   {
+    "id": "CC-013",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "reentrancy"
+    ]
+   },
+   {
+    "id": "CC-016",
+    "true_class": "array_span_misuse",
+    "spurious_classes": []
+   }
+  ],
+  "note": "PROVISIONAL. Mirrors the spirit of evmbench_matcher_null_control. A low rate is necessary, not sufficient, to publish recall; the negatives null control and a larger class-diverse corpus are still required. Read per_contract, not the aggregate, at n=14."
+ },
+ "by_tier": {
+  "native-2x": {
+   "overall": {
+    "labeled": 11,
+    "evaluable": 9,
+    "no_compile": 2,
+    "hits": 3,
+    "recall": 0.3333,
+    "wilson95": [
+     0.1206,
+     0.6458
+    ]
+   },
+   "per_class": {
+    "access_control": {
+     "labeled": 2,
+     "evaluable": 2,
+     "no_compile": 0,
+     "hits": 2,
+     "recall": 1.0,
+     "wilson95": [
+      0.3424,
+      1.0
+     ]
+    },
+    "bad_randomness": {
+     "labeled": 2,
+     "evaluable": 2,
+     "no_compile": 0,
+     "hits": 1,
+     "recall": 0.5,
+     "wilson95": [
+      0.0945,
+      0.9055
+     ]
+    },
+    "business_logic": {
+     "labeled": 7,
+     "evaluable": 5,
+     "no_compile": 2,
+     "hits": 0,
+     "recall": 0.0,
+     "wilson95": [
+      -0.0,
+      0.4345
+     ]
+    }
+   }
+  },
+  "ported": {
+   "counts": {
+    "labeled": 2,
+    "class_detected": 0,
+    "class_missed": 2,
+    "no_compile": 0,
+    "note": "ported tier (code edited by us from an external source); detection COUNTS only, never folded into the independent recall figure"
+   }
+  },
+  "smoke": {
+   "counts": {
+    "labeled": 3,
+    "class_detected": 3,
+    "class_missed": 0,
+    "no_compile": 0,
+    "note": "harness smoke test (contracts written to be caught); recall is intentionally NOT computed for this tier"
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "CC-001",
+   "file": "smoke/vulnerable/unprotected_vault_upgrade.cairo",
+   "tier": "smoke",
+   "class": "access_control",
+   "kind": "constructed-example",
+   "source": "Documented 'unprotected upgrade' class: replace_class_syscall reachable with no caller/owner check lets anyone hijack the contract class. Reference: Caracal `unprotected-replace-class` / `controlled-replace-class` detectors (Starknet upgrade-safety class). NOTE: this is a CONSTRUCTED example of the class, not a reproduction of a specific audit finding.",
+   "status": "hit",
+   "detected_detectors": [
+    "controlled-replace-class",
+    "unprotected-replace-class"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "controlled-replace-class",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "replace_class_syscall with user controlled class hash in unprotected_vault_upgrade::unprotected_vault_upgrade::UnprotectedVaultUpgrade::upgrade\n replace_class_syscall (unprotected_vault_upgrade.cairo:20)",
+     "locations": [
+      {
+       "file": "unprotected_vault_upgrade.cairo",
+       "line": 20,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "unprotected-replace-class",
+     "impact": "High",
+     "confidence": "Low",
+     "message": "The external function unprotected_vault_upgrade::unprotected_vault_upgrade::UnprotectedVaultUpgrade::__wrapper__upgrade (unprotected_vault_upgrade.cairo:18) can replace the contract class without a caller address check",
+     "locations": [
+      {
+       "file": "unprotected_vault_upgrade.cairo",
+       "line": 18,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-002",
+   "file": "smoke/vulnerable/unvalidated_l1_deposit.cairo",
+   "tier": "smoke",
+   "class": "l1_l2_messaging",
+   "kind": "constructed-example",
+   "source": "Trail of Bits, 'Not So Smart Contracts' (Cairo) \u2014 Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler . Quote: 'Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function.' The contract here is a CONSTRUCTED minimal example of that class.",
+   "status": "hit",
+   "detected_detectors": [
+    "felt252-unsafe-arithmetic",
+    "unchecked-l1-handler-from",
+    "unused-arguments"
+   ],
+   "detected_classes": [
+    "arithmetic",
+    "l1_l2_messaging"
+   ],
+   "detected_findings": [
+    {
+     "detector": "unchecked-l1-handler-from",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The L1 handler function unvalidated_l1_deposit::unvalidated_l1_deposit::UnvalidatedL1Deposit::__wrapper__handle_deposit (unvalidated_l1_deposit.cairo:17) does not check the L1 from address",
+     "locations": [
+      {
+       "file": "unvalidated_l1_deposit.cairo",
+       "line": 17,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function unvalidated_l1_deposit::unvalidated_l1_deposit::UnvalidatedL1Deposit::handle_deposit uses the felt252 operation core::Felt252Add::add (unvalidated_l1_deposit.cairo:19) with the user-controlled operands: 2nd, which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "unvalidated_l1_deposit.cairo",
+       "line": 19,
+       "col": 36
+      }
+     ]
+    },
+    {
+     "detector": "unused-arguments",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "The 2nd argument in unvalidated_l1_deposit::unvalidated_l1_deposit::UnvalidatedL1Deposit::handle_deposit (unvalidated_l1_deposit.cairo:17) is never used",
+     "locations": [
+      {
+       "file": "unvalidated_l1_deposit.cairo",
+       "line": 17,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-003",
+   "file": "ported/vulnerable/side_entrance_lender_pool.cairo",
+   "tier": "ported",
+   "class": "business_logic",
+   "subtype": "flash_loan_accounting",
+   "kind": "ported-external",
+   "source": "Damn Vulnerable DeFi 'Side Entrance' challenge (https://www.damnvulnerabledefi.xyz/challenges/side-entrance/), Cairo port by credence0x. CLASS ASSIGNED BY US from the challenge's well-known mechanics (we did not quote a written Cairo-specific spec): flash_loan()'s repayment invariant (token.balance_of(this) >= balance_before) is satisfiable by calling deposit() inside the loan callback \u2014 the deposit restores the pool balance so the assert passes, but also credits balances[attacker], who then withdraw()s the funds. The flaw is flash-loan accounting (repay vs deposit satisfy the same check), i.e. protocol business logic; business_logic maps to no Caracal detector, so a MISS is expected. CAUTION: this contract DOES trigger a low-severity reentrancy-events finding on the callback, so a (wrong) 'reentrancy' label would have scored a spurious HIT \u2014 a reason the class-level match is PROVISIONAL, not a reason to relabel.",
+   "provenance": {
+    "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
+    "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
+    "original_path": "src/contracts/challenges/side_entrance/side_entrance_lender_pool.cairo",
+    "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
+    "ported_by": "MIESC (Fernando Boiero)",
+    "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; prelude imports (traits::TryInto, option::OptionTrait) dropped. OUR CHOICES (not forced): IERC20Dispatcher stored as a bare ContractAddress and rebuilt on read (original stored the dispatcher); constructor takes ContractAddress instead of felt252; minimal IERC20 interface subset inlined. The vulnerable deposit/withdraw/flash_loan logic is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on the constructor param. None maps to business_logic, so the MISS holds."
+   },
+   "status": "miss",
+   "detected_detectors": [
+    "reentrancy-events",
+    "unchecked-transfer",
+    "unchecked-zero-owner",
+    "unused-return"
+   ],
+   "detected_classes": [
+    "access_control",
+    "reentrancy",
+    "unchecked_return"
+   ],
+   "detected_findings": [
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:103) is never checked in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 103,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:114) is never checked in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::flash_loan",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 114,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer_from (side_entrance_lender_pool.cairo:89) is never checked in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 89,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::constructor (side_entrance_lender_pool.cairo:75)",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 75,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:103) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 103,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:114) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::flash_loan",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 114,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer_from (side_entrance_lender_pool.cairo:89) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 89,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::__wrapper__SideEntranceLenderPool__deposit\n\tExternal call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer_from (side_entrance_lender_pool.cairo:89) done in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit\n\tEvent emitted after the call by side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::ContractStateEventEmitter::emit (side_entrance_lender_pool.cairo:91) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit.",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 89,
+       "col": 13
+      },
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 91,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::__wrapper__SideEntranceLenderPool__withdraw\n\tExternal call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:103) done in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw\n\tEvent emitted after the call by side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::ContractStateEventEmitter::emit (side_entrance_lender_pool.cairo:105) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw.",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 103,
+       "col": 13
+      },
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 105,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-004",
+   "file": "ported/vulnerable/puppet_pool.cairo",
+   "tier": "ported",
+   "class": "business_logic",
+   "subtype": "oracle_price_manipulation",
+   "kind": "ported-external",
+   "source": "Damn Vulnerable DeFi 'Puppet' challenge (https://www.damnvulnerabledefi.xyz/challenges/puppet/), Cairo port by credence0x. CLASS ASSIGNED BY US from the challenge's well-known mechanics (we did not quote a written Cairo-specific spec): the pool prices collateral from a Uniswap-v1 spot ratio (compute_oracle_price = ether_balance * 1e18 / token_balance of the pair). An attacker dumps tokens into the pair to crash the spot price, so calculate_deposit_required returns a tiny collateral, then borrow()s the pool's tokens for almost nothing. The flaw is use of a manipulable spot-price oracle, i.e. protocol business logic; business_logic maps to no Caracal detector, so a MISS is expected. It tests the corpus against the hardest class.",
+   "provenance": {
+    "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
+    "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
+    "original_path": "src/contracts/challenges/puppet/puppet_pool.cairo",
+    "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
+    "ported_by": "MIESC (Fernando Boiero)",
+    "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; constants moved to const; prelude imports dropped. OUR CHOICES (not forced): token/ether_token Dispatchers stored as bare ContractAddress (original stored dispatchers); constructor takes ContractAddress; minimal IERC20 and IUniswapExchangeStorage (only ether_token_balance) interface subsets inlined; reentrancy guard inlined as an internal bool flag in the contract's own storage (original used a separate guard contract via unsafe_new_contract_state); unused private send_ether dropped. The oracle vulnerability is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on 2 of 3 constructor params, and reentrancy on the inlined guard flag written in guard_end. None maps to business_logic, so the MISS holds."
+   },
+   "status": "miss",
+   "detected_detectors": [
+    "reentrancy",
+    "reentrancy-benign",
+    "reentrancy-events",
+    "unchecked-zero-owner"
+   ],
+   "detected_classes": [
+    "access_control",
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::allowance (puppet_pool.cairo:113) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 113,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::balance_of (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 62
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer (puppet_pool.cairo:137) done in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 137,
+       "col": 20
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer_from (puppet_pool.cairo:117) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 117,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IUniswapExchangeStorageDispatcherImpl::ether_token_balance (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 14
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor puppet_pool::puppet_pool::puppet_pool::constructor (puppet_pool.cairo:79)",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 79,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 2nd parameter (a ContractAddress) is written to storage without a zero-address check in the constructor puppet_pool::puppet_pool::puppet_pool::constructor (puppet_pool.cairo:79)",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 79,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 3rd parameter (a ContractAddress) is written to storage without a zero-address check in the constructor puppet_pool::puppet_pool::puppet_pool::constructor (puppet_pool.cairo:79)",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 79,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::allowance (puppet_pool.cairo:113) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 113,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::balance_of (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 62
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer_from (puppet_pool.cairo:117) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 117,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IUniswapExchangeStorageDispatcherImpl::ether_token_balance (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 14
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::allowance (puppet_pool.cairo:113) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 113,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::balance_of (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 62
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer (puppet_pool.cairo:137) done in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 137,
+       "col": 20
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer_from (puppet_pool.cairo:117) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 117,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IUniswapExchangeStorageDispatcherImpl::ether_token_balance (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 14
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-005",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "readable_secret",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge4.cairo",
+    "license": "NONE DECLARED upstream (gh api license=null, no LICENSE file, no grant in README). NOT vendored into this repo; fetched at eval time at the pinned commit (reproducible, license-clean)."
+   },
+   "source": "devnet0x Starknet Security Challenges, challenge 4 'GUESS A NUMBER'. Author scenario is in src/components/Challenge.jsx at the pinned commit (not quoted here: upstream declares no license). CLASS DERIVED BY US from that scenario + the code: the constructor writes answer=42 into contract storage and guess(n) asserts n == self.answer.read(), so the 'secret' is readable from on-chain state -> business_logic / data-exposure. business_logic maps to no Caracal detector, so a MISS is expected (this entry stresses the hard class, as CC-004 does).",
+   "status": "miss",
+   "detected_detectors": [
+    "reentrancy-benign"
+   ],
+   "detected_classes": [
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge4::challenge4::GuessNumber::__wrapper__GuessNumberImpl__guess\n\tExternal call to challenge4::challenge4::IERC20DispatcherImpl::balanceOf (challenge4.cairo:43) done in challenge4::challenge4::GuessNumber::GuessNumberImpl::guess\n\tStorage variable #0 of challenge4::challenge4::GuessNumber written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (challenge4.cairo:56) in challenge4::challenge4::GuessNumber::GuessNumberImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge4.cairo",
+       "line": 43,
+       "col": 27
+      },
+      {
+       "file": "challenge4.cairo",
+       "line": 56,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge4::challenge4::GuessNumber::__wrapper__GuessNumberImpl__guess\n\tExternal call to challenge4::challenge4::IERC20DispatcherImpl::transfer (challenge4.cairo:53) done in challenge4::challenge4::GuessNumber::GuessNumberImpl::guess\n\tStorage variable #0 of challenge4::challenge4::GuessNumber written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (challenge4.cairo:56) in challenge4::challenge4::GuessNumber::GuessNumberImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge4.cairo",
+       "line": 53,
+       "col": 13
+      },
+      {
+       "file": "challenge4.cairo",
+       "line": 56,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-006",
+   "tier": "native-2x",
+   "class": "bad_randomness",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge6.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 6 'GUESS RANDOM NUMBER'. Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + the code: the Random module seeds hash_result = core::pedersen::pedersen(block_number - 1, block_timestamp) in its constructor and guess(n) compares n to it, so the 'secret' is a deterministic function of block number + timestamp -> predictable on-chain entropy = bad_randomness. RESULT 2026-12-10: HIT on the labelled mechanism \u2014 Caracal's `block-values-for-randomness` detector fired directly (sequencer-controlled block value flowing into a hash).",
+   "status": "hit",
+   "detected_detectors": [
+    "block-values-for-randomness",
+    "felt252-unsafe-arithmetic",
+    "reentrancy-benign"
+   ],
+   "detected_classes": [
+    "arithmetic",
+    "bad_randomness",
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "block-values-for-randomness",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "Sequencer controlled block value (timestamp or number) flows into a hash function in challenge6::challenge6::Random::RandomImpl::constructor\n pedersen (challenge6.cairo:31)",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 31,
+       "col": 23
+      }
+     ]
+    },
+    {
+     "detector": "block-values-for-randomness",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "Sequencer controlled block value (timestamp or number) flows into a hash function in challenge6::challenge6::Random::RandomImpl::guess\n pedersen (challenge6.cairo:66)",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 66,
+       "col": 27
+      }
+     ]
+    },
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function challenge6::challenge6::Random::RandomImpl::constructor uses the felt252 operation core::Felt252Sub::sub (challenge6.cairo:31), which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 31,
+       "col": 48
+      }
+     ]
+    },
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function challenge6::challenge6::Random::RandomImpl::guess uses the felt252 operation core::Felt252Sub::sub (1st occurrence) (challenge6.cairo:55) with the user-controlled operands: 1st, which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 55,
+       "col": 24
+      }
+     ]
+    },
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function challenge6::challenge6::Random::RandomImpl::guess uses the felt252 operation core::Felt252Sub::sub (2nd occurrence) (challenge6.cairo:66), which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 66,
+       "col": 52
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge6::challenge6::Random::__wrapper__RandomImpl__guess\n\tExternal call to challenge6::challenge6::IERC20DispatcherImpl::balanceOf (challenge6.cairo:49) done in challenge6::challenge6::Random::RandomImpl::guess\n\tStorage variable #0 of challenge6::challenge6::Random written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (2nd occurrence) (challenge6.cairo:62) in challenge6::challenge6::Random::RandomImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 49,
+       "col": 33
+      },
+      {
+       "file": "challenge6.cairo",
+       "line": 62,
+       "col": 17
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge6::challenge6::Random::__wrapper__RandomImpl__guess\n\tExternal call to challenge6::challenge6::IERC20DispatcherImpl::balanceOf (challenge6.cairo:49) done in challenge6::challenge6::Random::RandomImpl::guess\n\tStorage variable #1 of challenge6::challenge6::Random written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (1st occurrence) (challenge6.cairo:68) in challenge6::challenge6::Random::RandomImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 49,
+       "col": 33
+      },
+      {
+       "file": "challenge6.cairo",
+       "line": 68,
+       "col": 17
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge6::challenge6::Random::__wrapper__RandomImpl__guess\n\tExternal call to challenge6::challenge6::IERC20DispatcherImpl::transfer (challenge6.cairo:59) done in challenge6::challenge6::Random::RandomImpl::guess\n\tStorage variable #0 of challenge6::challenge6::Random written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (2nd occurrence) (challenge6.cairo:62) in challenge6::challenge6::Random::RandomImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge6.cairo",
+       "line": 59,
+       "col": 17
+      },
+      {
+       "file": "challenge6.cairo",
+       "line": 62,
+       "col": 17
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-007",
+   "tier": "native-2x",
+   "class": "access_control",
+   "subtype": "fake_constructor",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge9.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 9 'FAL1OUT' (a Cairo port of OpenZeppelin Ethernaut level 'Fallout'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: 'constructor(amount)' is declared as an ordinary #[external(v0)] method on the impl (not a Cairo #[constructor]), so it stays publicly callable after deploy and sets self.owner = get_caller_address() for any caller -> anyone claims ownership (unguarded owner-setting function) = access_control. CAUTION: Caracal scored this a HIT, but via its `tx-origin` detector firing on a SEPARATE tx-origin check in isComplete (get_tx_info().account_contract_address == owner), NOT on the fake-constructor mechanism described here. The class credit is therefore INCIDENTAL \u2014 right class (access_control), different code site \u2014 which is exactly why the class-level match is PROVISIONAL.",
+   "status": "hit",
+   "detected_detectors": [
+    "reentrancy",
+    "reentrancy-benign",
+    "tx-origin"
+   ],
+   "detected_classes": [
+    "access_control",
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge9::challenge9::Fallout::__wrapper__Fallout__send_allocation\n\tExternal call to challenge9::challenge9::IERC20DispatcherImpl::transfer (challenge9.cairo:75) done in challenge9::challenge9::Fallout::Fallout::send_allocation\n\tStorage variable #1 of challenge9::challenge9::Fallout written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (challenge9.cairo:78) in challenge9::challenge9::Fallout::Fallout::send_allocation.",
+     "locations": [
+      {
+       "file": "challenge9.cairo",
+       "line": 75,
+       "col": 33
+      },
+      {
+       "file": "challenge9.cairo",
+       "line": 78,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "tx-origin",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The transaction origin contract address is used in an access control check in the function challenge9::challenge9::Fallout::Fallout::isComplete (challenge9.cairo:81)",
+     "locations": [
+      {
+       "file": "challenge9.cairo",
+       "line": 81,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge9::challenge9::Fallout::__wrapper__Fallout__allocate\n\tExternal call to challenge9::challenge9::IERC20DispatcherImpl::transfer_from (challenge9.cairo:57) done in challenge9::challenge9::Fallout::Fallout::allocate\n\tStorage variable #1 of challenge9::challenge9::Fallout written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (challenge9.cairo:63) in challenge9::challenge9::Fallout::Fallout::allocate.",
+     "locations": [
+      {
+       "file": "challenge9.cairo",
+       "line": 57,
+       "col": 33
+      },
+      {
+       "file": "challenge9.cairo",
+       "line": 63,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-008",
+   "tier": "native-2x",
+   "class": "bad_randomness",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge10.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 10 'COIN FLIP' (a Cairo port of Ethernaut 'CoinFlip'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: compute_answer() derives the outcome from get_tx_info().transaction_hash, which an attacker reads in the same transaction -> predictable entropy = bad_randomness. RESULT 2026-12-10: MISS. Caracal's `block-values-for-randomness` detector keys on block timestamp/number (it fired on CC-006) but did NOT fire on this transaction_hash source \u2014 a genuine detector gap, not a labelling error.",
+   "status": "miss",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "CC-009",
+   "tier": "native-2x",
+   "class": "access_control",
+   "subtype": "tx_origin_auth",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge11.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 11 'TELEPHONE' (a Cairo port of Ethernaut 'Telephone'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: changeOwner(_owner) authorizes on get_tx_info().account_contract_address != get_caller_address() (the Starknet analogue of tx.origin != msg.sender), so routing the call through an intermediate contract lets an attacker set the owner -> origin-based authentication flaw = access_control. RESULT 2026-12-10: HIT on the labelled mechanism \u2014 Caracal's `tx-origin` detector fired directly on this check.",
+   "status": "hit",
+   "detected_detectors": [
+    "privileged-write-no-event",
+    "tx-origin"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "tx-origin",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The transaction origin contract address is used in an access control check in the function challenge11::challenge11::Challenge11::Challenge11::changeOwner (challenge11.cairo:32)",
+     "locations": [
+      {
+       "file": "challenge11.cairo",
+       "line": 32,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "privileged-write-no-event",
+     "impact": "Low",
+     "confidence": "Low",
+     "message": "The caller-gated external function challenge11::challenge11::Challenge11::__wrapper__Challenge11__changeOwner (challenge11.cairo:26) writes storage without emitting an event",
+     "locations": [
+      {
+       "file": "challenge11.cairo",
+       "line": 26,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-010",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "readable_private_state",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge12.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 12 'VAULT' (a Cairo port of Ethernaut 'Vault'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: the constructor computes password = pedersen(tx nonce, account address) and stores it; unlock() compares an argument to that stored value. The password lives in public on-chain storage (and is derivable from the tx fields) -> reliance on 'private' on-chain data = business_logic / data-exposure. No Caracal detector; MISS expected.",
+   "status": "miss",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "CC-011",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "lockout_bypass",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge13.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 13 'NAUGHTY COIN' (a Cairo port of Ethernaut 'NaughtCoin'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: only transfer() enforces the 10-year time_lock assert; the inherited approve()+transfer_from() path calls transfer_helper directly, so the holder bypasses the lock via an allowance -> incomplete restriction on an ERC20 invariant = business_logic. No business_logic detector; MISS expected. CAUTION (like CC-003): the contract reads get_tx_info().account_contract_address (minting in the constructor and in isComplete), so Caracal's `tx-origin` detector fires on it; a WRONG `access_control` label would therefore have scored a spurious HIT. This is a reason the match is PROVISIONAL, not a reason to relabel.",
+   "status": "miss",
+   "detected_detectors": [
+    "tx-origin"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "tx-origin",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The transaction origin contract address is used in an access control check in the function challenge13::challenge13::ERC20_vulnerable::NaughtyCoin::isComplete (challenge13.cairo:91)",
+     "locations": [
+      {
+       "file": "challenge13.cairo",
+       "line": 91,
+       "col": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-012",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "error_driven_drain",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge14.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 14 'GOOD SAMARITAN' (a Cairo port of Ethernaut 'GoodSamaritan'). Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + canonical Ethernaut classification + the code: request_donation() donates 10 and, when the wallet's donate10() returns false, calls transfer_remainder(sender) which sends the ENTIRE remaining balance; an attacker's receiver forces the false path to drain the wallet -> cross-contract control-flow / error-handling logic flaw = business_logic. No Caracal detector; MISS expected.",
+   "status": "miss",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "CC-013",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "brute_forceable_commitment",
+   "kind": "external-referenced",
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge5.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 5 'GUESS SECRET NUMBER'. Author scenario in src/components/Challenge.jsx at the pinned commit (not quoted; no upstream license). CLASS DERIVED BY US from that scenario + the code: guess(n) checks core::pedersen::pedersen(1000, n) == a hard-coded hash constant; the committed number is small-range (the author states 1..5000), so it is brute-forceable off-chain -> weak-commitment business_logic. No Caracal detector; MISS expected.",
+   "status": "miss",
+   "detected_detectors": [
+    "reentrancy-benign"
+   ],
+   "detected_classes": [
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge5::challenge5::SecretNumber::__wrapper__SecretNumberImpl__guess\n\tExternal call to challenge5::challenge5::IERC20DispatcherImpl::balanceOf (challenge5.cairo:43) done in challenge5::challenge5::SecretNumber::SecretNumberImpl::guess\n\tStorage variable #0 of challenge5::challenge5::SecretNumber written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (challenge5.cairo:55) in challenge5::challenge5::SecretNumber::SecretNumberImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge5.cairo",
+       "line": 43,
+       "col": 33
+      },
+      {
+       "file": "challenge5.cairo",
+       "line": 55,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in challenge5::challenge5::SecretNumber::__wrapper__SecretNumberImpl__guess\n\tExternal call to challenge5::challenge5::IERC20DispatcherImpl::transfer (challenge5.cairo:52) done in challenge5::challenge5::SecretNumber::SecretNumberImpl::guess\n\tStorage variable #0 of challenge5::challenge5::SecretNumber written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (challenge5.cairo:55) in challenge5::challenge5::SecretNumber::SecretNumberImpl::guess.",
+     "locations": [
+      {
+       "file": "challenge5.cairo",
+       "line": 52,
+       "col": 13
+      },
+      {
+       "file": "challenge5.cairo",
+       "line": 55,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-014",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "erc20_token_theft",
+   "kind": "external-referenced",
+   "no_compile_expected": true,
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge7_erc20.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 7 'VitaToken seems safe, right?' \u2014 the VToken ERC20 that holds the 'steal Vitalik's tokens' bug. Recorded for transparency (honesty rule 3): this file does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator, never silently dropped. Class is taken from the author scenario, NOT code-verified, precisely because the file does not compile; the scanned challenge7.cairo is only the deployer/checker and carries no bug, so it is not labelled.",
+   "status": "no_compile",
+   "detected_classes": []
+  },
+  {
+   "id": "CC-015",
+   "tier": "native-2x",
+   "class": "business_logic",
+   "subtype": "dex_liquidity_manipulation",
+   "kind": "external-referenced",
+   "no_compile_expected": true,
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge8_dex.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 8 'InsecureDexLP' \u2014 the Uniswap-style pool that is the 'drain the liquidity' target. Recorded for transparency (honesty rule 3): it depends on sibling token contracts and does NOT compile standalone on the 2.20 fork (caracal exit 2), so it is reported as no_compile and EXCLUDED from the recall denominator. Class (economic / liquidity-manipulation business_logic) is from the author scenario, not code-verified, because the file does not compile standalone.",
+   "status": "no_compile",
+   "detected_classes": []
+  },
+  {
+   "id": "CC-016",
+   "tier": "smoke",
+   "class": "array_span_misuse",
+   "subtype": "use_after_pop_front",
+   "kind": "constructed-vulnerable",
+   "file": "smoke/vulnerable/array_use_after_pop.cairo",
+   "expected_detector": "use-after-pop-front",
+   "expected_to_fire": true,
+   "source": "MIESC-constructed smoke contract reproducing the Starknet use-after-pop-front footgun (a u128 Array emptied with pop_front then emitted in an event). Written BEFORE scanning; claimed to FIRE use-after-pop-front. It is the FIRING TWIN for the constructed-clean negative NEG-011: it proves the detector is live on this fork for integer element types, so NEG-011's silence (same detector, popped without reuse) is genuine specificity rather than a dormant/blind-spot artifact. Structurally mirrors the detector's own `bad` fixture in the pinned fork; NOT copied from it.",
+   "status": "hit",
+   "detected_detectors": [
+    "use-after-pop-front"
+   ],
+   "detected_classes": [
+    "array_span_misuse"
+   ],
+   "detected_findings": [
+    {
+     "detector": "use-after-pop-front",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "The array #1 is used after removing elements from it in the function array_use_after_pop::array_use_after_pop::ArrayUseAfterPop::bad (array_use_after_pop.cairo:26)",
+     "locations": [
+      {
+       "file": "array_use_after_pop.cairo",
+       "line": 26,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

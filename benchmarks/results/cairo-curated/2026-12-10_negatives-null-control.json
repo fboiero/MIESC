@@ -1,0 +1,266 @@
+{
+ "corpus": "cairo-curated",
+ "version": "v0.2-native2x-ref",
+ "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
+ "negatives_null_control": {
+  "compiled": 6,
+  "no_compile": 0,
+  "no_source": 0,
+  "referenced": {
+   "contracts": [
+    "NEG-001",
+    "NEG-002",
+    "NEG-003",
+    "NEG-004"
+   ],
+   "false_positive_contracts": [
+    "NEG-003"
+   ],
+   "per_class": {
+    "access_control": {
+     "controlled_by": [
+      "NEG-003"
+     ],
+     "false_positives": [
+      "NEG-003"
+     ]
+    }
+   },
+   "credited_outside_claim": [],
+   "uncontrolled_classes": [
+    "reentrancy",
+    "arithmetic",
+    "unchecked_return",
+    "l1_l2_messaging",
+    "bad_randomness",
+    "array_span_misuse",
+    "business_logic"
+   ]
+  },
+  "constructed_fixed": {
+   "contracts": [
+    "NEG-005",
+    "NEG-006"
+   ],
+   "false_positive_contracts": [
+    "NEG-005"
+   ],
+   "per_class": {
+    "access_control": {
+     "controlled_by": [
+      "NEG-005"
+     ],
+     "false_positives": [
+      "NEG-005"
+     ]
+    },
+    "l1_l2_messaging": {
+     "controlled_by": [
+      "NEG-006"
+     ],
+     "false_positives": []
+    }
+   },
+   "credited_outside_claim": [
+    {
+     "id": "NEG-006",
+     "classes": [
+      "arithmetic"
+     ]
+    }
+   ],
+   "uncontrolled_classes": [
+    "reentrancy",
+    "arithmetic",
+    "unchecked_return",
+    "bad_randomness",
+    "array_span_misuse",
+    "business_logic"
+   ]
+  },
+  "uncontrolled_classes": [
+   "reentrancy",
+   "arithmetic",
+   "unchecked_return",
+   "bad_randomness",
+   "array_span_misuse",
+   "business_logic"
+  ],
+  "note": "SEED null control, INSUFFICIENT to publish recall: small n and most classes uncontrolled. `referenced` and `constructed_fixed` are reported separately and never pooled. Counts only, no rate. A class is controlled only where a negative exercises it AND is asserted clean for it; a false positive is a class-claimed-clean that is still credited. A credit on a class never claimed clean is `credited_outside_claim`, not a false positive."
+ },
+ "rows": [
+  {
+   "id": "NEG-001",
+   "kind": "referenced-clean",
+   "surface": [],
+   "clean_for": [],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge1.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 1 'DEPLOY A CONTRACT' \u2014 an empty deploy stub (isComplete returns true), no vulnerability in any of the 8 classes. Exercises no class surface (no external call, arithmetic, block value, randomness source or gated write), so it controls nothing; included to show the pipeline does not invent findings on trivial code. DISCLOSURE: this file was scanned during the native-2x pass BEFORE being designated a negative (no bug present, so designation is from the source, not from the scan).",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-002",
+   "kind": "referenced-clean",
+   "surface": [],
+   "clean_for": [],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge2.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 2 'CALL ME' \u2014 call_me() flips a bool flag; an intro with no security property to violate. Exercises no class surface (the write is ungated by design and there is no external call/arith/block/randomness), so it controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-003",
+   "kind": "referenced-clean",
+   "surface": [
+    "access_control"
+   ],
+   "clean_for": [
+    "access_control"
+   ],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge3.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 3 'CHOOSE A NICKNAME'. Read in full at the pinned commit: Nickname::isComplete only READS the caller's own nickname via a dispatcher keyed on get_tx_info().account_contract_address \u2014 there is no privileged action, no owner, no state write, so there is no access-control vulnerability. It DOES exercise the access_control surface (it uses the tx-origin value), which is why it is the one referenced negative that controls access_control. RESULT 2026-12-10: Caracal's `tx-origin` detector fires on it -> a FALSE POSITIVE for access_control (the tx-origin value guards nothing). DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from reading the source.",
+   "status": "scanned",
+   "detected_detectors": [
+    "tx-origin"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "tx-origin",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The transaction origin contract address is used in an access control check in the function challenge3::challenge3::Nickname::NicknameImpl::isComplete (challenge3.cairo:24)",
+     "locations": [
+      {
+       "file": "challenge3.cairo",
+       "line": 24,
+       "col": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-004",
+   "kind": "referenced-clean",
+   "surface": [],
+   "clean_for": [],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge7.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 7 deployer/checker (the file that compiles; the vulnerable VToken is the separate CC-014 that does not compile). It only deploys a class by a CONSTANT class hash and reads a balance, so it carries no bug and its deploy is not caller-controlled -> exercises no mapped class surface, controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-005",
+   "kind": "constructed-fixed",
+   "file": "negatives/clean/fixed_vault_upgrade.cairo",
+   "surface": [
+    "access_control"
+   ],
+   "clean_for": [
+    "access_control"
+   ],
+   "source": "Constructed-fixed counterpart of smoke CC-001 (unprotected_vault_upgrade): `upgrade` now asserts the caller is the stored owner before replace_class_syscall. Clean claim SCOPED to access_control. The fix was written to silence Caracal's `unprotected-replace-class` finding (stated before scanning); `controlled-replace-class` may still fire because the class hash remains a caller-supplied argument, and whatever fires is recorded, not edited away. Counts only; mirror of the smoke tier, never pooled with the referenced negatives.",
+   "status": "scanned",
+   "detected_detectors": [
+    "controlled-replace-class",
+    "unchecked-zero-owner"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "controlled-replace-class",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "replace_class_syscall with user controlled class hash in fixed_vault_upgrade::fixed_vault_upgrade::FixedVaultUpgrade::upgrade\n replace_class_syscall (fixed_vault_upgrade.cairo:29)",
+     "locations": [
+      {
+       "file": "fixed_vault_upgrade.cairo",
+       "line": 29,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor fixed_vault_upgrade::fixed_vault_upgrade::FixedVaultUpgrade::constructor (fixed_vault_upgrade.cairo:20)",
+     "locations": [
+      {
+       "file": "fixed_vault_upgrade.cairo",
+       "line": 20,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-006",
+   "kind": "constructed-fixed",
+   "file": "negatives/clean/validated_l1_deposit.cairo",
+   "surface": [
+    "l1_l2_messaging",
+    "arithmetic"
+   ],
+   "clean_for": [
+    "l1_l2_messaging"
+   ],
+   "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives.",
+   "status": "scanned",
+   "detected_detectors": [
+    "felt252-unsafe-arithmetic"
+   ],
+   "detected_classes": [
+    "arithmetic"
+   ],
+   "detected_findings": [
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function validated_l1_deposit::validated_l1_deposit::ValidatedL1Deposit::handle_deposit uses the felt252 operation core::Felt252Add::add (validated_l1_deposit.cairo:26) with the user-controlled operands: 2nd, which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "validated_l1_deposit.cairo",
+       "line": 26,
+       "col": 36
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
