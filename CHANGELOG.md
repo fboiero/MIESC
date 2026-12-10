@@ -20,6 +20,24 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Solana / Anchor connector for `miesc scan` (Experimental).** `miesc scan` now routes an
+  Anchor/Solana program (an `Anchor.toml` project, a directory of `.rs` sources that import
+  `anchor_lang`/`solana_program`, or a single such file) to two tools, mirroring the Cairo
+  design: **`radar`** (new `miesc/adapters/radar_adapter.py`), which drives Auditware's
+  open-source Radar analyzer (GPL-3.0, Docker) with honest errors (missing binary, Docker down,
+  non-zero exit, missing or invalid output are all `status="error"`, never "0 findings"), and
+  **`solana`** (new `SolanaPatternAdapter` in `miesc/adapters/solana_adapter.py`), the built-in
+  pattern analyzer as its low-confidence correlation pair. Both tag findings with a shared
+  `solana_class`; a class flagged by both tools in the same file is marked
+  `cross_tool_corroborated` (+0.15 confidence). The pattern analyzer gains three checks
+  (missing owner check, type cosplay, insecure closing), recognizes `.lamports.borrow_mut()`
+  writes, and no longer reports a manual lamport mutation when a `Signer` is present.
+  `miesc doctor` shows a Solana section. New labeled fixtures in `examples/contracts/solana/`
+  (7 vulnerable programs, one sealevel-attacks class each, plus 7 fixed counterparts):
+  **measured 7/7 classes found and 0 findings on the clean set** with the pattern analyzer;
+  Radar not yet run on the corpus. Neither tool is in `LAYERS`, so EVM scans are unchanged.
+  Tests: `tests/test_radar_adapter.py`, `tests/test_solana_scan.py`.
+
 - **PolkaVM class-(B) check: inline-assembly manual deployment (`polkavm-asm-manual-deploy`).** New
   rule in `miesc/adapters/polkavm_diff_adapter.py` flags a hand-rolled `create` / `create2` inside an
   inline-assembly block (the EIP-1167 clone / CREATE3 idiom). On PolkaVM the deploy opcode takes a
