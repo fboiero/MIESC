@@ -175,14 +175,14 @@
    "class": "business_logic",
    "subtype": "flash_loan_accounting",
    "kind": "ported-external",
-   "source": "Damn Vulnerable DeFi \u2014 'Side Entrance' challenge, Cairo port by credence0x. The flash_loan() repayment invariant (token.balance_of(this) >= balance_before) is satisfiable by calling deposit() inside the loan callback: the deposit restores the pool's token balance so the assert passes, but also credits balances[attacker], who then withdraw()s the funds. The flaw is flash-loan accounting (two code paths \u2014 repay vs deposit \u2014 both satisfy the same balance check), i.e. protocol business logic. Static analysers that do not model cross-call accounting are EXPECTED to MISS this (business_logic maps to no Caracal detector). An incidental reentrancy finding on the external callback would be a class MISMATCH, not a hit for this label.",
+   "source": "Damn Vulnerable DeFi 'Side Entrance' challenge (https://www.damnvulnerabledefi.xyz/challenges/side-entrance/), Cairo port by credence0x. CLASS ASSIGNED BY US from the challenge's well-known mechanics (we did not quote a written Cairo-specific spec): flash_loan()'s repayment invariant (token.balance_of(this) >= balance_before) is satisfiable by calling deposit() inside the loan callback \u2014 the deposit restores the pool balance so the assert passes, but also credits balances[attacker], who then withdraw()s the funds. The flaw is flash-loan accounting (repay vs deposit satisfy the same check), i.e. protocol business logic; business_logic maps to no Caracal detector, so a MISS is expected. CAUTION: this contract DOES trigger a low-severity reentrancy-events finding on the callback, so a (wrong) 'reentrancy' label would have scored a spurious HIT \u2014 a reason the class-level match is PROVISIONAL, not a reason to relabel.",
    "provenance": {
     "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
     "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
     "original_path": "src/contracts/challenges/side_entrance/side_entrance_lender_pool.cairo",
     "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
     "ported_by": "MIESC (Fernando Boiero)",
-    "port_notes": "Cairo 2.0.1 -> 2.20 syntax-only: LegacyMap->Map + storage access traits; IERC20Dispatcher stored as ContractAddress and rebuilt on read; constructor takes ContractAddress instead of felt252; prelude imports removed; minimal IERC20 interface subset inlined (the methods called). The vulnerable logic (deposit/withdraw/flash_loan accounting) is byte-for-byte preserved."
+    "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; prelude imports (traits::TryInto, option::OptionTrait) dropped. OUR CHOICES (not forced): IERC20Dispatcher stored as a bare ContractAddress and rebuilt on read (original stored the dispatcher); constructor takes ContractAddress instead of felt252; minimal IERC20 interface subset inlined. The vulnerable deposit/withdraw/flash_loan logic is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on the constructor param. None maps to business_logic, so the MISS holds."
    },
    "status": "miss",
    "detected_detectors": [
@@ -333,14 +333,14 @@
    "class": "business_logic",
    "subtype": "oracle_price_manipulation",
    "kind": "ported-external",
-   "source": "Damn Vulnerable DeFi \u2014 'Puppet' challenge, Cairo port by credence0x. The pool prices collateral from a Uniswap-v1 spot ratio (compute_oracle_price = ether_balance * 1e18 / token_balance of the pair). An attacker dumps tokens into the pair to crash the spot price, so calculate_deposit_required returns a tiny collateral, then borrow()s the pool's tokens for almost nothing. The flaw is use of a manipulable spot-price oracle, i.e. protocol business logic. Static analysers are EXPECTED to MISS this (business_logic maps to no Caracal detector); it tests the corpus against the hardest class.",
+   "source": "Damn Vulnerable DeFi 'Puppet' challenge (https://www.damnvulnerabledefi.xyz/challenges/puppet/), Cairo port by credence0x. CLASS ASSIGNED BY US from the challenge's well-known mechanics (we did not quote a written Cairo-specific spec): the pool prices collateral from a Uniswap-v1 spot ratio (compute_oracle_price = ether_balance * 1e18 / token_balance of the pair). An attacker dumps tokens into the pair to crash the spot price, so calculate_deposit_required returns a tiny collateral, then borrow()s the pool's tokens for almost nothing. The flaw is use of a manipulable spot-price oracle, i.e. protocol business logic; business_logic maps to no Caracal detector, so a MISS is expected. It tests the corpus against the hardest class.",
    "provenance": {
     "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
     "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
     "original_path": "src/contracts/challenges/puppet/puppet_pool.cairo",
     "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
     "ported_by": "MIESC (Fernando Boiero)",
-    "port_notes": "Cairo 2.0.1 -> 2.20 syntax-only: LegacyMap->Map + storage access traits; IERC20Dispatcher stored as ContractAddress and rebuilt on read; constructor takes ContractAddress; prelude imports removed; minimal IERC20 and IUniswapExchangeStorage (only ether_token_balance) interface subsets inlined; reentrancy guard inlined as an internal bool flag (original used a separate guard contract via unsafe_new_contract_state, a pre-component pattern) \u2014 behaviour equivalent, oracle vulnerability unchanged."
+    "port_notes": "Cairo 2.0.1 -> 2.20, syntax + storage-representation (NOT byte-for-byte). Compiler-forced: LegacyMap->Map + storage access traits; #[external(v0)]->#[abi(embed_v0)]; event emit form updated; constants moved to const; prelude imports dropped. OUR CHOICES (not forced): token/ether_token Dispatchers stored as bare ContractAddress (original stored dispatchers); constructor takes ContractAddress; minimal IERC20 and IUniswapExchangeStorage (only ether_token_balance) interface subsets inlined; reentrancy guard inlined as an internal bool flag in the contract's own storage (original used a separate guard contract via unsafe_new_contract_state); unused private send_ether dropped. The oracle vulnerability is preserved. Port-induced findings (would not fire on the original): unchecked-zero-owner on 2 of 3 constructor params, and reentrancy on the inlined guard flag written in guard_end. None maps to business_logic, so the MISS holds."
    },
    "status": "miss",
    "detected_detectors": [

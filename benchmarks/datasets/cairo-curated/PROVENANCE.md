@@ -20,11 +20,16 @@ reproductions of a specific audited contract, and NO recall is published for the
 External, independently-authored vulnerable contracts ported Cairo 2.0.1 → 2.20. The bug and the
 label come from the external source (Damn Vulnerable DeFi); the Cairo source was edited by us for
 the pinned compiler. Upstream MIT license vendored at [`ported/LICENSE.dvd-cairo`](ported/LICENSE.dvd-cairo).
-Port is **syntax only** (per-file notes in `cairo_curated_labels.json → provenance.port_notes`):
-`LegacyMap`→`Map` + storage access traits; `IERC20Dispatcher` stored as `ContractAddress` and
-rebuilt on read; constructor takes `ContractAddress`; prelude imports dropped; minimal interface
-subsets inlined; for puppet the reentrancy guard inlined as a bool flag and the unused private
-`send_ether` dropped. The vulnerable logic is preserved.
+This is a **syntax + storage-representation port, NOT byte-for-byte** (per-file notes in
+`cairo_curated_labels.json → provenance.port_notes`): `LegacyMap`→`Map` + storage access traits;
+`#[external(v0)]`→`#[abi(embed_v0)]`; the event emit form updated; constants moved to `const`;
+prelude imports dropped; minimal interface subsets inlined. The vulnerable logic is preserved, but
+some edits were **our choices, not compiler-forced** — notably storing `IERC20Dispatcher` as a
+bare `ContractAddress` (the original stored the dispatcher), the constructor taking
+`ContractAddress` instead of `felt252`, inlining puppet's reentrancy guard as a bool flag in the
+contract's own storage (the original used a separate guard contract), and dropping puppet's unused
+`send_ether`. Those choices create findings the original would not have produced (see the
+attribution below) — which is why the P2–P4 rule in the plan is **compiler-forced changes only**.
 
 Source for both: `credence0x/cairo-damn-vulnerable-defi` @ `0c807a25d9cb4ac042b0376d74d1f66012f62824` (MIT).
 At that SHA the Cairo port contains exactly **2** challenge contracts (not the ~15 of the Solidity
@@ -32,17 +37,31 @@ original); `free_rider` and `safe_miners` exist earlier in git history but were 
 
 | id | file | class | compiles @2.20 | Caracal result (2026-12-10) | note |
 |----|------|-------|----------------|-----------------------------|------|
-| CC-003 | ported/vulnerable/side_entrance_lender_pool.cairo | business_logic (flash-loan accounting) | yes (exit 0) | **class MISSED (expected)** | Fired `reentrancy-events`, `unchecked-transfer`, `unused-return`, `unchecked-zero-owner` — adjacent noise; none is the flash-loan-accounting bug. Original: `src/contracts/challenges/side_entrance/side_entrance_lender_pool.cairo` |
-| CC-004 | ported/vulnerable/puppet_pool.cairo | business_logic (oracle price manipulation) | yes (exit 0) | **class MISSED (expected)** | Fired `reentrancy` / `reentrancy-benign` / `reentrancy-events` / `unchecked-zero-owner`; the static detector does not model the inlined guard, and none of these is the spot-oracle bug. Original: `src/contracts/challenges/puppet/puppet_pool.cairo` |
+| CC-003 | ported/vulnerable/side_entrance_lender_pool.cairo | business_logic (flash-loan accounting) | yes (exit 0) | **class MISSED (expected)** | Original: `src/contracts/challenges/side_entrance/side_entrance_lender_pool.cairo` |
+| CC-004 | ported/vulnerable/puppet_pool.cairo | business_logic (oracle price manipulation) | yes (exit 0) | **class MISSED (expected)** | Original: `src/contracts/challenges/puppet/puppet_pool.cairo` |
 
 Both MISSES are the published result (honesty rule 6): static analysis does not model cross-call
-accounting or oracle trust. Note that neither contract is "clean" to Caracal — both emit
-reentrancy/unchecked findings, which is why the **null control** matters: under a wrong label
-(access_control or reentrancy) the class-level matcher would spuriously credit a hit on these.
-The 2026-12-10 run measured a spurious-hit rate of 0.21 (6/28 wrong-label trials), so the match
-stays PROVISIONAL and no recall is published. All findings are scoped to the target modules
-(`side_entrance_lender_pool::…`, `puppet_pool::…`); the inlined interfaces/guard produced no stray
-findings.
+accounting or oracle trust. Neither contract is "clean" to Caracal, and the findings split into
+two kinds — this matters because for `ported` contracts a finding our edit introduced could, in
+principle, turn a MISS into a false HIT (it did not here, since none maps to `business_logic`):
+
+- **Original behaviour** (present in the Cairo 2.0.1 source): `unchecked-transfer` and
+  `unused-return` (the pool ignores ERC20 return values); `reentrancy-events` (event emitted after
+  the external call); `reentrancy-benign` on `deposits` written after the call in puppet.
+- **Port-induced** (would NOT have fired on the original): `unchecked-zero-owner` on the
+  constructor (CC-003 ×1; CC-004 ×2 of 3 — we store `ContractAddress` where the original stored a
+  dispatcher; the 3rd, `uniswap_pair`, was a bare address upstream too), and the `reentrancy`
+  findings keyed on storage var `entered` written in `guard_end` (CC-004 — our inlined guard lives
+  in the contract's own storage, so the write-after-call is visible; the original's separate guard
+  contract would not have shown it).
+
+The **wrong-label control** (in the result JSON; this is NOT the negatives null control the plan
+requires, which is still outstanding) shows the class-level matcher is not perfectly specific:
+under a wrong label such as `access_control` or `reentrancy` it would spuriously credit a hit on
+these contracts. Read its `per_contract` list, not the aggregate, at this size. Either way the
+match stays PROVISIONAL and **no recall is published**. All findings are scoped to the target
+modules (`side_entrance_lender_pool::…`, `puppet_pool::…`); the inlined interface traits produced
+no stray findings.
 
 ## Pending tiers — porting roadmap (P1 DONE above; P2–P5 facts are UNVERIFIED pending per-source checks)
 
