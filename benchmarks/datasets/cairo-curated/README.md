@@ -176,15 +176,19 @@ the gate). Three kinds, reported separately and never pooled:
   arithmetic with no user-controlled operand; a block value used for a deadline, not entropy). Each
   `.cairo` source, its `clean_for` claim and the expected-silent slug were committed BEFORE the scan
   result. These are ours and **not independent**, so they probe specificity but do not open the
-  gate. Outcome in the dated result file.
+  gate. Outcome: four are clean for their claimed class (bad_randomness, reentrancy,
+  unchecked_return, array_span_misuse). **NEG-007 is a false positive**: `felt252-unsafe-arithmetic`
+  fired on an internal `counter + 1` with no user-controlled operand, over-firing relative to its
+  own description — a real over-fire the null control caught (the "expected silent" claim was
+  committed before the scan). Full outcome in `2026-12-10_negatives-null-control-expanded.json`.
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
-control only `access_control` and `l1_l2_messaging` — and `access_control` false-positives on both
-its clean negatives (NEG-003, NEG-005), while `l1_l2_messaging` is clean. The constructed-clean set
-adds specificity coverage for the other five mapped classes but is not independent, so
-`uncontrolled_mapped_by_independent` still lists them. `business_logic` is outside the gate (no
-detector). It does not open the recall-publication gate; the independent recall stays PROVISIONAL.
+control only `access_control` (a false positive) — the other six mapped classes have NO independent
+negative. The constructed-clean set adds specificity coverage for five of them (four clean;
+arithmetic a false positive, NEG-007) but is not independent, so `uncontrolled_mapped_by_independent`
+still lists all six. `business_logic` is outside the gate (no detector). It does not open the
+recall-publication gate; the independent recall stays PROVISIONAL.
 
 ```
   negatives/
