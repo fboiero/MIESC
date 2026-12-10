@@ -3,7 +3,7 @@
  "version": "v0.3-negatives-null-control",
  "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
  "negatives_null_control": {
-  "compiled": 11,
+  "compiled": 12,
   "no_compile": 0,
   "no_source": 0,
   "classes_with_mapped_detector": [
@@ -94,7 +94,8 @@
     "NEG-008",
     "NEG-009",
     "NEG-010",
-    "NEG-011"
+    "NEG-011",
+    "NEG-012"
    ],
    "false_positive_contracts": [
     "NEG-007",
@@ -111,7 +112,8 @@
     },
     "array_span_misuse": {
      "controlled_by": [
-      "NEG-011"
+      "NEG-011",
+      "NEG-012"
      ],
      "false_positives": [
       "NEG-011"
@@ -501,8 +503,8 @@
    "clean_for": [
     "array_span_misuse"
    ],
-   "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo) fires use-after-pop-front on a u128 Array emitted after pop_front, so the detector is demonstrably live for integer element types and this negative's silence is genuine specificity",
-   "firing_twin_note": "This negative uses u128 (not felt252): use-after-pop-front on the pinned fork is live only for integer element types \u2014 a felt252 array/span used after pop_front does NOT fire, a u128 one DOES (verified 2026-12-10). An earlier felt252 version of this negative sat in a type blind spot; u128 keeps it in the detector's tracked space so the silence is meaningful.",
+   "outcome": "FALSE POSITIVE",
+   "outcome_note": "CLAIMED clean (committed before the scan in 079113bc), but use-after-pop-front FIRED. This is a genuine over-fire: the function is legitimate clean code \u2014 it sums a Span<u128> with pop_front in a loop and never reuses the span afterwards \u2014 but the detector counts the POPPED VALUE being used in an arithmetic/function call as 'using the span'. Mechanism (source use_after_pop_front.rs + one-variable probes, 2026-12-10): a statement counts as a use when it is a FunctionCall/syscall/Span-construct whose args are TAINTED by the collection; the popped element is taint-linked to the span, so feeding it to the u128 add libfunc trips the detector. Isolated: `let _x = *v;` (store only) is silent; `let _x = *v + 1;` (arithmetic on the popped value, discarded, not returned) FIRES; a loop counter not derived from the contents is silent. So array_span_misuse is a SECOND over-fire alongside NEG-007: any real computation on popped data is flagged. Element type is u128 because use-after-pop-front SKIPS all felt252 pop_front by design (felt252 pops are the compiler's inlined Serde::deserialize plumbing and cannot be told apart from user pops), so a felt252 negative would be a blind spot. See result 2026-12-10_negatives-null-control-v2.json. This NEG-011 row supersedes the felt252 version described in the earlier (pushed) ...-expanded.json.",
    "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled.",
    "status": "scanned",
    "detected_detectors": [
@@ -526,6 +528,26 @@
      ]
     }
    ]
+  },
+  {
+   "id": "NEG-012",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_span_count.cairo",
+   "surface": [
+    "array_span_misuse"
+   ],
+   "clean_for": [
+    "array_span_misuse"
+   ],
+   "post_hoc": true,
+   "outcome": "TRUE NEGATIVE (silent)",
+   "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo:26) fires use-after-pop-front on the real footgun, so this silent result is meaningful",
+   "outcome_note": "POST-HOC, disclosed as such: unlike NEG-007..011 this shape was NOT pre-registered \u2014 it was written after one-variable probes (2026-12-10) had already shown use-after-pop-front stays silent on it, so the 'expected silent' claim is confirmatory, not blind, and this negative does NOT count as independent evidence. It drains a Span<u128> with pop_front to COUNT elements: the popped VALUES are never used in a computation or call (only Some/None control flow drives a content-independent u32 counter) and the span is unused after the loop. It is the clean counterpart that marks the detector's boundary \u2014 CC-016 (emit after pop) and NEG-011 (arithmetic on the popped value) FIRE, this one is SILENT \u2014 so use-after-pop-front is not a fire-on-everything detector; its over-fire (NEG-011) specifically needs the popped value to flow into a call/arithmetic. Constructed and ours, so it probes specificity but is NOT independent and does not open the gate. See 2026-12-10_negatives-null-control-v2.json.",
+   "source": "MIESC-constructed post-hoc clean negative for array_span_misuse (the true-negative counterpart of CC-016 / NEG-011). Counts only; `constructed-clean` kind, never pooled with referenced or constructed-fixed negatives.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
   }
  ]
 }

@@ -128,20 +128,23 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
       INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). 11 negatives, three
       kinds never pooled: 4 referenced-clean devnet0x intros (only challenge3 exercises a surface —
       access_control, a tx-origin false positive) + 2 constructed-fixed (clean_for access_control /
-      l1_l2_messaging) + 5 constructed-clean (NEG-007..011, one per remaining mapped-detector class:
-      reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse; each on the safe
-      side of its detector, claim committed before scan). GATE FRAMING: 7 of 8 classes have a mapped
+      l1_l2_messaging) + 6 constructed-clean (NEG-007..012, covering the remaining mapped-detector
+      classes reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse — the last
+      has two, NEG-011 and the post-hoc NEG-012; each on the safe side of its detector, claim
+      committed before scan except NEG-012 which is disclosed post-hoc). GATE FRAMING: 7 of 8 classes have a mapped
       detector; business_logic has NONE → uncontrollable by construction, outside the gate. The gate
       needs every mapped class controlled by an INDEPENDENT clean negative at a low FP rate; only the
       referenced negatives are independent and they control just ONE mapped class — access_control —
       which is itself a false positive (NEG-003 tx-origin; access_control also false-positives on the
       constructed-fixed NEG-005 via fix-induced unchecked-zero-owner). l1_l2_messaging is controlled
-      only by the constructed-fixed NEG-006 (clean, not independent). The 5 constructed-clean
+      only by the constructed-fixed NEG-006 (clean, not independent). The 6 constructed-clean
       negatives probe the rest: bad_randomness/reentrancy/unchecked_return clean (each with a
       demonstrated firing twin), and TWO over-fire FALSE POSITIVES — arithmetic (NEG-007:
       felt252-unsafe-arithmetic over-fires on a constant operand) and array_span_misuse (NEG-011:
-      use-after-pop-front over-fires on a legitimate Span<u128> summed via pop_front; the detector is
-      shown live by the CC-016 true positive, and skips felt252 pops by design). Being ours they are
+      use-after-pop-front over-fires on a legitimate Span<u128> summed via pop_front). For
+      array_span_misuse the detector is shown live by the CC-016 true positive and silent on the
+      post-hoc clean NEG-012 (drain-and-count) — CC-016 fires / NEG-011 over-fires / NEG-012 silent
+      marks its boundary; it skips felt252 pops by design. Being ours they are
       not independent, so uncontrolled_mapped_by_independent lists six of seven mapped classes. The native-2x independent recall (3 of 9
       evaluable; rate only in the JSON) stays PROVISIONAL.
       The wrong-label control does not substitute for this.
