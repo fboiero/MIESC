@@ -1,0 +1,628 @@
+{
+ "corpus": "cairo-curated",
+ "version": "v0.4-negatives-null-control",
+ "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
+ "negatives_null_control": {
+  "compiled": 13,
+  "no_compile": 0,
+  "no_source": 0,
+  "classes_with_mapped_detector": [
+   "access_control",
+   "arithmetic",
+   "array_span_misuse",
+   "bad_randomness",
+   "l1_l2_messaging",
+   "reentrancy",
+   "unchecked_return"
+  ],
+  "classes_without_detector": [
+   "business_logic"
+  ],
+  "referenced": {
+   "contracts": [
+    "NEG-001",
+    "NEG-002",
+    "NEG-003",
+    "NEG-004",
+    "NEG-013"
+   ],
+   "false_positive_contracts": [
+    "NEG-003",
+    "NEG-013"
+   ],
+   "per_class": {
+    "access_control": {
+     "controlled_by": [
+      "NEG-003"
+     ],
+     "false_positives": [
+      "NEG-003"
+     ]
+    },
+    "l1_l2_messaging": {
+     "controlled_by": [
+      "NEG-013"
+     ],
+     "false_positives": [
+      "NEG-013"
+     ]
+    }
+   },
+   "credited_outside_claim": [
+    {
+     "id": "NEG-013",
+     "classes": [
+      "reentrancy"
+     ]
+    }
+   ],
+   "uncontrolled_mapped_classes": [
+    "arithmetic",
+    "array_span_misuse",
+    "bad_randomness",
+    "reentrancy",
+    "unchecked_return"
+   ]
+  },
+  "constructed_fixed": {
+   "contracts": [
+    "NEG-005",
+    "NEG-006"
+   ],
+   "false_positive_contracts": [
+    "NEG-005"
+   ],
+   "per_class": {
+    "access_control": {
+     "controlled_by": [
+      "NEG-005"
+     ],
+     "false_positives": [
+      "NEG-005"
+     ]
+    },
+    "l1_l2_messaging": {
+     "controlled_by": [
+      "NEG-006"
+     ],
+     "false_positives": []
+    }
+   },
+   "credited_outside_claim": [
+    {
+     "id": "NEG-006",
+     "classes": [
+      "arithmetic"
+     ]
+    }
+   ],
+   "uncontrolled_mapped_classes": [
+    "arithmetic",
+    "array_span_misuse",
+    "bad_randomness",
+    "reentrancy",
+    "unchecked_return"
+   ]
+  },
+  "constructed_clean": {
+   "contracts": [
+    "NEG-007",
+    "NEG-008",
+    "NEG-009",
+    "NEG-010",
+    "NEG-011",
+    "NEG-012"
+   ],
+   "false_positive_contracts": [
+    "NEG-007",
+    "NEG-011"
+   ],
+   "per_class": {
+    "arithmetic": {
+     "controlled_by": [
+      "NEG-007"
+     ],
+     "false_positives": [
+      "NEG-007"
+     ]
+    },
+    "array_span_misuse": {
+     "controlled_by": [
+      "NEG-011",
+      "NEG-012"
+     ],
+     "false_positives": [
+      "NEG-011"
+     ]
+    },
+    "bad_randomness": {
+     "controlled_by": [
+      "NEG-008"
+     ],
+     "false_positives": []
+    },
+    "reentrancy": {
+     "controlled_by": [
+      "NEG-009"
+     ],
+     "false_positives": []
+    },
+    "unchecked_return": {
+     "controlled_by": [
+      "NEG-010"
+     ],
+     "false_positives": []
+    }
+   },
+   "credited_outside_claim": [
+    {
+     "id": "NEG-009",
+     "classes": [
+      "access_control",
+      "unchecked_return"
+     ]
+    },
+    {
+     "id": "NEG-010",
+     "classes": [
+      "access_control"
+     ]
+    }
+   ],
+   "uncontrolled_mapped_classes": [
+    "access_control",
+    "l1_l2_messaging"
+   ]
+  },
+  "uncontrolled_mapped_by_independent": [
+   "arithmetic",
+   "array_span_misuse",
+   "bad_randomness",
+   "reentrancy",
+   "unchecked_return"
+  ],
+  "note": "SEED null control, INSUFFICIENT to publish recall. Three kinds (referenced, constructed_fixed, constructed_clean) are reported separately and never pooled; only `referenced` is independent and counts toward the gate. A class is controlled only where a negative exercises it AND is asserted clean for it; a false positive is a class-claimed-clean still credited; a credit on a class never claimed clean is `credited_outside_claim`. Classes in `classes_without_detector` (no mapped detector, e.g. business_logic) are outside the gate by construction. The gate opens only when every class in `classes_with_mapped_detector` is controlled by an independent clean negative at a low false-positive rate; see `uncontrolled_mapped_by_independent`."
+ },
+ "rows": [
+  {
+   "id": "NEG-001",
+   "kind": "referenced-clean",
+   "surface": [],
+   "clean_for": [],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge1.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 1 'DEPLOY A CONTRACT' \u2014 an empty deploy stub (isComplete returns true), no vulnerability in any of the 8 classes. Exercises no class surface (no external call, arithmetic, block value, randomness source or gated write), so it controls nothing; included to show the pipeline does not invent findings on trivial code. DISCLOSURE: this file was scanned during the native-2x pass BEFORE being designated a negative (no bug present, so designation is from the source, not from the scan).",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-002",
+   "kind": "referenced-clean",
+   "surface": [],
+   "clean_for": [],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge2.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 2 'CALL ME' \u2014 call_me() flips a bool flag; an intro with no security property to violate. Exercises no class surface (the write is ungated by design and there is no external call/arith/block/randomness), so it controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-003",
+   "kind": "referenced-clean",
+   "surface": [
+    "access_control"
+   ],
+   "clean_for": [
+    "access_control"
+   ],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge3.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 3 'CHOOSE A NICKNAME'. Read in full at the pinned commit: Nickname::isComplete only READS the caller's own nickname via a dispatcher keyed on get_tx_info().account_contract_address \u2014 there is no privileged action, no owner, no state write, so there is no access-control vulnerability. It DOES exercise the access_control surface (it uses the tx-origin value), which is why it is the one referenced negative that controls access_control. RESULT 2026-12-10: Caracal's `tx-origin` detector fires on it -> a FALSE POSITIVE for access_control (the tx-origin value guards nothing). DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from reading the source.",
+   "status": "scanned",
+   "detected_detectors": [
+    "tx-origin"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "tx-origin",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The transaction origin contract address is used in an access control check in the function challenge3::challenge3::Nickname::NicknameImpl::isComplete (challenge3.cairo:24)",
+     "locations": [
+      {
+       "file": "challenge3.cairo",
+       "line": 24,
+       "col": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-004",
+   "kind": "referenced-clean",
+   "surface": [],
+   "clean_for": [],
+   "fetch": {
+    "repo": "https://github.com/devnet0x/Starknet-Security-Challenges-Factory",
+    "commit": "85b1e8f2bde2f2aad8d74f37b2cb0545a88394fc",
+    "path": "src/assets/challenge7.cairo",
+    "license": "NONE DECLARED upstream (see CC-005). NOT vendored; fetched at the pinned commit."
+   },
+   "source": "devnet0x challenge 7 deployer/checker (the file that compiles; the vulnerable VToken is the separate CC-014 that does not compile). It only deploys a class by a CONSTANT class hash and reads a balance, so it carries no bug and its deploy is not caller-controlled -> exercises no mapped class surface, controls nothing. DISCLOSURE: scanned during the native-2x pass before being designated a negative; designation is from the source.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-005",
+   "kind": "constructed-fixed",
+   "file": "negatives/clean/fixed_vault_upgrade.cairo",
+   "surface": [
+    "access_control"
+   ],
+   "clean_for": [
+    "access_control"
+   ],
+   "source": "Constructed-fixed counterpart of smoke CC-001 (unprotected_vault_upgrade): `upgrade` now asserts the caller is the stored owner before replace_class_syscall. Clean claim SCOPED to access_control. The fix was written to silence Caracal's `unprotected-replace-class` finding (stated before scanning); `controlled-replace-class` may still fire because the class hash remains a caller-supplied argument, and whatever fires is recorded, not edited away. Counts only; mirror of the smoke tier, never pooled with the referenced negatives.",
+   "status": "scanned",
+   "detected_detectors": [
+    "controlled-replace-class",
+    "unchecked-zero-owner"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "controlled-replace-class",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "replace_class_syscall with user controlled class hash in fixed_vault_upgrade::fixed_vault_upgrade::FixedVaultUpgrade::upgrade\n replace_class_syscall (fixed_vault_upgrade.cairo:29)",
+     "locations": [
+      {
+       "file": "fixed_vault_upgrade.cairo",
+       "line": 29,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor fixed_vault_upgrade::fixed_vault_upgrade::FixedVaultUpgrade::constructor (fixed_vault_upgrade.cairo:20)",
+     "locations": [
+      {
+       "file": "fixed_vault_upgrade.cairo",
+       "line": 20,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-006",
+   "kind": "constructed-fixed",
+   "file": "negatives/clean/validated_l1_deposit.cairo",
+   "surface": [
+    "l1_l2_messaging",
+    "arithmetic"
+   ],
+   "clean_for": [
+    "l1_l2_messaging"
+   ],
+   "source": "Constructed-fixed counterpart of smoke CC-002 (unvalidated_l1_deposit): the #[l1_handler] now asserts from_address equals the stored trusted L1 bridge before crediting. Clean claim SCOPED to l1_l2_messaging. The fix was written to silence Caracal's `unchecked-l1-handler-from` finding (stated before scanning); the felt252 `+ amount` may still raise `felt252-unsafe-arithmetic`, in which case this file is NOT clean for arithmetic and that is the recorded result. Counts only; mirror of the smoke tier, never pooled with the referenced negatives.",
+   "status": "scanned",
+   "detected_detectors": [
+    "felt252-unsafe-arithmetic"
+   ],
+   "detected_classes": [
+    "arithmetic"
+   ],
+   "detected_findings": [
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function validated_l1_deposit::validated_l1_deposit::ValidatedL1Deposit::handle_deposit uses the felt252 operation core::Felt252Add::add (validated_l1_deposit.cairo:26) with the user-controlled operands: 2nd, which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "validated_l1_deposit.cairo",
+       "line": 26,
+       "col": 36
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-007",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_internal_counter.cairo",
+   "surface": [
+    "arithmetic"
+   ],
+   "clean_for": [
+    "arithmetic"
+   ],
+   "firing_twin": "n/a \u2014 this negative itself fires felt252-unsafe-arithmetic (a false positive); the detector is demonstrably live (CC-002, NEG-006 fire it on user-controlled operands)",
+   "source": "Constructed-clean negative for arithmetic. Caracal's `felt252-unsafe-arithmetic` fires on felt252 arithmetic with USER-CONTROLLED params; this contract increments an internal felt252 counter by a CONSTANT (no function argument feeds the add), the safe side of that detector. Expected silent for arithmetic (claim stated before scanning). A fresh clean contract, not a fix of any smoke contract; counts only; reported as its own `constructed-clean` kind, never pooled with the referenced or constructed-fixed negatives.",
+   "status": "scanned",
+   "detected_detectors": [
+    "felt252-unsafe-arithmetic"
+   ],
+   "detected_classes": [
+    "arithmetic"
+   ],
+   "detected_findings": [
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function clean_internal_counter::clean_internal_counter::CleanInternalCounter::tick uses the felt252 operation core::Felt252Add::add (clean_internal_counter.cairo:19), which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "clean_internal_counter.cairo",
+       "line": 19,
+       "col": 28
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-008",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_timestamp_deadline.cairo",
+   "surface": [
+    "bad_randomness"
+   ],
+   "clean_for": [
+    "bad_randomness"
+   ],
+   "firing_twin": "CC-006 (challenge6) fires block-values-for-randomness on pedersen(block_number, block_timestamp) entropy, so the silent result here is meaningful",
+   "source": "Constructed-clean negative for bad_randomness. Caracal's `block-values-for-randomness` fires on a block timestamp/number used AS A RANDOMNESS SOURCE (hashed or reduced by modulo); this contract reads block_timestamp only to enforce a deadline via a comparison, the safe side of that detector. Expected silent for bad_randomness (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-009",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_cei_withdraw.cairo",
+   "surface": [
+    "reentrancy"
+   ],
+   "clean_for": [
+    "reentrancy"
+   ],
+   "firing_twin": "a scratchpad probe that moves the external call BEFORE the storage write fires `reentrancy` (write-after-call), so the silent CEI result here is meaningful (probe diagnostic, not committed)",
+   "source": "Constructed-clean negative for reentrancy. Caracal's reentrancy family fires on storage written/read or events emitted AFTER an external call; this withdraw follows checks-effects-interactions (zeroes the balance and emits its event BEFORE the external token transfer), the safe side of all four reentrancy detectors. Expected silent for reentrancy (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled.",
+   "status": "scanned",
+   "detected_detectors": [
+    "unchecked-transfer",
+    "unchecked-zero-owner",
+    "unused-return"
+   ],
+   "detected_classes": [
+    "access_control",
+    "unchecked_return"
+   ],
+   "detected_findings": [
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to clean_cei_withdraw::clean_cei_withdraw::IERC20DispatcherImpl::transfer (clean_cei_withdraw.cairo:57) is never checked in clean_cei_withdraw::clean_cei_withdraw::CleanCeiWithdraw::withdraw",
+     "locations": [
+      {
+       "file": "clean_cei_withdraw.cairo",
+       "line": 57,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor clean_cei_withdraw::clean_cei_withdraw::CleanCeiWithdraw::constructor (clean_cei_withdraw.cairo:43)",
+     "locations": [
+      {
+       "file": "clean_cei_withdraw.cairo",
+       "line": 43,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to clean_cei_withdraw::clean_cei_withdraw::IERC20DispatcherImpl::transfer (clean_cei_withdraw.cairo:57) in clean_cei_withdraw::clean_cei_withdraw::CleanCeiWithdraw::withdraw",
+     "locations": [
+      {
+       "file": "clean_cei_withdraw.cairo",
+       "line": 57,
+       "col": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-010",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_checked_transfer.cairo",
+   "surface": [
+    "unchecked_return"
+   ],
+   "clean_for": [
+    "unchecked_return"
+   ],
+   "firing_twin": "NEG-009's own withdraw ignores its transfer bool and fires unchecked-transfer + unused-return, so the silent (checked) result here is meaningful",
+   "source": "Constructed-clean negative for unchecked_return. Caracal's `unchecked-transfer` fires on an ERC20 transfer whose returned bool is ignored and `unused-return` on any ignored return; this contract asserts the bool returned by transfer, the safe side of both. Expected silent for unchecked_return (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled.",
+   "status": "scanned",
+   "detected_detectors": [
+    "unchecked-zero-owner"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor clean_checked_transfer::clean_checked_transfer::CleanCheckedTransfer::constructor (clean_checked_transfer.cairo:25)",
+     "locations": [
+      {
+       "file": "clean_checked_transfer.cairo",
+       "line": 25,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-011",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_span_sum.cairo",
+   "surface": [
+    "array_span_misuse"
+   ],
+   "clean_for": [
+    "array_span_misuse"
+   ],
+   "outcome": "FALSE POSITIVE",
+   "outcome_note": "CLAIMED clean (committed before the scan in 079113bc), but use-after-pop-front FIRED. This is a genuine over-fire: the function is legitimate clean code \u2014 it sums a Span<u128> with pop_front in a loop and never reuses the span afterwards \u2014 but the detector counts the POPPED VALUE being used in an arithmetic/function call as 'using the span'. Mechanism (source use_after_pop_front.rs + one-variable probes, 2026-12-10): a statement counts as a use when it is a FunctionCall/syscall/Span-construct whose args are TAINTED by the collection; the popped element is taint-linked to the span, so feeding it to the u128 add libfunc trips the detector. Isolated: `let _x = *v;` (store only) is silent; `let _x = *v + 1;` (arithmetic on the popped value, discarded, not returned) FIRES; a loop counter not derived from the contents is silent. So array_span_misuse is a SECOND over-fire alongside NEG-007: any real computation on popped data is flagged. Element type is u128 because use-after-pop-front SKIPS all felt252 pop_front by design (felt252 pops are the compiler's inlined Serde::deserialize plumbing and cannot be told apart from user pops), so a felt252 negative would be a blind spot. See result 2026-12-10_negatives-null-control-v2.json. This NEG-011 row supersedes the felt252 version described in the earlier (pushed) ...-expanded.json.",
+   "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled.",
+   "status": "scanned",
+   "detected_detectors": [
+    "use-after-pop-front"
+   ],
+   "detected_classes": [
+    "array_span_misuse"
+   ],
+   "detected_findings": [
+    {
+     "detector": "use-after-pop-front",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "The span #1 is used after removing elements from it in the function clean_span_sum::clean_span_sum::CleanSpanSum::sum[198-380] (clean_span_sum.cairo:17)",
+     "locations": [
+      {
+       "file": "clean_span_sum.cairo",
+       "line": 17,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NEG-012",
+   "kind": "constructed-clean",
+   "file": "negatives/clean/clean_span_count.cairo",
+   "surface": [
+    "array_span_misuse"
+   ],
+   "clean_for": [
+    "array_span_misuse"
+   ],
+   "post_hoc": true,
+   "outcome": "TRUE NEGATIVE (silent)",
+   "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo:26) fires use-after-pop-front on the real footgun, so this silent result is meaningful",
+   "outcome_note": "POST-HOC, disclosed as such: unlike NEG-007..011 this shape was NOT pre-registered \u2014 it was written after one-variable probes (2026-12-10) had already shown use-after-pop-front stays silent on it, so the 'expected silent' claim is confirmatory, not blind, and this negative does NOT count as independent evidence. It drains a Span<u128> with pop_front to COUNT elements: the popped VALUES are never used in a computation or call (only Some/None control flow drives a content-independent u32 counter) and the span is unused after the loop. It is the clean counterpart that marks the detector's boundary \u2014 CC-016 (emit after pop) and NEG-011 (arithmetic on the popped value) FIRE, this one is SILENT \u2014 so use-after-pop-front is not a fire-on-everything detector; its over-fire (NEG-011) specifically needs the popped value to flow into a call/arithmetic. Constructed and ours, so it probes specificity but is NOT independent and does not open the gate. See 2026-12-10_negatives-null-control-v2.json.",
+   "source": "MIESC-constructed post-hoc clean negative for array_span_misuse (the true-negative counterpart of CC-016 / NEG-011). Counts only; `constructed-clean` kind, never pooled with referenced or constructed-fixed negatives.",
+   "status": "scanned",
+   "detected_detectors": [],
+   "detected_classes": [],
+   "detected_findings": []
+  },
+  {
+   "id": "NEG-013",
+   "kind": "referenced-clean",
+   "surface": [
+    "l1_l2_messaging"
+   ],
+   "clean_for": [
+    "l1_l2_messaging"
+   ],
+   "contract_file": "contracts/token_bridge.cairo",
+   "fetch": {
+    "repo": "https://github.com/starkware-libs/cairo",
+    "commit": "eea264fa54fac04a1a5745ad533a0c0ab3106ab3",
+    "path": "crates/cairo-lang-starknet/cairo_level_tests",
+    "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. The single file contracts/token_bridge.cairo does NOT compile standalone (the bundled 2.20 corelib makes is_zero/is_non_zero ambiguous under caracal's default single-file edition), so the TARGET is the whole crate directory, which carries a cairo_project.toml (edition 2024_07) that caracal compiles IN-PROCESS with source locations; findings are then scoped to contract_file via their locations[].file."
+   },
+   "source": "The StarkGate reference token bridge (CONTRACT_IDENTITY 'STARKGATE') from the Cairo compiler's own cairo_level_tests. INDEPENDENT: written and maintained by StarkWare, neither authored nor edited by us, carried unmodified by reference. It EXERCISES the l1_l2_messaging surface on the SAFE side of both mapped detectors: the #[l1_handler] handle_deposit asserts from_address == l1_bridge before acting (safe side of `unchecked-l1-handler-from`), and initiate_withdraw's send_message_to_l1 targets the stored, governor-set L1 bridge, not a caller-supplied address (safe side of `controlled-l1-message`). Expected SILENT for l1_l2_messaging (claim stated from reading the source BEFORE the scan). CLEAN BASIS: a reference implementation plus our reading of the code \u2014 weaker than an external audit, so recorded as such. First INDEPENDENT negative that controls l1_l2_messaging (previously controlled only by the constructed-fixed NEG-006). Counts toward the gate's INDEPENDENCE requirement; `referenced-clean` kind, never pooled with the constructed kinds. NOTE: the contract also governs set_l1_bridge/set_l2_token with get_caller_address() == governor (owner-style access control, not tx-origin) and checks non-zero in its constructor, but this label SCOPES its clean claim to l1_l2_messaging only; an access_control claim is left to a future increment.",
+   "status": "scanned",
+   "detected_detectors": [
+    "controlled-l1-message",
+    "reentrancy-events"
+   ],
+   "detected_classes": [
+    "l1_l2_messaging",
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "controlled-l1-message",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "send_message_to_l1_syscall with user controlled to_address in cairo_level_tests::contracts::token_bridge::token_bridge::TokenBridgeImpl::initiate_withdraw\n send_message_to_l1_syscall (contracts/token_bridge.cairo:130)",
+     "locations": [
+      {
+       "file": "contracts/token_bridge.cairo",
+       "line": 130,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in cairo_level_tests::contracts::token_bridge::token_bridge::__wrapper__TokenBridgeImpl__initiate_withdraw\n\tExternal call to cairo_level_tests::contracts::token_bridge::IMintableTokenDispatcherImpl::permissioned_burn (contracts/token_bridge.cairo:123) done in cairo_level_tests::contracts::token_bridge::token_bridge::TokenBridgeImpl::initiate_withdraw\n\tEvent emitted after the call by cairo_level_tests::contracts::token_bridge::token_bridge::ContractStateEventEmitter::emit (contracts/token_bridge.cairo:134) in cairo_level_tests::contracts::token_bridge::token_bridge::TokenBridgeImpl::initiate_withdraw.",
+     "locations": [
+      {
+       "file": "contracts/token_bridge.cairo",
+       "line": 123,
+       "col": 13
+      },
+      {
+       "file": "contracts/token_bridge.cairo",
+       "line": 134,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

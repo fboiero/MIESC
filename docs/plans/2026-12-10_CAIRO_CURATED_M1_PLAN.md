@@ -125,19 +125,21 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
 - [x] Seed v0 pipeline working end-to-end.
 - [x] Wrong-label control implemented + unit-tested (class-level matcher check, PROVISIONAL).
 - [ ] **Negatives null control** (contracts with no real vulnerability) — SEED landed, still
-      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). 12 negatives, three
-      kinds never pooled: 4 referenced-clean devnet0x intros (only challenge3 exercises a surface —
-      access_control, a tx-origin false positive) + 2 constructed-fixed (clean_for access_control /
+      INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). 13 negatives, three
+      kinds never pooled: 5 referenced-clean (4 devnet0x intros — only challenge3 exercises a surface,
+      access_control, a tx-origin false positive — plus NEG-013, the independent StarkGate token bridge,
+      an l1_l2_messaging controlled-l1-message false positive) + 2 constructed-fixed (clean_for access_control /
       l1_l2_messaging) + 6 constructed-clean (NEG-007..012, covering the remaining mapped-detector
       classes reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse — the last
       has two, NEG-011 and the post-hoc NEG-012; each on the safe side of its detector, claim
       committed before scan except NEG-012 which is disclosed post-hoc). GATE FRAMING: 7 of 8 classes have a mapped
       detector; business_logic has NONE → uncontrollable by construction, outside the gate. The gate
-      needs every mapped class controlled by an INDEPENDENT clean negative at a low FP rate; only the
-      referenced negatives are independent and they control just ONE mapped class — access_control —
-      which is itself a false positive (NEG-003 tx-origin; access_control also false-positives on the
-      constructed-fixed NEG-005 via fix-induced unchecked-zero-owner). l1_l2_messaging is controlled
-      only by the constructed-fixed NEG-006 (clean, not independent). The 6 constructed-clean
+      needs every mapped class controlled by an INDEPENDENT clean negative at a low FP rate; the
+      referenced negatives are the only independent ones and they now control TWO mapped classes —
+      access_control (NEG-003 tx-origin) and l1_l2_messaging (NEG-013 controlled-l1-message on the
+      StarkGate bridge) — BOTH of them false positives (access_control also false-positives on the
+      constructed-fixed NEG-005 via fix-induced unchecked-zero-owner; l1_l2_messaging is additionally
+      controlled, clean, by the constructed-fixed NEG-006). The 6 constructed-clean
       negatives probe the rest: bad_randomness/reentrancy/unchecked_return clean (each with a
       demonstrated firing twin), and TWO over-fire FALSE POSITIVES — arithmetic (NEG-007:
       felt252-unsafe-arithmetic over-fires on a constant operand) and array_span_misuse (NEG-011:
@@ -145,8 +147,9 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
       array_span_misuse the detector is shown live by the CC-016 true positive and silent on the
       post-hoc clean NEG-012 (drain-and-count) — CC-016 fires / NEG-011 over-fires / NEG-012 silent
       marks its boundary; it skips felt252 pops by design. Being ours they are
-      not independent, so uncontrolled_mapped_by_independent lists six of seven mapped classes. The native-2x independent recall (3 of 9
-      evaluable; rate only in the JSON) stays PROVISIONAL.
+      not independent, so uncontrolled_mapped_by_independent lists five of seven mapped classes
+      (arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return). The native-2x
+      independent recall (3 of 9 evaluable; rate only in the JSON) stays PROVISIONAL.
       The wrong-label control does not substitute for this.
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
 - [x] Roadmap P3 (devnet0x factory) landed: 9 independent native-2x challenges **by reference**
@@ -166,20 +169,21 @@ a **false HIT** and inflate recall. So: prefer storing dispatchers as upstream d
 helpers as the original structured them; and record every port-induced finding in `PROVENANCE.md`,
 tagged, so hits can be audited.
 
-## Independent-negative feasibility pass — VERIFIED BLOCKED (2026-12-10)
+## Independent-negative feasibility pass (2026-12-10) — route found; NEG-013 landed
 
-Goal: obtain INDEPENDENT (`referenced-clean`) negatives that EXERCISE the six still-uncontrolled
-mapped classes on the safe side (reentrancy, arithmetic, unchecked_return, bad_randomness,
-array_span_misuse, l1_l2_messaging). Only independent negatives open the gate; the constructed-clean
-NEG-007..012 probe specificity but do not. A feasibility pass was run against external, audited or
-reference Cairo 2.x code — not the devnet0x CTF (which is designed vulnerable, not clean on these
-surfaces). Toolchain recorded: **caracal 0.3.0 (bundled Cairo 2.20.0); scarb 2.9.2 (cairo 2.9.2)**.
+Goal: obtain INDEPENDENT (`referenced-clean`) negatives that EXERCISE the still-uncontrolled mapped
+classes on the safe side (reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse,
+l1_l2_messaging). Only independent negatives open the gate; the constructed-clean NEG-007..012 probe
+specificity but do not. The pass ran against external, audited or reference Cairo 2.x code — not the
+devnet0x CTF (designed vulnerable, not clean on these surfaces). Toolchain recorded: **caracal 0.3.0
+(bundled Cairo 2.20.0); scarb 2.9.2 (cairo 2.9.2)**.
 
-Enabling discovery (useful regardless): **caracal `detect` can target a whole Scarb project**, not
-only a single `.cairo` file — it runs `scarb metadata` and, when it can, compiles the project
-IN-PROCESS with the bundled 2.20 compiler. So audited libraries are reachable *in principle*. Three
-concrete routes were attempted; each is blocked by a distinct **toolchain** wall (none is the Cairo
-source, the licence, or the detector):
+Enabling discovery: **caracal `detect` can target a whole project**, not only a single `.cairo` file.
+For a Scarb project it runs `scarb metadata`; for a plain Cairo project it reads `cairo_project.toml`
+and compiles IN-PROCESS with the bundled 2.20 compiler, keeping source locations. Three routes were
+attempted. Two audited-library routes are blocked by toolchain walls; the compiler-repo route WORKS
+and produced the first independent l1_l2 negative (NEG-013). None of the walls is the Cairo source,
+the licence, or the detector.
 
 1. **Audited library scanned as a workspace member** — OpenZeppelin cairo-contracts v0.20.0
    (`7756fd1…`, MIT; pinned to `starknet = 2.9.1`, which the installed scarb 2.9.2 satisfies), e.g.
@@ -197,33 +201,44 @@ source, the licence, or the detector):
    build-external-contracts … only scarb can reproduce → analyzing pre-built artifacts instead —
    source locations are unavailable`. This is a **degraded** scan of scarb-built sierra, not a
    source-level analysis, so it is NOT evaluable against the honest-measurement bar (no source
-   locations; unscoped across the whole dependency graph). Observation only, NOT scored: even
-   degraded it fired 66 `felt252-unsafe-arithmetic` across OZ's audited graph, directionally
-   consistent with the NEG-007 over-fire — but unscoped and quality-caveated, so it grounds no claim.
+   locations; unscoped across the whole dependency graph). DISCLOSURE: those 79 findings were VIEWED,
+   so any later use of these OZ presets as negatives would be POST-HOC. No claim is drawn from them;
+   in particular the felt252-unsafe-arithmetic count seen there is NOT reported as a result (the
+   artifacts were built without the `inlining-strategy = "avoid"` / `sierra-replace-ids = true`
+   settings the NOTE calls for, and only a degraded subset of the output is meaningful).
 
-3. **Single-file reference fixture from the Cairo compiler repo** — `starkware-libs/cairo` at the tag
-   matching the bundled compiler (`v2.20.0`, `eea264f…`, Apache-2.0), e.g. the self-contained
-   StarkGate `token_bridge.cairo`, which is an ideal l1_l2_messaging clean negative (its `#[l1_handler]`
-   validates `from_address`; its `send_message_to_l1` pins the stored L1 recipient). BLOCKED: as a
-   bare single file caracal uses a default edition under which the bundled 2.20 corelib exposes both
-   `Zeroable` and `core::num::traits::Zero`, so `is_zero`/`is_non_zero` are ambiguous (`error[E2046]`)
-   → `no_compile`. The fixture compiles only inside the compiler's own crate (`cairo_project.toml`,
-   `edition = 2024_07`). Edition/prelude drift, not the Cairo code or the detector. (The devnet0x
-   single files compiled only because their idioms happen to match caracal's default edition.)
+3. **Reference contract from the Cairo compiler repo — WORKS** — `starkware-libs/cairo` at the tag
+   matching the bundled compiler (`v2.20.0`, `eea264f…`, Apache-2.0). The single file
+   `cairo_level_tests/contracts/token_bridge.cairo` does NOT compile standalone (as a bare file
+   caracal's default edition exposes both `Zeroable` and `core::num::traits::Zero`, so
+   `is_zero`/`is_non_zero` are ambiguous — `error[E2046]`). But that was an edition artefact, not a
+   wall: pointing caracal at the **crate directory** `cairo_level_tests/` (which carries a
+   `cairo_project.toml`, `edition = 2024_07`) compiles the whole crate IN-PROCESS with source
+   locations and no fallback NOTE. `--contract-path` does NOT scope the findings (it selects what to
+   compile; the JSON still lists every contract), so the scorer scopes by each finding's
+   `locations[].file` to the labelled `contract_file`. This is now **NEG-013**, the first INDEPENDENT
+   negative controlling l1_l2_messaging — and it is a FALSE POSITIVE: `controlled-l1-message` fires on
+   the StarkGate bridge's `send_message_to_l1` (:130) because the recipient is read from storage
+   (governor-set), which the detector treats as user-controlled; the inbound `#[l1_handler]` is
+   correctly clean (`unchecked-l1-handler-from` does NOT fire — from_address is asserted). It also
+   fires `reentrancy-events` (:123, event after an external call), credited_outside_claim since the
+   label scopes its clean claim to l1_l2_messaging only. See `2026-12-10_negatives-null-control-v3.json`.
 
-Conclusion: with the pinned fork + the installed scarb 2.9.2, independent clean negatives for the
-uncontrolled mapped classes are **not reachable** without a toolchain change — a scarb whose compiler
-matches the bundle so a dependency-built target compiles in-process, or an edition-pinned single-file
-path. That change is open-ended and was **deliberately not undertaken** (do NOT upgrade scarb, Rust or
-snforge). So `uncontrolled_mapped_by_independent` stays at **6 of 7**, the gate stays CLOSED, and the
-native-2x independent recall stays PROVISIONAL. The probes were diagnostic only (scratchpad; nothing
-vendored or committed).
+Result: the gate's `uncontrolled_mapped_by_independent` drops from **6 to 5 of 7**
+(arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return remain). Two mapped
+classes now have independent control — access_control (NEG-003) and l1_l2_messaging (NEG-013) — and
+BOTH are false positives, so the gate stays CLOSED and the native-2x independent recall stays
+PROVISIONAL (3/9, unchanged). The OZ library routes (1, 2) remain blocked without an open-ended
+toolchain change (a scarb whose compiler matches the bundle, so a dependency-built target compiles
+in-process); that change was **deliberately not undertaken** (do NOT upgrade scarb, Rust or snforge).
 
-**Prerequisite for any future Scarb-project negative** (before trusting such a scan): harden
-`cairo_curated_eval.detect()` so a caracal run whose stderr carries the `cannot compile … in-process`
-/ `analyzing pre-built artifacts` NOTE is recorded as **not evaluable**, never as a clean (silent)
-negative — the degraded fallback exits 0 with no source locations and must not be read as specificity.
+Scorer hardening landed with NEG-013 (commit): `detect()` treats the pre-built-artifact fallback NOTE
+as not-evaluable (so a degraded scan is never read as a clean negative), tolerates a stdout compile
+preamble, and `scan_negatives` scopes a project scan's findings to the negative's `contract_file`.
 
-Next: **P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed hand-written tier; they
-do NOT open the gate). The gate itself waits on a toolchain path for independent library scanning, or
-a real-world onchain entry (zkLend v1, blocked on an old Cairo-1.x toolchain).
+Next: the compiler repo's `cairo_level_tests` holds more reference contracts that may yield INDEPENDENT
+negatives for the five classes still uncontrolled (e.g. `replace_class`/upgradable for access_control,
+ERC-20-style fixtures for unchecked_return/arithmetic) — each needs its own source-grounded clean claim,
+pre-registered before scanning. **P4 audit-repros** add VOLUME toward the ≥30 done-definition (disclosed
+hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays blocked on an
+old Cairo-1.x toolchain.

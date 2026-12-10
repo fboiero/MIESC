@@ -18,8 +18,8 @@ contracts were *written to exhibit* a class, so a "recall" on them would be circ
 contracts are logic/economic bugs static analysis is expected to miss — both report **counts
 only**. The native-2x tier produces an independent recall number, but it is **PROVISIONAL**: the
 negatives null control the plan's gate needs exists only as an insufficient seed (its independent
-negatives control only access_control, itself a false positive), and these are constructed CTF
-challenges, not real-world onchain exploits.
+negatives control only access_control and l1_l2_messaging, both false positives), and these are
+constructed CTF challenges, not real-world onchain exploits.
 
 The path to the full 30–50 externally-sourced contracts is the itemized roadmap in the plan
 document. A **published** recall figure appears only once the independent tiers are populated with
@@ -70,8 +70,8 @@ Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `
 5. **The finding→class match is PROVISIONAL** until every class with a mapped detector is controlled
    by an independent clean negative at a low false-positive rate: the match is class-level, so an
    incidental finding of the right class still credits a hit. A null-control seed now exists but its
-   independent negatives control only access_control (a false positive), so no recall is published
-   yet.
+   independent negatives control only access_control and l1_l2_messaging (both false positives), so
+   no recall is published yet.
 6. **No curation toward detectable bugs.** Real exploits are often logic/economic/oracle bugs
    static analysis cannot catch; a MISS is a published result.
 7. **No Cairo rate** goes into README/MULTICHAIN/grant/paper text until a dated independent result exists.
@@ -133,9 +133,9 @@ honest signal:
   ERC20 lockout bypass, error-driven drain, "private" vault: none maps to a detector.
 
 The figure is **provisional** for two reasons: the **negatives null control is only a seed** (its
-independent negatives control only access_control, itself a false positive; the constructed
-negatives probe the rest, and two of them — NEG-007 arithmetic and NEG-011 array_span_misuse — are
-over-fire false positives, not clean controls), and native-2x here is
+independent negatives control access_control and l1_l2_messaging, both false positives; the
+constructed negatives probe the rest, and two of them — NEG-007 arithmetic and NEG-011
+array_span_misuse — are over-fire false positives, not clean controls), and native-2x here is
 independent but **constructed** (CTF), not real-world onchain.
 The result JSON
 tags `independent_recall` accordingly. The wrong-label control runs over all 14 compiled contracts;
@@ -156,11 +156,22 @@ classes, **seven have a mapped detector**; **`business_logic` has none**, so it 
 credited and is uncontrollable by construction (reported under `classes_without_detector`, outside
 the gate). Three kinds, reported separately and never pooled:
 
-- **referenced-clean** (4 devnet0x intros, by reference): challenge1/2/7 exercise no class surface
-  (nothing to spuriously fire); **challenge3** does exercise `access_control` (it uses the tx-origin
-  value to read a nickname, guarding nothing) and Caracal's `tx-origin` detector fires on it — a
-  **false positive** for access_control. These were scanned during the native-2x pass before being
-  designated negatives (disclosed in `PROVENANCE.md`); designation is from the source, not the scan.
+- **referenced-clean** (5, by reference — the only independent kind): the 4 devnet0x intros plus the
+  StarkGate token bridge **NEG-013**. challenge1/2/7 exercise no class surface (nothing to spuriously
+  fire); **challenge3** does exercise `access_control` (it uses the tx-origin value to read a nickname,
+  guarding nothing) and Caracal's `tx-origin` detector fires on it — a **false positive** for
+  access_control (these four were scanned during the native-2x pass before being designated negatives,
+  disclosed in `PROVENANCE.md`; designation is from the source, not the scan). **NEG-013** is the
+  StarkGate reference `token_bridge.cairo` from the Cairo compiler repo (`starkware-libs/cairo`
+  v2.20.0, Apache-2.0, unmodified by reference), the first independent negative exercising
+  `l1_l2_messaging`. The single file does not compile standalone (edition ambiguity as a bare file),
+  so the target is its crate directory (`cairo_level_tests`, whose `cairo_project.toml` sets
+  `edition = 2024_07`), compiled in-process with source locations and findings scoped to the file. It
+  is a **false positive**: `controlled-l1-message` fires on `send_message_to_l1` (:130) because the
+  recipient is read from storage (governor-set), which the detector treats as user-controlled; the
+  inbound `#[l1_handler]` is correctly clean (`unchecked-l1-handler-from` does not fire — from_address
+  is asserted). It also fires `reentrancy-events` (:123), credited-outside-claim (the clean claim is
+  scoped to `l1_l2_messaging`).
 - **constructed-fixed** (2, vendored, written AFTER seeing which slugs fire — the mirror of the
   smoke tier, counts only, never pooled): `fixed_vault_upgrade` (owner-guarded `upgrade`) and
   `validated_l1_deposit` (from_address check). Each **did silence its targeted slug**
@@ -205,13 +216,16 @@ the gate). Three kinds, reported separately and never pooled:
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
-control only `access_control` (a false positive) — the other six mapped classes have NO independent
-negative. The constructed-clean set probes five of them (three clean — bad_randomness, reentrancy,
+now control **two** mapped classes — `access_control` (NEG-003) and `l1_l2_messaging` (NEG-013) — and
+**both are false positives**, so the five remaining mapped classes still have NO independent negative.
+The constructed-clean set probes those five (three clean — bad_randomness, reentrancy,
 unchecked_return; arithmetic an over-fire false positive via NEG-007; array_span_misuse BOTH a false
 positive (NEG-011) and a clean true-negative (NEG-012, post-hoc), with its detector shown live by
-the CC-016 true positive) but is not independent, so `uncontrolled_mapped_by_independent` still lists
-all six. `business_logic` is outside the gate (no detector). It does not open the recall-publication
-gate; the independent recall stays PROVISIONAL.
+the CC-016 true positive) but is not independent, so `uncontrolled_mapped_by_independent` lists
+those **five** (arithmetic, array_span_misuse, bad_randomness, reentrancy, unchecked_return).
+`business_logic` is outside the gate (no detector). Even the two controlled classes are controlled
+only by false positives, so the gate stays CLOSED; the independent recall stays PROVISIONAL. Full
+outcome in `2026-12-10_negatives-null-control-v3.json`.
 
 ```
   negatives/

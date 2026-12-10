@@ -118,9 +118,9 @@ source depends on sibling contracts and does **not** compile standalone on the f
 labelled — they are, however, candidate material for the future **negatives null control**.
 
 The figure stays provisional because (1) the **negatives null control** the plan's gate needs
-exists only as an **insufficient SEED** — its independent negatives control only access_control,
-itself a false positive (the full per-kind picture, including the six constructed-clean negatives,
-is in the null-control section below) — and (2) these are constructed CTF challenges, not
+exists only as an **insufficient SEED** — its independent negatives control only access_control and
+l1_l2_messaging, both false positives (the full per-kind picture, including the six constructed-clean
+negatives, is in the null-control section below) — and (2) these are constructed CTF challenges, not
 real-world onchain contracts. The
 wrong-label control runs over all 14 compiled contracts (the spurious-hit rate is in the result
 JSON); read its `per_contract` list, not the aggregate.
@@ -153,6 +153,7 @@ by construction — it is reported under `classes_without_detector` and excluded
 | NEG-010 | constructed-clean | ERC20 transfer with the returned bool asserted | unchecked_return | **clean** — no `unchecked-transfer`/`unused-return` (the bool is checked). `unchecked-zero-owner` fired on the constructor's token setter → credited-outside-claim (access_control), not a false positive |
 | NEG-011 | constructed-clean | legitimate `Span<u128>` summed via pop_front, span not reused after the loop | array_span_misuse | **FALSE POSITIVE** — claimed silent, but `use-after-pop-front` FIRED (clean_span_sum.cairo:17). The detector counts the POPPED VALUE used in an arithmetic/function call as "using the span" (taint-linked); `let _x = *v + 1;` fires while `let _x = *v;` is silent — an over-fire on normal span consumption. Pre-scan claim was "expected silent"; recorded as credited, source NOT edited to change the verdict. Detector shown live by the CC-016 true positive |
 | NEG-012 | constructed-clean (POST-HOC) | drains a `Span<u128>` with pop_front to COUNT elements; popped values never used in a computation/call, span unused after the loop | array_span_misuse | **TRUE NEGATIVE (silent)** — the clean counterpart of CC-016/NEG-011. Disclosed as post-hoc: the shape was validated by diagnostic probes before it was committed, so its "expected silent" claim is confirmatory, not pre-registered, and it is NOT independent evidence. Completes the boundary: CC-016 fires, NEG-011 over-fires, NEG-012 is silent — so the detector needs the popped value to reach a call/arithmetic |
+| NEG-013 | referenced-clean (INDEPENDENT) | StarkGate `contracts/token_bridge.cairo` from `starkware-libs/cairo` v2.20.0 (`eea264f`, Apache-2.0), by reference; the single file does not compile alone, so scanned as the `cairo_level_tests` crate dir (its `cairo_project.toml`, edition 2024_07) in-process with source locations, findings scoped to the file | l1_l2_messaging | **FALSE POSITIVE** — `controlled-l1-message` fires on `send_message_to_l1` (:130) although the recipient is a governor-set storage value, not caller-controlled; the detector treats a storage read as user-controlled. The inbound `#[l1_handler]` is correctly clean (`unchecked-l1-handler-from` does NOT fire — from_address is asserted). First INDEPENDENT control of l1_l2_messaging — and an over-fire, like NEG-003 for access_control. Also fires `reentrancy-events` (:123, event after an external call) → credited-outside-claim (clean claim scoped to l1_l2_messaging). Claim committed from the source before the scan |
 
 **Constructed-clean kind (NEG-007..012; NEG-012 is post-hoc).** Six fresh clean contracts covering the
 five mapped-detector classes that no referenced or constructed-fixed negative yet controls (reentrancy,
