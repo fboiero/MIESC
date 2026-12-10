@@ -134,7 +134,8 @@ honest signal:
 
 The figure is **provisional** for two reasons: the **negatives null control is only a seed** (its
 independent negatives control only access_control, itself a false positive; the constructed
-negatives probe the rest, and `use-after-pop-front` stayed silent on every unsafe shape tried), and native-2x here is
+negatives probe the rest, and two of them — NEG-007 arithmetic and NEG-011 array_span_misuse — are
+over-fire false positives, not clean controls), and native-2x here is
 independent but **constructed** (CTF), not real-world onchain.
 The result JSON
 tags `independent_recall` accordingly. The wrong-label control runs over all 13 compiled contracts;
@@ -179,23 +180,30 @@ the gate). Three kinds, reported separately and never pooled:
   `.cairo` source, its `clean_for` claim and the expected-silent slug were committed BEFORE the scan
   result. These are ours and **not independent**, so they probe specificity but do not open the
   gate. Outcome: three are clean for their claimed class (bad_randomness, reentrancy,
-  unchecked_return), each with a demonstrated firing twin. **NEG-007 is a false positive**:
-  `felt252-unsafe-arithmetic` fired on an internal `counter + 1` with no user-controlled operand,
-  over-firing relative to its own description — a real over-fire the null control caught (the
-  "expected silent" claim was committed before the scan). **NEG-011 is inconclusive**:
-  `use-after-pop-front` stayed silent, but probes that reuse a span after `pop_front` (via `.len()`,
-  `.at()`, returning it, and `Array.pop_front` + `.len()`) ALL fired nothing, so no firing twin was
-  found and array_span_misuse is not meaningfully controlled. Full outcome in
-  `2026-12-10_negatives-null-control-expanded.json`.
+  unchecked_return), each with a demonstrated firing twin, and **two are over-fire false positives**.
+  **NEG-007**: `felt252-unsafe-arithmetic` fired on an internal `counter + 1` with no user-controlled
+  operand; the finding message is a blanket "felt252 add is not overflow-safe" with no operand-source
+  condition, so it over-fires relative to the detector's "user-controlled params" description.
+  **NEG-011**: legitimate clean code that sums a `Span<u128>` with `pop_front` and never reuses the
+  span, yet `use-after-pop-front` FIRED — the detector flags a span whose popped CONTENTS are
+  accumulated into a loop-carried value (a running sum), even when it is not returned (isolated with
+  one-variable probes: using and discarding the popped value per iteration is silent; a counter not
+  derived from the contents is silent). Both "expected silent" claims were committed before the scan.
+  For array_span_misuse the detector is nonetheless demonstrably **live**: the smoke contract
+  **CC-016** (`array_use_after_pop.cairo`, a u128 array emitted after `pop_front`) is a committed
+  TRUE-POSITIVE that fires `use-after-pop-front` at line 26. The element type is u128 throughout
+  because the detector **skips all felt252 `pop_front` by design** (source: those pops are the
+  compiler's inlined `Serde::deserialize`, indistinguishable from user pops). Full outcome in
+  `2026-12-10_negatives-null-control-v2.json` (positive tiers in `2026-12-10_positive-16label.json`).
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
 control only `access_control` (a false positive) — the other six mapped classes have NO independent
 negative. The constructed-clean set probes five of them (three clean — bad_randomness, reentrancy,
-unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, no firing
-twin found) but is not independent, so `uncontrolled_mapped_by_independent` still lists all
-six. `business_logic` is outside the gate (no detector). It does not open the recall-publication
-gate; the independent recall stays PROVISIONAL.
+unchecked_return; and two over-fire false positives — arithmetic via NEG-007, array_span_misuse via
+NEG-011, the latter's detector shown live by the CC-016 true positive) but is not independent, so
+`uncontrolled_mapped_by_independent` still lists all six. `business_logic` is outside the gate (no
+detector). It does not open the recall-publication gate; the independent recall stays PROVISIONAL.
 
 ```
   negatives/

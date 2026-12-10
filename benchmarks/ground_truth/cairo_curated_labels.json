@@ -225,7 +225,9 @@
       "file": "smoke/vulnerable/array_use_after_pop.cairo",
       "expected_detector": "use-after-pop-front",
       "expected_to_fire": true,
-      "source": "MIESC-constructed smoke contract reproducing the Starknet use-after-pop-front footgun (a u128 Array emptied with pop_front then emitted in an event). Written BEFORE scanning; claimed to FIRE use-after-pop-front. It is the FIRING TWIN for the constructed-clean negative NEG-011: it proves the detector is live on this fork for integer element types, so NEG-011's silence (same detector, popped without reuse) is genuine specificity rather than a dormant/blind-spot artifact. Structurally mirrors the detector's own `bad` fixture in the pinned fork; NOT copied from it."
+      "outcome": "FIRED (true positive) — use-after-pop-front at array_use_after_pop.cairo:26",
+      "source": "MIESC-constructed smoke contract reproducing the Starknet use-after-pop-front footgun: a u128 Array emptied with pop_front then still used (emitted in an event). Written and claimed to FIRE BEFORE scanning; it does fire. Purpose: a real, committed TRUE-POSITIVE case that triggers use-after-pop-front, proving the detector is live on this fork for non-felt252 element types (felt252 pops are skipped by design — see NEG-011). Adapted from (not copied) the `bad` function in the detector's own test fixture tests/detectors/use_after_pop_front.cairo of the Caracal fork github.com/adrienlacombe/caracal (read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea; behaviour confirmed against the installed caracal 0.3.0 binary); upstream repo is unlicensed/no-license-declared, so only the structural pattern was reused with fresh names and comments, not the file.",
+      "firing_location_verified": "array_use_after_pop.cairo:26 (read from detected_findings, not inferred)"
     }
   ],
   "negatives": [
@@ -339,8 +341,8 @@
       "file": "negatives/clean/clean_span_sum.cairo",
       "surface": ["array_span_misuse"],
       "clean_for": ["array_span_misuse"],
-      "firing_twin": "CC-016 (smoke/vulnerable/array_use_after_pop.cairo) fires use-after-pop-front on a u128 Array emitted after pop_front, so the detector is demonstrably live for integer element types and this negative's silence is genuine specificity",
-      "firing_twin_note": "This negative uses u128 (not felt252): use-after-pop-front on the pinned fork is live only for integer element types — a felt252 array/span used after pop_front does NOT fire, a u128 one DOES (verified 2026-12-10). An earlier felt252 version of this negative sat in a type blind spot; u128 keeps it in the detector's tracked space so the silence is meaningful.",
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "CLAIMED clean (committed before the scan in 079113bc), but use-after-pop-front FIRED. This is a genuine over-fire: the function is legitimate clean code — it sums a Span<u128> with pop_front in a loop and never reuses the span afterwards — but the detector flags a span whose popped CONTENTS are accumulated into a loop-carried value (a running sum), even when that value is not returned. Isolated with one-variable probes (2026-12-10): using the popped value and discarding it per iteration is silent; a loop counter not derived from the contents is silent; accumulating the contents fires. So array_span_misuse is a SECOND over-fire alongside NEG-007. Element type is u128 because use-after-pop-front SKIPS all felt252 pop_front by design (source use_after_pop_front.rs: felt252 pops are the compiler's inlined Serde::deserialize plumbing and cannot be told apart from user pops), so a felt252 negative would be a blind spot. See result 2026-12-10_negatives-null-control-v2.json. This NEG-011 row supersedes the felt252 version described in the earlier (pushed) ...-expanded.json.",
       "source": "Constructed-clean negative for array_span_misuse. Caracal's `use-after-pop-front` fires on using an array/span after elements were removed; this function consumes the span with pop_front and never touches it after the loop (counting with a bounded u32 so it does not also exercise the arithmetic detector), the safe side of that detector. Expected silent for array_span_misuse (claim stated before scanning). Counts only; `constructed-clean` kind, never pooled."
     }
   ]
