@@ -125,10 +125,17 @@ JSON); read its `per_contract` list, not the aggregate.
 
 ## Negatives null control (SEED — specificity; does NOT open the recall gate)
 
-Contracts asserted to have NO vulnerability, so any class Caracal credits on them is a false
-positive. Stored in the labels file's separate `negatives` list (never in the positive scoring
-path) and scored via `--neg-out` into a dated null-control result file. The two kinds are reported
-separately and never pooled.
+Contracts asserted to have NO vulnerability, so any class a negative is claimed clean for yet
+Caracal still credits is a false positive. Stored in the labels file's separate `negatives` list
+(never in the positive scoring path) and scored via `--neg-out` into a dated null-control result
+file. **THREE kinds, reported separately and never pooled:** `referenced-clean` (independent
+third-party contracts — the only kind that counts toward the gate's independence requirement),
+`constructed-fixed` (our fixes of the smoke contracts — a specificity probe), and `constructed-clean`
+(fresh clean contracts we wrote to exercise one class on the safe side of its detector — a
+specificity probe). Of the eight corpus classes, **seven have a mapped Caracal detector**
+(access_control, reentrancy, arithmetic, unchecked_return, l1_l2_messaging, bad_randomness,
+array_span_misuse); **`business_logic` has NONE**, so it can never be credited and is UNCONTROLLABLE
+by construction — it is reported under `classes_without_detector` and excluded from the gate.
 
 | id | kind | source | surface (classes exercised) | result |
 |----|------|--------|-----------------------------|--------|
@@ -138,6 +145,22 @@ separately and never pooled.
 | NEG-004 | referenced-clean | devnet0x challenge7 deployer/checker | none | fires nothing |
 | NEG-005 | constructed-fixed | fixed counterpart of CC-001 (owner-guarded upgrade); clean_for access_control | access_control | fix **silenced `unprotected-replace-class`**, but access_control (claimed clean) is **still credited** → false positive, via `controlled-replace-class` (caller-supplied class hash) + `unchecked-zero-owner` (**fix-induced**: our constructor's `owner` param is not zero-checked) |
 | NEG-006 | constructed-fixed | fixed counterpart of CC-002 (from_address check); clean_for l1_l2_messaging | l1_l2_messaging, arithmetic | fix **silenced `unchecked-l1-handler-from`** → l1_l2_messaging clean (no false positive); `felt252-unsafe-arithmetic` persists but arithmetic was **never claimed clean** → recorded as credited-outside-claim, not a false positive, and arithmetic stays uncontrolled |
+| NEG-007 | constructed-clean | internal felt252 counter `+ 1` (no user operand) | arithmetic | expected silent (`felt252-unsafe-arithmetic` keys on user-controlled operands); scan result in the dated file |
+| NEG-008 | constructed-clean | block_timestamp used for a deadline comparison | bad_randomness | expected silent (`block-values-for-randomness` keys on hashed/modulo entropy use); scan result in the dated file |
+| NEG-009 | constructed-clean | CEI withdraw (effects + event before the external call) | reentrancy | expected silent (reentrancy family keys on writes/reads/events AFTER the call); scan result in the dated file |
+| NEG-010 | constructed-clean | ERC20 transfer with the returned bool asserted | unchecked_return | expected silent (`unchecked-transfer`/`unused-return` key on ignored returns); scan result in the dated file |
+| NEG-011 | constructed-clean | span consumed by pop_front, not reused after the loop | array_span_misuse | expected silent (`use-after-pop-front` keys on use after removal); scan result in the dated file |
+
+**Constructed-clean kind (NEG-007..011).** Five fresh clean contracts, one per mapped-detector class
+that no referenced or constructed-fixed negative yet controls (reentrancy, arithmetic,
+unchecked_return, bad_randomness, array_span_misuse). Each is written to CONTAIN the exact construct
+its class's detector keys on, but on the safe side of that detector (derived from the fork's
+detector descriptions: e.g. felt252 arithmetic only on user-controlled operands, block values only
+when hashed/modulo'd). Each `.cairo` source, its `clean_for` claim and the slug it is expected to
+keep silent were committed BEFORE the scan result, so they cannot be tuned to Caracal's output.
+These are OUR contracts and counts-only — they probe specificity but are **not independent**, so
+they never open the gate on their own; they are reported under their own `constructed-clean` kind
+and never pooled with the referenced or constructed-fixed negatives.
 
 **Results (2026-12-10, `2026-12-10_negatives-null-control.json`).** All 6 compile. A class is
 scored only where a negative both exercises it (`surface`) and is **claimed clean** for it
@@ -170,10 +193,15 @@ commit (its negatives path was not yet behind `--neg-out`); the scan output was 
 unrelated traceback in that invocation discarded it) and the path was then gated, but git cannot
 prove a non-read, so it is disclosed here rather than asserted away.
 
-**This seed is INSUFFICIENT and does not open the recall-publication gate.** It controls only
-`access_control` and `l1_l2_messaging` (and access_control false-positives on both its negatives);
-**uncontrolled**: reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse,
-business_logic. Note that `tx-origin` is a
+**This seed is INSUFFICIENT and does not open the recall-publication gate.** The gate asks for every
+mapped-detector class (seven of them) to be controlled by an **independent** clean negative at a low
+false-positive rate. Only the referenced (independent) negatives count toward that, and they control
+just `access_control` and `l1_l2_messaging` — and access_control false-positives on BOTH its
+independent/constructed clean negatives. The five `constructed-clean` negatives add specificity
+coverage for the other mapped classes (reentrancy, arithmetic, unchecked_return, bad_randomness,
+array_span_misuse) but, being ours, are NOT independent, so `uncontrolled_mapped_by_independent`
+still lists them. `business_logic` has no detector and is outside the gate by construction. See the
+dated result file for the per-kind outcome. Note that `tx-origin` is a
 noisy detector across the corpus: it fired on CC-007, CC-009 and CC-011 (positives) and on NEG-003,
 and only CC-009 is the labelled mechanism — so 3 of those 4 `tx-origin` credits are incidental or
 false, which is exactly why the access_control match stays provisional.

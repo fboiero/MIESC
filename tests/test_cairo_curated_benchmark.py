@@ -18,6 +18,7 @@ import cairo_curated_eval as ev  # noqa: E402
 
 LABELS = json.loads(ev.LABELS.read_text())
 ALL_CLASSES = LABELS["classes"]
+MAPPED_CLASSES = sorted(set(ev.owasp_to_class().values()))
 
 
 # --- labels / provenance consistency -------------------------------------------------------
@@ -168,7 +169,11 @@ def test_negatives_are_valid_and_separate_from_positive_labels():
     positive_ids = {lab["id"] for lab in LABELS["labels"]}
     for neg in negs:
         assert neg["id"] not in positive_ids, f"{neg['id']} is both a label and a negative"
-        assert neg["kind"] in ("referenced-clean", "constructed-fixed"), neg["id"]
+        assert neg["kind"] in (
+            "referenced-clean",
+            "constructed-fixed",
+            "constructed-clean",
+        ), neg["id"]
         assert ("file" in neg) ^ ("fetch" in neg), f"{neg['id']} needs exactly one of file/fetch"
         assert "class" not in neg, f"{neg['id']} negatives must carry no positive class"
         for cls in neg.get("surface", []):
@@ -215,14 +220,24 @@ def test_negatives_null_control_uses_clean_for_not_surface():
             "status": "scanned",
             "detected_classes": ["access_control"],
         },
+        # constructed-clean claimed clean for reentrancy and genuinely silent -> clean, controls it
+        {
+            "id": "N6",
+            "kind": "constructed-clean",
+            "surface": ["reentrancy"],
+            "clean_for": ["reentrancy"],
+            "status": "scanned",
+            "detected_classes": [],
+        },
         # a non-compiling negative is excluded from the compiled denominator
         {"id": "N4", "kind": "referenced-clean", "surface": [], "status": "no_compile"},
     ]
-    nnc = ev.negatives_null_control(rows, ALL_CLASSES)
-    assert nnc["compiled"] == 4 and nnc["no_compile"] == 1
-    # false positives are per kind, never pooled
+    nnc = ev.negatives_null_control(rows, ALL_CLASSES, MAPPED_CLASSES)
+    assert nnc["compiled"] == 5 and nnc["no_compile"] == 1
+    # false positives are per kind, never pooled (three kinds)
     assert nnc["referenced"]["false_positive_contracts"] == ["N1"]
     assert nnc["constructed_fixed"]["false_positive_contracts"] == ["N5"]
+    assert nnc["constructed_clean"]["false_positive_contracts"] == []
     # N3's arithmetic credit is OUTSIDE its claim, not a false positive
     assert nnc["constructed_fixed"]["credited_outside_claim"] == [
         {"id": "N3", "classes": ["arithmetic"]}
@@ -230,11 +245,16 @@ def test_negatives_null_control_uses_clean_for_not_surface():
     # l1_l2_messaging is controlled by N3 and shows NO false positive (the fix silenced it)
     l1 = nnc["constructed_fixed"]["per_class"]["l1_l2_messaging"]
     assert l1["controlled_by"] == ["N3"] and l1["false_positives"] == []
-    # arithmetic is exercised but never claimed clean -> uncontrolled for that kind
-    assert "arithmetic" in nnc["constructed_fixed"]["uncontrolled_classes"]
-    # access_control is controlled overall (claimed clean by N1 and N5); reentrancy is not
-    assert "access_control" not in nnc["uncontrolled_classes"]
-    assert "reentrancy" in nnc["uncontrolled_classes"]
+    # the constructed-clean reentrancy negative controls reentrancy with no false positive
+    re = nnc["constructed_clean"]["per_class"]["reentrancy"]
+    assert re["controlled_by"] == ["N6"] and re["false_positives"] == []
+    # business_logic has no mapped detector -> reported separately, never "uncontrolled"
+    assert "business_logic" in nnc["classes_without_detector"]
+    assert "business_logic" not in nnc["uncontrolled_mapped_by_independent"]
+    # reentrancy is controlled by a constructed (not independent) negative, so the GATE view
+    # (independent only) still lists it as uncontrolled
+    assert "reentrancy" in nnc["uncontrolled_mapped_by_independent"]
+    assert "reentrancy" not in nnc["constructed_clean"]["uncontrolled_mapped_classes"]
 
 
 def test_counts_summary_tallies_without_recall():

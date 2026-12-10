@@ -15,10 +15,11 @@ Honest-measurement rules (enforced here, not just documented):
     excluded from the recall denominator (the same way ``no_source`` is), never silently dropped.
   * The finding->class match uses Caracal's OWN OWASP taxonomy, imported live from
     ``miesc.adapters.caracal_adapter.CaracalAdapter.DETECTOR_MAP`` (no hand-maintained copy).
-    The match is class-level and PROVISIONAL until every scored class is controlled by independent
-    clean negatives at a low false-positive rate (a null-control SEED now exists but controls only
-    access_control and l1_l2_messaging; an incidental finding of the right class still credits a
-    hit); see the plan document.
+    The match is class-level and PROVISIONAL until every class with a mapped detector is controlled
+    by an INDEPENDENT clean negative at a low false-positive rate (a null-control SEED now exists;
+    constructed negatives probe specificity but are not independent, so the gate stays closed — see
+    negatives_null_control's `uncontrolled_mapped_by_independent`; an incidental finding of the
+    right class still credits a hit); see the plan document.
 
 Why score ``caracal detect`` directly: the ground truth in
 ``examples/contracts/cairo/caracal_poc/expected_findings.json`` was captured the same way, and
@@ -327,62 +328,73 @@ def _credited_outside_claim(rows: list[dict]) -> list[dict]:
     return out
 
 
-def negatives_null_control(neg_rows: list[dict], all_classes: list[str]) -> dict:
+def negatives_null_control(
+    neg_rows: list[dict], all_classes: list[str], mapped_classes: list[str]
+) -> dict:
     """Specificity side of the benchmark: a clean contract should credit NO vulnerability class,
-    so any class in its ``detected_classes`` is a FALSE POSITIVE.
+    so any class a negative is asserted clean for yet Caracal still credits is a FALSE POSITIVE.
 
-    The two kinds of negative are reported SEPARATELY and never pooled: ``referenced`` (independent
-    third-party contracts with no bug) and ``constructed_fixed`` (our fixed counterparts of the
-    smoke contracts — written AFTER seeing which slugs fire, so the mirror of the smoke tier; they
-    test whether a fix silences a finding, counts only). A class is CONTROLLED only where a negative
-    both exercises it (``surface``) and is asserted clean for it (``clean_for``); a false positive is
-    a class-claimed-clean that Caracal still credits. A credit on a class the negative never claimed
-    clean for is reported under ``credited_outside_claim``, NOT as a false positive. A class no
-    negative claims clean is UNCONTROLLED (reported per kind). This is the gate rule 4/5 require
-    before any recall is published; the current set is a SEED (small n, most classes uncontrolled),
-    so it does NOT open that gate."""
+    THREE kinds of negative are reported SEPARATELY and never pooled:
+    ``referenced`` (independent third-party contracts with no bug — the only kind that counts
+    toward the gate's INDEPENDENCE requirement), ``constructed_fixed`` (our fixed counterparts of
+    the smoke contracts, written AFTER seeing which slugs fire — a specificity probe, counts only),
+    and ``constructed_clean`` (fresh clean contracts we wrote to exercise a class on the safe side
+    of its detector — a specificity probe, counts only, NOT independent).
+
+    A class is CONTROLLED by a kind only where one of its negatives both exercises the class
+    (``surface``) and is asserted clean for it (``clean_for``); a false positive is a
+    class-claimed-clean that Caracal still credits. A credit on a class the negative never claimed
+    clean for is reported under ``credited_outside_claim``, NOT a false positive.
+
+    ``mapped_classes`` are the classes that have at least one Caracal detector (derived from the
+    live taxonomy); only these can ever be controlled. Classes with NO mapped detector (e.g.
+    ``business_logic``) are reported under ``classes_without_detector`` and are excluded from the
+    gate by construction — the gate asks for every MAPPED-detector class to be controlled by an
+    INDEPENDENT clean negative at a low false-positive rate. Constructed kinds probe specificity but
+    do not satisfy independence, so they never open the gate on their own."""
     ev = [r for r in neg_rows if r["status"] == "scanned"]
-    ref = [r for r in ev if r.get("kind") == "referenced-clean"]
-    fix = [r for r in ev if r.get("kind") == "constructed-fixed"]
 
     def _uncontrolled(rows: list[dict]) -> list[str]:
         controlled = {
             c for r in rows for c in (r.get("surface") or []) if c in (r.get("clean_for") or [])
         }
-        return [c for c in all_classes if c not in controlled]
+        return [c for c in mapped_classes if c not in controlled]
 
+    def _kind_block(kind: str) -> dict:
+        rows = [r for r in ev if r.get("kind") == kind]
+        return {
+            "contracts": [r["id"] for r in rows],
+            "false_positive_contracts": sorted(
+                r["id"]
+                for r in rows
+                if set(r.get("clean_for") or []) & set(r.get("detected_classes") or [])
+            ),
+            "per_class": _per_class_control(rows, mapped_classes),
+            "credited_outside_claim": _credited_outside_claim(rows),
+            "uncontrolled_mapped_classes": _uncontrolled(rows),
+        }
+
+    independent = [r for r in ev if r.get("kind") == "referenced-clean"]
     return {
         "compiled": len(ev),
         "no_compile": sum(r["status"] == "no_compile" for r in neg_rows),
         "no_source": sum(r["status"] == "no_source" for r in neg_rows),
-        "referenced": {
-            "contracts": [r["id"] for r in ref],
-            "false_positive_contracts": sorted(
-                r["id"]
-                for r in ref
-                if set(r.get("clean_for") or []) & set(r.get("detected_classes") or [])
-            ),
-            "per_class": _per_class_control(ref, all_classes),
-            "credited_outside_claim": _credited_outside_claim(ref),
-            "uncontrolled_classes": _uncontrolled(ref),
-        },
-        "constructed_fixed": {
-            "contracts": [r["id"] for r in fix],
-            "false_positive_contracts": sorted(
-                r["id"]
-                for r in fix
-                if set(r.get("clean_for") or []) & set(r.get("detected_classes") or [])
-            ),
-            "per_class": _per_class_control(fix, all_classes),
-            "credited_outside_claim": _credited_outside_claim(fix),
-            "uncontrolled_classes": _uncontrolled(fix),
-        },
-        "uncontrolled_classes": _uncontrolled(ev),
-        "note": "SEED null control, INSUFFICIENT to publish recall: small n and most classes "
-        "uncontrolled. `referenced` and `constructed_fixed` are reported separately and never "
-        "pooled. Counts only, no rate. A class is controlled only where a negative exercises it AND "
-        "is asserted clean for it; a false positive is a class-claimed-clean that is still credited. "
-        "A credit on a class never claimed clean is `credited_outside_claim`, not a false positive.",
+        "classes_with_mapped_detector": list(mapped_classes),
+        "classes_without_detector": [c for c in all_classes if c not in mapped_classes],
+        "referenced": _kind_block("referenced-clean"),
+        "constructed_fixed": _kind_block("constructed-fixed"),
+        "constructed_clean": _kind_block("constructed-clean"),
+        # Gate view: a mapped class is gate-controlled only by an INDEPENDENT (referenced) negative.
+        "uncontrolled_mapped_by_independent": _uncontrolled(independent),
+        "note": "SEED null control, INSUFFICIENT to publish recall. Three kinds (referenced, "
+        "constructed_fixed, constructed_clean) are reported separately and never pooled; only "
+        "`referenced` is independent and counts toward the gate. A class is controlled only where a "
+        "negative exercises it AND is asserted clean for it; a false positive is a class-claimed-"
+        "clean still credited; a credit on a class never claimed clean is `credited_outside_claim`. "
+        "Classes in `classes_without_detector` (no mapped detector, e.g. business_logic) are outside "
+        "the gate by construction. The gate opens only when every class in "
+        "`classes_with_mapped_detector` is controlled by an independent clean negative at a low "
+        "false-positive rate; see `uncontrolled_mapped_by_independent`.",
     }
 
 
@@ -502,8 +514,9 @@ def main() -> int:
     # plain positive run never scans the negatives (keeps the commit-order discipline intact).
     negatives = meta.get("negatives", [])
     if negatives and args.neg_out:
+        mapped_classes = sorted(set(slug_class.values()))
         neg_rows = scan_negatives(args.caracal, negatives, slug_class)
-        nnc = negatives_null_control(neg_rows, all_classes)
+        nnc = negatives_null_control(neg_rows, all_classes, mapped_classes)
         print(
             "\n"
             + json.dumps(
@@ -511,11 +524,19 @@ def main() -> int:
                     "negatives_null_control": {
                         "compiled": nnc["compiled"],
                         "no_compile": nnc["no_compile"],
-                        "referenced_false_positives": nnc["referenced"]["false_positive_contracts"],
-                        "constructed_fixed_false_positives": nnc["constructed_fixed"][
-                            "false_positive_contracts"
+                        "false_positives_per_kind": {
+                            "referenced": nnc["referenced"]["false_positive_contracts"],
+                            "constructed_fixed": nnc["constructed_fixed"][
+                                "false_positive_contracts"
+                            ],
+                            "constructed_clean": nnc["constructed_clean"][
+                                "false_positive_contracts"
+                            ],
+                        },
+                        "classes_without_detector": nnc["classes_without_detector"],
+                        "uncontrolled_mapped_by_independent": nnc[
+                            "uncontrolled_mapped_by_independent"
                         ],
-                        "uncontrolled_classes": nnc["uncontrolled_classes"],
                     }
                 },
                 indent=1,
