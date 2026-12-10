@@ -83,23 +83,31 @@ captured in `benchmarks/results/cairo-curated/<date>_seed.json`. A recall figure
 
 ## Porting roadmap to 30–50 (itemized grant deliverable)
 
-Each row is a fundable unit of work. **The license, contract count, and Cairo version in the
-table below are UNVERIFIED estimates** — every source must be fetched and checked (license,
-version, compile under the fork) before any contract is admitted. In particular,
-not-so-smart-cairo's license still needs confirming: the Apache-2.0 seen in search was on the
-archived Solidity repo `crytic/not-so-smart-contracts`, not the Cairo examples under
-`crytic/building-secure-contracts`.
+Each row is a fundable unit of work. **The license, contract count, and Cairo version for
+P2–P5 are UNVERIFIED estimates** — every source must be fetched and checked (license, version,
+compile under the fork) before any contract is admitted. In particular, not-so-smart-cairo's
+license still needs confirming: the Apache-2.0 seen in search was on the archived Solidity repo
+`crytic/not-so-smart-contracts`, not the Cairo examples under `crytic/building-secure-contracts`.
 
-| # | Source | License | Est. contracts | From → to | Effort | Tier |
-|---|--------|---------|----------------|-----------|--------|------|
-| P1 | credence0x/cairo-damn-vulnerable-defi | MIT | ~15 | Cairo 1.0 (Scarb 0.5.1) → 2.20 | High (full port) | ported |
+**P1 is VERIFIED (2026-12-10)** by cloning the repo at a pinned SHA. The earlier "~15" was an
+unverified projection of the Solidity DVD challenge count onto an incomplete Cairo port: at
+`0c807a2` only **2** challenge contracts exist (`side_entrance`, `puppet`). `free_rider` and
+`safe_miners` appear in git history but were removed before HEAD. The pools reach their
+dependencies only through `#[starknet::interface]` dispatchers, so a self-contained port of each
+pool (inlining the interface trait declarations it calls) compiles under the fork without the
+~1.5k lines of Uniswap/ERC20 implementation — which also scopes Caracal findings to the labelled
+target. DVD therefore contributes 2 `ported` contracts, not a volume backbone.
+
+| # | Source | License | Contracts | From → to | Effort | Tier |
+|---|--------|---------|-----------|-----------|--------|------|
+| P1 | credence0x/cairo-damn-vulnerable-defi @ `0c807a2` | MIT | **2 (verified)** | Cairo 2.0.1 (Scarb 0.5.1) → 2.20 | Med (2 self-contained files, dispatcher-scoped) | ported |
 | P2 | crytic not-so-smart-cairo (building-secure-contracts) | TBD (verify) | ~6–8 (est.) | Cairo 0 → 2.20 | High (rewrite) | ported |
 | P3 | devnet0x Starknet-Security-Challenges | TBD | ~10 | version TBD | Med (verify first) | ported/native |
 | P4 | Public audit findings (Nethermind, ChainSecurity, Consensys, ScaleBit) | per-report | ~8–12 | documented → minimal 2.x repro | Med | audit-repro |
 | P5 | zkLend on-chain (amanusk/zklend_repro) | TBD | 1–2 | Starknet-Foundry repro | Low | onchain |
 
-Target after P1–P4: 30–50 total, with a clearly-separated independent (`native-2x`+`onchain`)
-subset. Each port records original URL + commit + who ported, in `PROVENANCE.md`.
+The 30–50 target now clearly needs P2–P4 to carry the volume; DVD (P1) alone yields 2. Each port
+records original URL + commit + who ported, in `PROVENANCE.md`.
 
 ## Done-definition for M1
 
