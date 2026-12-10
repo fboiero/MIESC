@@ -26,7 +26,9 @@ cairo-curated/
   PROVENANCE.md                 # per-contract origin, license, compile status, authorship
   smoke/
     vulnerable/*.cairo          # constructed minimal examples of a class (harness smoke test)
-  ported/                       # (pending) external corpora ported Cairo 0/1 -> 2.x
+  ported/
+    LICENSE.dvd-cairo           # vendored upstream MIT license (Damn Vulnerable DeFi)
+    vulnerable/*.cairo          # external contracts ported Cairo 2.0.1 -> 2.20 (counts only)
   native-2x/                    # (pending) external contracts already on 2.20, unmodified  [independent]
   onchain/                      # (pending) real exploited contracts (e.g. zkLend)          [independent]
 ```
@@ -65,3 +67,19 @@ Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `
 the live adapter taxonomy → tier-separated report. It establishes a working, reproducible harness,
 **not** a recall rate. `independent_recall` is intentionally empty until the porting roadmap lands
 `native-2x`/`onchain` contracts.
+
+## v0.1 ported result (2026-12-10) — `2026-12-10_ported-dvd.json`
+
+Porting roadmap step P1 (Damn Vulnerable DeFi Cairo, `credence0x` @ `0c807a2`, MIT). The repo has
+exactly **2** challenge contracts at that SHA (not the ~15 of the Solidity original). Both port
+cleanly to Cairo 2.20 (syntax-only; see `PROVENANCE.md`) and both are **MISSED** by Caracal at the
+class level — as expected, because they are logic/economic bugs (flash-loan accounting, spot-oracle
+manipulation) that static analysis does not model (honesty rule 6). The `ported` tier reports
+detection **counts only** and never folds into the independent figure.
+
+The run also executes a **null control** over all compiled contracts (a class-level matcher sanity
+gate mirroring `evmbench_matcher_null_control`): spurious-hit rate **0.21** (6/28 wrong-label
+trials). That is informative, not clean — the ported contracts emit reentrancy/unchecked findings
+that a different label would mis-credit — so the match stays PROVISIONAL and **no recall is
+published**. Reaching a recall figure needs P2–P4 (class-diverse, independent contracts) plus a
+null control on an adequately sized set.

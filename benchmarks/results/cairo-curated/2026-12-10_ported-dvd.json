@@ -1,0 +1,650 @@
+{
+ "corpus": "cairo-curated",
+ "version": "v0.1-ported-dvd",
+ "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
+ "independent_recall": {
+  "note": "no native-2x/onchain contracts yet; see porting roadmap"
+ },
+ "null_control": {
+  "evaluable": 4,
+  "wrong_label_trials": 28,
+  "spurious_hits": 6,
+  "spurious_hit_rate": 0.2143,
+  "per_contract": [
+   {
+    "id": "CC-001",
+    "true_class": "access_control",
+    "spurious_classes": []
+   },
+   {
+    "id": "CC-002",
+    "true_class": "l1_l2_messaging",
+    "spurious_classes": [
+     "arithmetic"
+    ]
+   },
+   {
+    "id": "CC-003",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "access_control",
+     "reentrancy",
+     "unchecked_return"
+    ]
+   },
+   {
+    "id": "CC-004",
+    "true_class": "business_logic",
+    "spurious_classes": [
+     "access_control",
+     "reentrancy"
+    ]
+   }
+  ],
+  "note": "PROVISIONAL class-level matcher sanity gate (mirrors evmbench_matcher_null_control). Low spurious_hit_rate is necessary, not sufficient, to publish recall; needs a larger class-diverse corpus to be meaningful."
+ },
+ "by_tier": {
+  "ported": {
+   "counts": {
+    "labeled": 2,
+    "class_detected": 0,
+    "class_missed": 2,
+    "no_compile": 0,
+    "note": "ported tier (code edited by us from an external source); detection COUNTS only, never folded into the independent recall figure"
+   }
+  },
+  "smoke": {
+   "counts": {
+    "labeled": 2,
+    "class_detected": 2,
+    "class_missed": 0,
+    "no_compile": 0,
+    "note": "harness smoke test (contracts written to be caught); recall is intentionally NOT computed for this tier"
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "CC-001",
+   "file": "smoke/vulnerable/unprotected_vault_upgrade.cairo",
+   "tier": "smoke",
+   "class": "access_control",
+   "kind": "constructed-example",
+   "source": "Documented 'unprotected upgrade' class: replace_class_syscall reachable with no caller/owner check lets anyone hijack the contract class. Reference: Caracal `unprotected-replace-class` / `controlled-replace-class` detectors (Starknet upgrade-safety class). NOTE: this is a CONSTRUCTED example of the class, not a reproduction of a specific audit finding.",
+   "status": "hit",
+   "detected_detectors": [
+    "controlled-replace-class",
+    "unprotected-replace-class"
+   ],
+   "detected_classes": [
+    "access_control"
+   ],
+   "detected_findings": [
+    {
+     "detector": "controlled-replace-class",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "replace_class_syscall with user controlled class hash in unprotected_vault_upgrade::unprotected_vault_upgrade::UnprotectedVaultUpgrade::upgrade\n replace_class_syscall (unprotected_vault_upgrade.cairo:20)",
+     "locations": [
+      {
+       "file": "unprotected_vault_upgrade.cairo",
+       "line": 20,
+       "col": 9
+      }
+     ]
+    },
+    {
+     "detector": "unprotected-replace-class",
+     "impact": "High",
+     "confidence": "Low",
+     "message": "The external function unprotected_vault_upgrade::unprotected_vault_upgrade::UnprotectedVaultUpgrade::__wrapper__upgrade (unprotected_vault_upgrade.cairo:18) can replace the contract class without a caller address check",
+     "locations": [
+      {
+       "file": "unprotected_vault_upgrade.cairo",
+       "line": 18,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-002",
+   "file": "smoke/vulnerable/unvalidated_l1_deposit.cairo",
+   "tier": "smoke",
+   "class": "l1_l2_messaging",
+   "kind": "constructed-example",
+   "source": "Trail of Bits, 'Not So Smart Contracts' (Cairo) \u2014 Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler . Quote: 'Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function.' The contract here is a CONSTRUCTED minimal example of that class.",
+   "status": "hit",
+   "detected_detectors": [
+    "felt252-unsafe-arithmetic",
+    "unchecked-l1-handler-from",
+    "unused-arguments"
+   ],
+   "detected_classes": [
+    "arithmetic",
+    "l1_l2_messaging"
+   ],
+   "detected_findings": [
+    {
+     "detector": "unchecked-l1-handler-from",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The L1 handler function unvalidated_l1_deposit::unvalidated_l1_deposit::UnvalidatedL1Deposit::__wrapper__handle_deposit (unvalidated_l1_deposit.cairo:17) does not check the L1 from address",
+     "locations": [
+      {
+       "file": "unvalidated_l1_deposit.cairo",
+       "line": 17,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "felt252-unsafe-arithmetic",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "The function unvalidated_l1_deposit::unvalidated_l1_deposit::UnvalidatedL1Deposit::handle_deposit uses the felt252 operation core::Felt252Add::add (unvalidated_l1_deposit.cairo:19) with the user-controlled operands: 2nd, which is not overflow/underflow safe",
+     "locations": [
+      {
+       "file": "unvalidated_l1_deposit.cairo",
+       "line": 19,
+       "col": 36
+      }
+     ]
+    },
+    {
+     "detector": "unused-arguments",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "The 2nd argument in unvalidated_l1_deposit::unvalidated_l1_deposit::UnvalidatedL1Deposit::handle_deposit (unvalidated_l1_deposit.cairo:17) is never used",
+     "locations": [
+      {
+       "file": "unvalidated_l1_deposit.cairo",
+       "line": 17,
+       "col": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-003",
+   "file": "ported/vulnerable/side_entrance_lender_pool.cairo",
+   "tier": "ported",
+   "class": "business_logic",
+   "subtype": "flash_loan_accounting",
+   "kind": "ported-external",
+   "source": "Damn Vulnerable DeFi \u2014 'Side Entrance' challenge, Cairo port by credence0x. The flash_loan() repayment invariant (token.balance_of(this) >= balance_before) is satisfiable by calling deposit() inside the loan callback: the deposit restores the pool's token balance so the assert passes, but also credits balances[attacker], who then withdraw()s the funds. The flaw is flash-loan accounting (two code paths \u2014 repay vs deposit \u2014 both satisfy the same balance check), i.e. protocol business logic. Static analysers that do not model cross-call accounting are EXPECTED to MISS this (business_logic maps to no Caracal detector). An incidental reentrancy finding on the external callback would be a class MISMATCH, not a hit for this label.",
+   "provenance": {
+    "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
+    "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
+    "original_path": "src/contracts/challenges/side_entrance/side_entrance_lender_pool.cairo",
+    "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
+    "ported_by": "MIESC (Fernando Boiero)",
+    "port_notes": "Cairo 2.0.1 -> 2.20 syntax-only: LegacyMap->Map + storage access traits; IERC20Dispatcher stored as ContractAddress and rebuilt on read; constructor takes ContractAddress instead of felt252; prelude imports removed; minimal IERC20 interface subset inlined (the methods called). The vulnerable logic (deposit/withdraw/flash_loan accounting) is byte-for-byte preserved."
+   },
+   "status": "miss",
+   "detected_detectors": [
+    "reentrancy-events",
+    "unchecked-transfer",
+    "unchecked-zero-owner",
+    "unused-return"
+   ],
+   "detected_classes": [
+    "access_control",
+    "reentrancy",
+    "unchecked_return"
+   ],
+   "detected_findings": [
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:103) is never checked in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 103,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:114) is never checked in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::flash_loan",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 114,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-transfer",
+     "impact": "High",
+     "confidence": "Medium",
+     "message": "The return value of the ERC20 transfer call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer_from (side_entrance_lender_pool.cairo:89) is never checked in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 89,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::constructor (side_entrance_lender_pool.cairo:75)",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 75,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:103) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 103,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:114) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::flash_loan",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 114,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unused-return",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Return value unused for the function call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer_from (side_entrance_lender_pool.cairo:89) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 89,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::__wrapper__SideEntranceLenderPool__deposit\n\tExternal call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer_from (side_entrance_lender_pool.cairo:89) done in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit\n\tEvent emitted after the call by side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::ContractStateEventEmitter::emit (side_entrance_lender_pool.cairo:91) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::deposit.",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 89,
+       "col": 13
+      },
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 91,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::__wrapper__SideEntranceLenderPool__withdraw\n\tExternal call to side_entrance_lender_pool::side_entrance_lender_pool::IERC20DispatcherImpl::transfer (side_entrance_lender_pool.cairo:103) done in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw\n\tEvent emitted after the call by side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::ContractStateEventEmitter::emit (side_entrance_lender_pool.cairo:105) in side_entrance_lender_pool::side_entrance_lender_pool::side_entrance_lender_pool::SideEntranceLenderPool::withdraw.",
+     "locations": [
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 103,
+       "col": 13
+      },
+      {
+       "file": "side_entrance_lender_pool.cairo",
+       "line": 105,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-004",
+   "file": "ported/vulnerable/puppet_pool.cairo",
+   "tier": "ported",
+   "class": "business_logic",
+   "subtype": "oracle_price_manipulation",
+   "kind": "ported-external",
+   "source": "Damn Vulnerable DeFi \u2014 'Puppet' challenge, Cairo port by credence0x. The pool prices collateral from a Uniswap-v1 spot ratio (compute_oracle_price = ether_balance * 1e18 / token_balance of the pair). An attacker dumps tokens into the pair to crash the spot price, so calculate_deposit_required returns a tiny collateral, then borrow()s the pool's tokens for almost nothing. The flaw is use of a manipulable spot-price oracle, i.e. protocol business logic. Static analysers are EXPECTED to MISS this (business_logic maps to no Caracal detector); it tests the corpus against the hardest class.",
+   "provenance": {
+    "original_repo": "https://github.com/credence0x/cairo-damn-vulnerable-defi",
+    "commit": "0c807a25d9cb4ac042b0376d74d1f66012f62824",
+    "original_path": "src/contracts/challenges/puppet/puppet_pool.cairo",
+    "license": "MIT (Copyright (c) 2021 Damn Vulnerable DeFi)",
+    "ported_by": "MIESC (Fernando Boiero)",
+    "port_notes": "Cairo 2.0.1 -> 2.20 syntax-only: LegacyMap->Map + storage access traits; IERC20Dispatcher stored as ContractAddress and rebuilt on read; constructor takes ContractAddress; prelude imports removed; minimal IERC20 and IUniswapExchangeStorage (only ether_token_balance) interface subsets inlined; reentrancy guard inlined as an internal bool flag (original used a separate guard contract via unsafe_new_contract_state, a pre-component pattern) \u2014 behaviour equivalent, oracle vulnerability unchanged."
+   },
+   "status": "miss",
+   "detected_detectors": [
+    "reentrancy",
+    "reentrancy-benign",
+    "reentrancy-events",
+    "unchecked-zero-owner"
+   ],
+   "detected_classes": [
+    "access_control",
+    "reentrancy"
+   ],
+   "detected_findings": [
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::allowance (puppet_pool.cairo:113) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 113,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::balance_of (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 62
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer (puppet_pool.cairo:137) done in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 137,
+       "col": 20
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer_from (puppet_pool.cairo:117) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 117,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IUniswapExchangeStorageDispatcherImpl::ether_token_balance (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #4 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::StorablePointerWriteAccessImpl::write (puppet_pool.cairo:99) in puppet_pool::puppet_pool::puppet_pool::Internal::guard_end.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 14
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 99,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor puppet_pool::puppet_pool::puppet_pool::constructor (puppet_pool.cairo:79)",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 79,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 2nd parameter (a ContractAddress) is written to storage without a zero-address check in the constructor puppet_pool::puppet_pool::puppet_pool::constructor (puppet_pool.cairo:79)",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 79,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "unchecked-zero-owner",
+     "impact": "Medium",
+     "confidence": "Low",
+     "message": "The 3rd parameter (a ContractAddress) is written to storage without a zero-address check in the constructor puppet_pool::puppet_pool::puppet_pool::constructor (puppet_pool.cairo:79)",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 79,
+       "col": 5
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::allowance (puppet_pool.cairo:113) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 113,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::balance_of (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 62
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer_from (puppet_pool.cairo:117) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 117,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-benign",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IUniswapExchangeStorageDispatcherImpl::ether_token_balance (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tStorage variable #3 of puppet_pool::puppet_pool::puppet_pool written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (puppet_pool.cairo:133) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 14
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 133,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::allowance (puppet_pool.cairo:113) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 113,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::balance_of (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 62
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer (puppet_pool.cairo:137) done in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 137,
+       "col": 20
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IERC20DispatcherImpl::transfer_from (puppet_pool.cairo:117) done in puppet_pool::puppet_pool::puppet_pool::Internal::receive_ether\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 117,
+       "col": 17
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    },
+    {
+     "detector": "reentrancy-events",
+     "impact": "Low",
+     "confidence": "Medium",
+     "message": "Reentrancy in puppet_pool::puppet_pool::puppet_pool::__wrapper__PuppetPool__borrow\n\tExternal call to puppet_pool::puppet_pool::IUniswapExchangeStorageDispatcherImpl::ether_token_balance (puppet_pool.cairo:107) done in puppet_pool::puppet_pool::puppet_pool::Internal::compute_oracle_price\n\tEvent emitted after the call by puppet_pool::puppet_pool::puppet_pool::ContractStateEventEmitter::emit (puppet_pool.cairo:139) in puppet_pool::puppet_pool::puppet_pool::PuppetPool::borrow.",
+     "locations": [
+      {
+       "file": "puppet_pool.cairo",
+       "line": 107,
+       "col": 14
+      },
+      {
+       "file": "puppet_pool.cairo",
+       "line": 139,
+       "col": 13
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
