@@ -17,12 +17,14 @@ third-party CTF challenges that compile on 2.20 unmodified, stored **by referenc
 contracts were *written to exhibit* a class, so a "recall" on them would be circular; the ported
 contracts are logic/economic bugs static analysis is expected to miss — both report **counts
 only**. The native-2x tier produces an independent recall number, but it is **PROVISIONAL**: the
-negatives null control the plan requires is still outstanding, and these are constructed CTF
-challenges, not real-world onchain exploits.
+negatives null control the plan's gate needs exists only as an insufficient seed (it controls just
+access_control and l1_l2_messaging), and these are constructed CTF challenges, not real-world
+onchain exploits.
 
 The path to the full 30–50 externally-sourced contracts is the itemized roadmap in the plan
 document. A **published** recall figure appears only once the independent tiers are populated with
-real-world contracts **and** the negatives null control has been run.
+real-world contracts **and** every scored class is controlled by independent clean negatives at a
+low false-positive rate.
 
 ```
 cairo-curated/
@@ -65,9 +67,10 @@ Requires the pinned Caracal fork (adrienlacombe v0.3.0, bundled Cairo 2.20) on `
    excluded from the recall denominator — the same way `no_source` is — never silently dropped.
 4. **Tiers are reported separately.** The headline *independent* recall is computed on
    `native-2x` + `onchain` only. `smoke` and `ported` never fold into that figure.
-5. **The finding→class match is PROVISIONAL** until a null control exists: the match is
-   class-level, so an incidental finding of the right class still credits a hit. A control run
-   (contracts with no real vulnerability) is required before any recall is published.
+5. **The finding→class match is PROVISIONAL** until every scored class is controlled by independent
+   clean negatives at a low false-positive rate: the match is class-level, so an incidental finding
+   of the right class still credits a hit. A null-control seed now exists but controls only two
+   classes, so no recall is published yet.
 6. **No curation toward detectable bugs.** Real exploits are often logic/economic/oracle bugs
    static analysis cannot catch; a MISS is a published result.
 7. **No Cairo rate** goes into README/MULTICHAIN/grant/paper text until a dated independent result exists.
@@ -94,8 +97,9 @@ The run also executes a **wrong-label control** over the compiled contracts (a c
 check in the spirit of `evmbench_matcher_null_control`). It shows the matcher is not perfectly
 specific — under a wrong label the ported contracts would be mis-credited — so the match stays
 PROVISIONAL and **no recall is published**; read its `per_contract` list in the result JSON rather
-than the aggregate at this size. This is **not** the negatives null control the plan requires
-(contracts with no real vulnerability), which is still **outstanding**. Note also that a few of
+than the aggregate at this size. This is **not** the negatives null control the plan's gate needs
+(contracts with no real vulnerability), which now exists only as an **insufficient seed** (most
+scored classes uncontrolled). Note also that a few of
 the findings are **port-induced** (see `PROVENANCE.md`): for `ported` entries an edit of ours
 could turn a MISS into a false HIT, so P2–P4 ports must be compiler-forced changes only. Reaching
 a recall figure needs P2–P4 (class-diverse, independent contracts) plus the negatives null control
@@ -127,8 +131,10 @@ honest signal:
 - **business_logic — 0 of 5 (all MISS, by design).** Readable secret, brute-forceable commitment,
   ERC20 lockout bypass, error-driven drain, "private" vault: none maps to a detector.
 
-The figure is **provisional** for two reasons: the **negatives null control is still outstanding**,
-and native-2x here is independent but **constructed** (CTF), not real-world onchain. The result JSON
+The figure is **provisional** for two reasons: the **negatives null control is only a seed** (it
+controls just access_control and l1_l2_messaging, and access_control false-positives on both its
+negatives), and native-2x here is independent but **constructed** (CTF), not real-world onchain.
+The result JSON
 tags `independent_recall` accordingly. The wrong-label control runs over all 13 compiled contracts;
 read its `per_contract` list in the JSON, not the aggregate.
 
@@ -153,16 +159,19 @@ positive path) via `--neg-out`, writing its own result file; the kinds are repor
   smoke tier, counts only, never pooled): `fixed_vault_upgrade` (owner-guarded `upgrade`) and
   `validated_l1_deposit` (from_address check). Each **did silence its targeted slug**
   (`unprotected-replace-class`, `unchecked-l1-handler-from`) — positive specificity evidence. But
-  neither is class-clean overall: the fixed upgrade still credits access_control via
-  `controlled-replace-class` + `unchecked-zero-owner`, and the fixed handler still credits
-  arithmetic via `felt252-unsafe-arithmetic` (a class the clean claim never covered). So the
-  class-level matcher is noisy — a class can be credited by a detector unrelated to the fixed bug —
-  which is exactly why the positive recall stays provisional. Fixes were not edited after the scan.
+  neither is class-clean for what it claimed: the fixed upgrade is claimed clean for access_control
+  yet is **still credited** there via `controlled-replace-class` + the fix-induced
+  `unchecked-zero-owner` — a false positive. The fixed handler credits `felt252-unsafe-arithmetic`,
+  but arithmetic was **never claimed clean** (clean_for is `l1_l2_messaging` only), so that is
+  recorded as credited-outside-claim, not a false positive, and arithmetic stays uncontrolled. So
+  the class-level matcher is noisy — a class can be credited by a detector unrelated to the fixed
+  bug — which is exactly why the positive recall stays provisional. Fixes not edited after the scan.
 
-**This seed is INSUFFICIENT.** It controls only `access_control`, `l1_l2_messaging` and
-`arithmetic` surfaces; the other five classes (reentrancy, unchecked_return, bad_randomness,
-array_span_misuse, business_logic) are **uncontrolled**. It does not open the recall-publication
-gate; the independent recall stays PROVISIONAL.
+**This seed is INSUFFICIENT.** It controls only `access_control` and `l1_l2_messaging` — and
+`access_control` false-positives on **both** its clean negatives (NEG-003 and NEG-005), while
+`l1_l2_messaging` is clean. The other six classes (reentrancy, arithmetic, unchecked_return,
+bad_randomness, array_span_misuse, business_logic) are **uncontrolled**. It does not open the
+recall-publication gate; the independent recall stays PROVISIONAL.
 
 ```
   negatives/

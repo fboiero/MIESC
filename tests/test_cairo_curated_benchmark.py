@@ -175,46 +175,66 @@ def test_negatives_are_valid_and_separate_from_positive_labels():
             assert cls in ALL_CLASSES, f"{neg['id']} surface has unknown class {cls}"
 
 
-def test_negatives_null_control_splits_kinds_and_flags_false_positives():
+def test_negatives_null_control_uses_clean_for_not_surface():
     rows = [
-        # referenced-clean that exercises access_control and spuriously credits it (false positive)
+        # referenced-clean claimed clean for access_control, still credited -> false positive
         {
             "id": "N1",
             "kind": "referenced-clean",
             "surface": ["access_control"],
+            "clean_for": ["access_control"],
             "status": "scanned",
             "detected_classes": ["access_control"],
         },
-        # referenced-clean with no surface, credits nothing
+        # referenced-clean exercising nothing, credits nothing
         {
             "id": "N2",
             "kind": "referenced-clean",
             "surface": [],
+            "clean_for": [],
             "status": "scanned",
             "detected_classes": [],
         },
-        # constructed-fixed that still credits arithmetic (fix did not silence it)
+        # constructed-fixed claimed clean ONLY for l1_l2_messaging (silenced), still credits
+        # arithmetic -> NOT a false positive (arithmetic was never claimed clean), reported as
+        # credited_outside_claim
         {
             "id": "N3",
             "kind": "constructed-fixed",
             "surface": ["l1_l2_messaging", "arithmetic"],
+            "clean_for": ["l1_l2_messaging"],
             "status": "scanned",
             "detected_classes": ["arithmetic"],
+        },
+        # constructed-fixed claimed clean for access_control, still credited -> false positive
+        {
+            "id": "N5",
+            "kind": "constructed-fixed",
+            "surface": ["access_control"],
+            "clean_for": ["access_control"],
+            "status": "scanned",
+            "detected_classes": ["access_control"],
         },
         # a non-compiling negative is excluded from the compiled denominator
         {"id": "N4", "kind": "referenced-clean", "surface": [], "status": "no_compile"},
     ]
     nnc = ev.negatives_null_control(rows, ALL_CLASSES)
-    assert nnc["compiled"] == 3 and nnc["no_compile"] == 1
-    # kinds are reported separately, never pooled
-    assert nnc["referenced"]["crediting_a_spurious_class"] == ["N1"]
-    assert nnc["constructed_fixed"]["crediting_a_spurious_class"] == ["N3"]
-    # access_control is controlled by N1 and shows the false positive
-    ac = nnc["referenced"]["per_class"]["access_control"]
-    assert ac["controlled_by"] == ["N1"] and ac["false_positives"] == ["N1"]
-    # a class nothing exercises is reported uncontrolled
-    assert "reentrancy" in nnc["uncontrolled_classes"]
+    assert nnc["compiled"] == 4 and nnc["no_compile"] == 1
+    # false positives are per kind, never pooled
+    assert nnc["referenced"]["false_positive_contracts"] == ["N1"]
+    assert nnc["constructed_fixed"]["false_positive_contracts"] == ["N5"]
+    # N3's arithmetic credit is OUTSIDE its claim, not a false positive
+    assert nnc["constructed_fixed"]["credited_outside_claim"] == [
+        {"id": "N3", "classes": ["arithmetic"]}
+    ]
+    # l1_l2_messaging is controlled by N3 and shows NO false positive (the fix silenced it)
+    l1 = nnc["constructed_fixed"]["per_class"]["l1_l2_messaging"]
+    assert l1["controlled_by"] == ["N3"] and l1["false_positives"] == []
+    # arithmetic is exercised but never claimed clean -> uncontrolled for that kind
+    assert "arithmetic" in nnc["constructed_fixed"]["uncontrolled_classes"]
+    # access_control is controlled overall (claimed clean by N1 and N5); reentrancy is not
     assert "access_control" not in nnc["uncontrolled_classes"]
+    assert "reentrancy" in nnc["uncontrolled_classes"]
 
 
 def test_counts_summary_tallies_without_recall():

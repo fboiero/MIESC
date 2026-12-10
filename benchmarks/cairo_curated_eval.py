@@ -15,8 +15,10 @@ Honest-measurement rules (enforced here, not just documented):
     excluded from the recall denominator (the same way ``no_source`` is), never silently dropped.
   * The finding->class match uses Caracal's OWN OWASP taxonomy, imported live from
     ``miesc.adapters.caracal_adapter.CaracalAdapter.DETECTOR_MAP`` (no hand-maintained copy).
-    The match is class-level and PROVISIONAL until a null control exists (an incidental finding
-    of the right class still credits a hit); see the plan document.
+    The match is class-level and PROVISIONAL until every scored class is controlled by independent
+    clean negatives at a low false-positive rate (a null-control SEED now exists but controls only
+    access_control and l1_l2_messaging; an incidental finding of the right class still credits a
+    hit); see the plan document.
 
 Why score ``caracal detect`` directly: the ground truth in
 ``examples/contracts/cairo/caracal_poc/expected_findings.json`` was captured the same way, and
@@ -288,13 +290,40 @@ def scan_negatives(caracal: str, negatives: list[dict], slug_class: dict[str, st
 
 
 def _per_class_control(rows: list[dict], all_classes: list[str]) -> dict:
-    """Per-class {controlled_by, false_positives} over a set of scanned negative rows."""
+    """Per-class {controlled_by, false_positives} over a set of scanned negative rows.
+
+    A class is CONTROLLED by a negative only where the negative both exercises the class
+    (``surface``) AND is asserted clean for it (``clean_for``). A false positive is a class the
+    negative is asserted clean for yet Caracal still credits. A class Caracal credits that the
+    negative never claimed clean for is NOT a false positive (it is reported as
+    ``credited_outside_claim`` at the summary level), because the clean claim never covered it."""
     out = {}
     for cls in all_classes:
-        cb = [r["id"] for r in rows if cls in (r.get("surface") or [])]
-        fp = [r["id"] for r in rows if cls in (r.get("detected_classes") or [])]
+        cb = [
+            r["id"]
+            for r in rows
+            if cls in (r.get("surface") or []) and cls in (r.get("clean_for") or [])
+        ]
+        fp = [
+            r["id"]
+            for r in rows
+            if cls in (r.get("clean_for") or []) and cls in (r.get("detected_classes") or [])
+        ]
         if cb or fp:
             out[cls] = {"controlled_by": cb, "false_positives": fp}
+    return out
+
+
+def _credited_outside_claim(rows: list[dict]) -> list[dict]:
+    """Negatives that credit a class they never asserted clean for (not counted as false positives,
+    but recorded so the result is not read as silence)."""
+    out = []
+    for r in rows:
+        extra = sorted(
+            c for c in (r.get("detected_classes") or []) if c not in (r.get("clean_for") or [])
+        )
+        if extra:
+            out.append({"id": r["id"], "classes": extra})
     return out
 
 
@@ -305,34 +334,55 @@ def negatives_null_control(neg_rows: list[dict], all_classes: list[str]) -> dict
     The two kinds of negative are reported SEPARATELY and never pooled: ``referenced`` (independent
     third-party contracts with no bug) and ``constructed_fixed`` (our fixed counterparts of the
     smoke contracts — written AFTER seeing which slugs fire, so the mirror of the smoke tier; they
-    test whether a fix silences a finding, counts only). Per class we show ``controlled_by`` (the
-    negatives whose asserted ``surface`` exercises the class) and ``false_positives``. A class no
-    negative exercises is UNCONTROLLED. This is the gate rule 4/5 require before any recall is
-    published; the current set is a SEED (small n, most classes uncontrolled), so it does NOT open
-    that gate."""
+    test whether a fix silences a finding, counts only). A class is CONTROLLED only where a negative
+    both exercises it (``surface``) and is asserted clean for it (``clean_for``); a false positive is
+    a class-claimed-clean that Caracal still credits. A credit on a class the negative never claimed
+    clean for is reported under ``credited_outside_claim``, NOT as a false positive. A class no
+    negative claims clean is UNCONTROLLED (reported per kind). This is the gate rule 4/5 require
+    before any recall is published; the current set is a SEED (small n, most classes uncontrolled),
+    so it does NOT open that gate."""
     ev = [r for r in neg_rows if r["status"] == "scanned"]
     ref = [r for r in ev if r.get("kind") == "referenced-clean"]
     fix = [r for r in ev if r.get("kind") == "constructed-fixed"]
-    controlled = {c for r in ev for c in (r.get("surface") or [])}
+
+    def _uncontrolled(rows: list[dict]) -> list[str]:
+        controlled = {
+            c for r in rows for c in (r.get("surface") or []) if c in (r.get("clean_for") or [])
+        }
+        return [c for c in all_classes if c not in controlled]
+
     return {
         "compiled": len(ev),
         "no_compile": sum(r["status"] == "no_compile" for r in neg_rows),
         "no_source": sum(r["status"] == "no_source" for r in neg_rows),
         "referenced": {
             "contracts": [r["id"] for r in ref],
-            "crediting_a_spurious_class": sorted(r["id"] for r in ref if r.get("detected_classes")),
+            "false_positive_contracts": sorted(
+                r["id"]
+                for r in ref
+                if set(r.get("clean_for") or []) & set(r.get("detected_classes") or [])
+            ),
             "per_class": _per_class_control(ref, all_classes),
+            "credited_outside_claim": _credited_outside_claim(ref),
+            "uncontrolled_classes": _uncontrolled(ref),
         },
         "constructed_fixed": {
             "contracts": [r["id"] for r in fix],
-            "crediting_a_spurious_class": sorted(r["id"] for r in fix if r.get("detected_classes")),
+            "false_positive_contracts": sorted(
+                r["id"]
+                for r in fix
+                if set(r.get("clean_for") or []) & set(r.get("detected_classes") or [])
+            ),
             "per_class": _per_class_control(fix, all_classes),
+            "credited_outside_claim": _credited_outside_claim(fix),
+            "uncontrolled_classes": _uncontrolled(fix),
         },
-        "uncontrolled_classes": [c for c in all_classes if c not in controlled],
+        "uncontrolled_classes": _uncontrolled(ev),
         "note": "SEED null control, INSUFFICIENT to publish recall: small n and most classes "
         "uncontrolled. `referenced` and `constructed_fixed` are reported separately and never "
-        "pooled. Counts only, no rate. A false positive = a clean contract crediting a class; for "
-        "a constructed-fixed negative, a class still credited means the fix did not silence it.",
+        "pooled. Counts only, no rate. A class is controlled only where a negative exercises it AND "
+        "is asserted clean for it; a false positive is a class-claimed-clean that is still credited. "
+        "A credit on a class never claimed clean is `credited_outside_claim`, not a false positive.",
     }
 
 
@@ -420,7 +470,8 @@ def main() -> int:
         "analyzer": meta["analyzer"],
         "independent_recall": indep_recall,
         # Wrong-label control over every compiled contract (smoke + ported here); PROVISIONAL.
-        # NOT the negatives null control the plan requires — that one is still outstanding.
+        # NOT the negatives null control the plan's gate needs — a SEED of that now exists (see
+        # --neg-out / negatives_null_control) but is insufficient: most scored classes uncontrolled.
         "wrong_label_control": wrong_label_control(rows, all_classes),
         "by_tier": by_tier,
         "rows": rows,
@@ -460,11 +511,9 @@ def main() -> int:
                     "negatives_null_control": {
                         "compiled": nnc["compiled"],
                         "no_compile": nnc["no_compile"],
-                        "referenced_false_positives": nnc["referenced"][
-                            "crediting_a_spurious_class"
-                        ],
+                        "referenced_false_positives": nnc["referenced"]["false_positive_contracts"],
                         "constructed_fixed_false_positives": nnc["constructed_fixed"][
-                            "crediting_a_spurious_class"
+                            "false_positive_contracts"
                         ],
                         "uncontrolled_classes": nnc["uncontrolled_classes"],
                     }

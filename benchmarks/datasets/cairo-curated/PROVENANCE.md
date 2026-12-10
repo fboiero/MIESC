@@ -55,8 +55,9 @@ principle, turn a MISS into a false HIT (it did not here, since none maps to `bu
   in the contract's own storage, so the write-after-call is visible; the original's separate guard
   contract would not have shown it).
 
-The **wrong-label control** (in the result JSON; this is NOT the negatives null control the plan
-requires, which is still outstanding) shows the class-level matcher is not perfectly specific:
+The **wrong-label control** (in the result JSON; this is NOT the negatives null control the plan's
+gate needs, which is now seeded but still insufficient — most scored classes uncontrolled) shows
+the class-level matcher is not perfectly specific:
 under a wrong label such as `access_control` or `reentrancy` it would spuriously credit a hit on
 these contracts. Read its `per_contract` list, not the aggregate, at this size. Either way the
 match stays PROVISIONAL and **no recall is published**. All findings are scoped to the target
@@ -115,8 +116,10 @@ source depends on sibling contracts and does **not** compile standalone on the f
 (DEPLOY / CALL ME / CHOOSE A NICKNAME) are intro exercises with no vulnerability and are not
 labelled — they are, however, candidate material for the future **negatives null control**.
 
-The figure stays provisional because (1) the **negatives null control** the plan requires is still
-**outstanding**, and (2) these are constructed CTF challenges, not real-world onchain contracts. The
+The figure stays provisional because (1) the **negatives null control** the plan's gate needs
+exists only as an **insufficient SEED** — it controls just access_control and l1_l2_messaging, and
+access_control false-positives on both its negatives — and (2) these are constructed CTF
+challenges, not real-world onchain contracts. The
 wrong-label control runs over all 13 compiled contracts (the spurious-hit rate is in the result
 JSON); read its `per_contract` list, not the aggregate.
 
@@ -133,30 +136,44 @@ separately and never pooled.
 | NEG-002 | referenced-clean | devnet0x challenge2 (CALL ME) | none | fires nothing |
 | NEG-003 | referenced-clean | devnet0x challenge3 (CHOOSE A NICKNAME) | access_control | **false positive**: `tx-origin` fires though the tx-origin value guards nothing |
 | NEG-004 | referenced-clean | devnet0x challenge7 deployer/checker | none | fires nothing |
-| NEG-005 | constructed-fixed | fixed counterpart of CC-001 (owner-guarded upgrade) | access_control | fix **silenced `unprotected-replace-class`**; access_control still credited via `controlled-replace-class` (caller-supplied class hash) + `unchecked-zero-owner` (owner param) |
-| NEG-006 | constructed-fixed | fixed counterpart of CC-002 (from_address check) | l1_l2_messaging, arithmetic | fix **silenced `unchecked-l1-handler-from`** (l1_l2_messaging clean, as claimed); `felt252-unsafe-arithmetic` persists (arithmetic was never claimed clean) |
+| NEG-005 | constructed-fixed | fixed counterpart of CC-001 (owner-guarded upgrade); clean_for access_control | access_control | fix **silenced `unprotected-replace-class`**, but access_control (claimed clean) is **still credited** → false positive, via `controlled-replace-class` (caller-supplied class hash) + `unchecked-zero-owner` (**fix-induced**: our constructor's `owner` param is not zero-checked) |
+| NEG-006 | constructed-fixed | fixed counterpart of CC-002 (from_address check); clean_for l1_l2_messaging | l1_l2_messaging, arithmetic | fix **silenced `unchecked-l1-handler-from`** → l1_l2_messaging clean (no false positive); `felt252-unsafe-arithmetic` persists but arithmetic was **never claimed clean** → recorded as credited-outside-claim, not a false positive, and arithmetic stays uncontrolled |
 
-**Results (2026-12-10, `2026-12-10_negatives-null-control.json`).** All 6 compile. The referenced
-clean contracts fire nothing except NEG-003's expected `tx-origin` false positive. Both
-constructed fixes **did silence their targeted slug** — `unprotected-replace-class` on NEG-005 and
-`unchecked-l1-handler-from` on NEG-006 — which is positive specificity evidence (the detector
-responds to the fix). But neither contract is class-clean overall: NEG-005 still credits
-access_control through `controlled-replace-class` (the class hash remains a caller argument — a
-defensible centralization observation) and `unchecked-zero-owner`; NEG-006 still credits arithmetic
-through `felt252-unsafe-arithmetic` on the accumulator `+ amount` (a class the clean claim never
-covered). The lesson that matters for the positives: the class-level matcher is noisy — a class can
-be credited by a detector unrelated to the labelled bug — which is exactly why the independent
-recall stays PROVISIONAL. The fixes were NOT edited after the scan (commit-order evidence above).
+**Results (2026-12-10, `2026-12-10_negatives-null-control.json`).** All 6 compile. A class is
+scored only where a negative both exercises it (`surface`) and is **claimed clean** for it
+(`clean_for`); a credit on a class never claimed clean is recorded as *credited-outside-claim*, not
+a false positive. Per controlled class:
+
+- **access_control — controlled by two negatives (NEG-003, NEG-005), and both FALSE-POSITIVE.**
+  NEG-003's `tx-origin` fires on a value that guards nothing; NEG-005, a properly owner-guarded
+  upgrade, is still credited via `controlled-replace-class` + the fix-induced `unchecked-zero-owner`.
+  So the one class with more than one clean negative false-positives on every one of them.
+- **l1_l2_messaging — controlled by one negative (NEG-006), CLEAN.** The from_address check
+  silenced `unchecked-l1-handler-from`; no false positive.
+- **arithmetic — uncontrolled.** NEG-006 exercises it but was never claimed clean for it, so its
+  `felt252-unsafe-arithmetic` credit is credited-outside-claim, not scored.
+
+Both constructed fixes **did silence their targeted slug** (`unprotected-replace-class`,
+`unchecked-l1-handler-from`) — positive evidence the detector responds to the fix. The lesson that
+matters for the positives: the class-level matcher is noisy — a class can be credited by a detector
+unrelated to the labelled bug, and the one class with two clean negatives false-positives on both —
+which is exactly why the independent recall stays PROVISIONAL. The fixes were NOT edited after the
+scan (commit-order evidence below).
 
 **Disclosure (referenced negatives):** challenge1/2/3/7 were scanned during the native-2x pass
 BEFORE being designated negatives. They carry no bug, so the designation rests on the source (and,
 for challenge3, on reading the full file), not on the scan. **Commit order (constructed-fixed):**
-NEG-005/006 and their clean claims + expected-silenced slugs were committed BEFORE the null-control
-scan, so the fixes were not tuned to Caracal's output.
+NEG-005/006, their `.cairo` source, the clean claims and the expected-silenced slug were committed
+BEFORE the null-control scan result, so the fixes were not tuned to Caracal's output. Full honesty:
+an earlier, un-gated run of the scorer did execute `scan_negatives` on NEG-005/006 once before that
+commit (its negatives path was not yet behind `--neg-out`); the scan output was not read (an
+unrelated traceback in that invocation discarded it) and the path was then gated, but git cannot
+prove a non-read, so it is disclosed here rather than asserted away.
 
 **This seed is INSUFFICIENT and does not open the recall-publication gate.** It controls only
-`access_control`, `l1_l2_messaging` and `arithmetic`; **uncontrolled**: reentrancy,
-unchecked_return, bad_randomness, array_span_misuse, business_logic. Note that `tx-origin` is a
+`access_control` and `l1_l2_messaging` (and access_control false-positives on both its negatives);
+**uncontrolled**: reentrancy, arithmetic, unchecked_return, bad_randomness, array_span_misuse,
+business_logic. Note that `tx-origin` is a
 noisy detector across the corpus: it fired on CC-007, CC-009 and CC-011 (positives) and on NEG-003,
 and only CC-009 is the labelled mechanism — so 3 of those 4 `tx-origin` credits are incidental or
 false, which is exactly why the access_control match stays provisional.

@@ -79,7 +79,9 @@ Because the contracts were written to be caught, this tier reports **detection c
 recall, no Wilson interval**. Its purpose is to validate the measurement pipeline end-to-end
 (compile under the fork → scan → class-map via the live adapter taxonomy → tier-separated report),
 captured in `benchmarks/results/cairo-curated/<date>_seed.json`. A recall figure appears only once
-`native-2x`/`onchain` entries exist AND a null control has been run.
+`native-2x`/`onchain` entries exist AND every scored class is controlled by independent clean
+negatives at a low false-positive rate (the current null-control seed controls only access_control
+and l1_l2_messaging, so this condition is not yet met).
 
 ## Porting roadmap to 30–50 (itemized grant deliverable)
 
@@ -126,11 +128,13 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
       INSUFFICIENT: it does NOT open the recall-publication gate (rule 4/5). The seed has 6
       negatives: 4 referenced-clean devnet0x intros (only challenge3 exercises a class surface —
       access_control, where Caracal's tx-origin detector fires a false positive) + 2
-      constructed-fixed counterparts of the smoke contracts (access_control, l1_l2_messaging /
-      arithmetic surfaces). Five of the eight classes (reentrancy, unchecked_return, bad_randomness,
-      array_span_misuse, business_logic) remain UNCONTROLLED. The native-2x independent recall (3 of
-      9 evaluable; rate only in the JSON) therefore stays PROVISIONAL. The wrong-label control does
-      not substitute for this.
+      constructed-fixed counterparts of the smoke contracts (clean_for access_control and
+      l1_l2_messaging respectively). It controls only TWO classes: access_control — which
+      false-positives on BOTH its clean negatives (NEG-003 and NEG-005, the latter via a fix-induced
+      unchecked-zero-owner) — and l1_l2_messaging, which is clean. The other six classes (reentrancy,
+      arithmetic, unchecked_return, bad_randomness, array_span_misuse, business_logic) remain
+      UNCONTROLLED. The native-2x independent recall (3 of 9 evaluable; rate only in the JSON)
+      therefore stays PROVISIONAL. The wrong-label control does not substitute for this.
 - [x] Porting roadmap P1 (DVD-cairo) landed: 2 external contracts ported to 2.20, both MISS (expected).
 - [x] Roadmap P3 (devnet0x factory) landed: 9 independent native-2x challenges **by reference**
       (unlicensed upstream, not vendored), 9/9 compile unmodified, 3 HIT. First independent tier.
