@@ -120,6 +120,35 @@ The figure stays provisional because (1) the **negatives null control** the plan
 wrong-label control runs over all 13 compiled contracts (the spurious-hit rate is in the result
 JSON); read its `per_contract` list, not the aggregate.
 
+## Negatives null control (SEED — specificity; does NOT open the recall gate)
+
+Contracts asserted to have NO vulnerability, so any class Caracal credits on them is a false
+positive. Stored in the labels file's separate `negatives` list (never in the positive scoring
+path) and scored via `--neg-out` into a dated null-control result file. The two kinds are reported
+separately and never pooled.
+
+| id | kind | source | surface (classes exercised) | result |
+|----|------|--------|-----------------------------|--------|
+| NEG-001 | referenced-clean | devnet0x challenge1 (deploy stub) @`85b1e8f2`, by reference | none | fires nothing |
+| NEG-002 | referenced-clean | devnet0x challenge2 (CALL ME) | none | fires nothing |
+| NEG-003 | referenced-clean | devnet0x challenge3 (CHOOSE A NICKNAME) | access_control | **false positive**: `tx-origin` fires though the tx-origin value guards nothing |
+| NEG-004 | referenced-clean | devnet0x challenge7 deployer/checker | none | fires nothing |
+| NEG-005 | constructed-fixed | fixed counterpart of CC-001 (owner-guarded upgrade) | access_control | scoped-clean; written to silence `unprotected-replace-class` (recorded in result file) |
+| NEG-006 | constructed-fixed | fixed counterpart of CC-002 (from_address check) | l1_l2_messaging, arithmetic | scoped-clean for l1_l2; written to silence `unchecked-l1-handler-from` (recorded in result file) |
+
+**Disclosure (referenced negatives):** challenge1/2/3/7 were scanned during the native-2x pass
+BEFORE being designated negatives. They carry no bug, so the designation rests on the source (and,
+for challenge3, on reading the full file), not on the scan. **Commit order (constructed-fixed):**
+NEG-005/006 and their clean claims + expected-silenced slugs were committed BEFORE the null-control
+scan, so the fixes were not tuned to Caracal's output.
+
+**This seed is INSUFFICIENT and does not open the recall-publication gate.** It controls only
+`access_control`, `l1_l2_messaging` and `arithmetic`; **uncontrolled**: reentrancy,
+unchecked_return, bad_randomness, array_span_misuse, business_logic. Note that `tx-origin` is a
+noisy detector across the corpus: it fired on CC-007, CC-009 and CC-011 (positives) and on NEG-003,
+and only CC-009 is the labelled mechanism — so 3 of those 4 `tx-origin` credits are incidental or
+false, which is exactly why the access_control match stays provisional.
+
 ## Pending tiers — porting roadmap (P1 + native-2x DONE above; onchain still empty)
 
 | source | finding (verified 2026-12-10) | target tier | status |

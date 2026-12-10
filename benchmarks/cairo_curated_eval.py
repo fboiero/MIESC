@@ -222,8 +222,9 @@ def wrong_label_control(rows: list[dict], all_classes: list[str]) -> dict:
     """Spurious-hit rate of the class-level matcher under WRONG labels.
 
     This is NOT the negatives null control the plan document requires (a run on contracts with
-    no real vulnerability, to measure spurious class credits) — that control is still
-    OUTSTANDING. This is a weaker, complementary check in the spirit of
+    no real vulnerability, to measure spurious class credits) — that control now exists only as an
+    INSUFFICIENT SEED (see ``negatives_null_control`` / the ``negatives`` list); most classes are
+    still uncontrolled. This is a weaker, complementary check in the spirit of
     ``evmbench_matcher_null_control``: for each compiled contract we ask how many of the classes
     it is NOT labelled with would still be credited as a hit (appear in its ``detected_classes``).
     A high spurious rate means the class-level match credits hits by chance. It runs over every
@@ -243,7 +244,7 @@ def wrong_label_control(rows: list[dict], all_classes: list[str]) -> dict:
         per.append({"id": r.get("id"), "true_class": r["class"], "spurious_classes": spur})
     return {
         "control_type": "wrong-label (NOT the negatives null control the plan requires, "
-        "which is still outstanding)",
+        "which exists only as an insufficient seed; see negatives_null_control)",
         "evaluable": len(ev),
         "wrong_label_trials": trials,
         "spurious_hits": spurious,
@@ -256,9 +257,93 @@ def wrong_label_control(rows: list[dict], all_classes: list[str]) -> dict:
     }
 
 
+def scan_negatives(caracal: str, negatives: list[dict], slug_class: dict[str, str]) -> list[dict]:
+    """Scan the ``negatives`` (contracts asserted to have NO vulnerability in any class).
+
+    Kept entirely OUT of the positive scoring path: negatives have no ``class``, so they never
+    enter the label loop, recall, per-class recall or the wrong-label trials. Each row records the
+    classes Caracal spuriously credited (``detected_classes``) and the ``surface`` the label
+    asserts the contract exercises (which classes its code could in principle trip)."""
+    rows = []
+    for neg in negatives:
+        target, ferr = resolve_target(neg)
+        if target is None:
+            rows.append({**neg, "status": "no_source", "detected_classes": [], "source_note": ferr})
+            continue
+        slugs, status, findings = detect(caracal, target)
+        if status == "no_compile":
+            rows.append({**neg, "status": "no_compile", "detected_classes": []})
+            continue
+        detected = sorted({slug_class[s] for s in slugs if s in slug_class})
+        rows.append(
+            {
+                **neg,
+                "status": "scanned",
+                "detected_detectors": sorted(s for s in slugs if s),
+                "detected_classes": detected,
+                "detected_findings": findings,
+            }
+        )
+    return rows
+
+
+def _per_class_control(rows: list[dict], all_classes: list[str]) -> dict:
+    """Per-class {controlled_by, false_positives} over a set of scanned negative rows."""
+    out = {}
+    for cls in all_classes:
+        cb = [r["id"] for r in rows if cls in (r.get("surface") or [])]
+        fp = [r["id"] for r in rows if cls in (r.get("detected_classes") or [])]
+        if cb or fp:
+            out[cls] = {"controlled_by": cb, "false_positives": fp}
+    return out
+
+
+def negatives_null_control(neg_rows: list[dict], all_classes: list[str]) -> dict:
+    """Specificity side of the benchmark: a clean contract should credit NO vulnerability class,
+    so any class in its ``detected_classes`` is a FALSE POSITIVE.
+
+    The two kinds of negative are reported SEPARATELY and never pooled: ``referenced`` (independent
+    third-party contracts with no bug) and ``constructed_fixed`` (our fixed counterparts of the
+    smoke contracts — written AFTER seeing which slugs fire, so the mirror of the smoke tier; they
+    test whether a fix silences a finding, counts only). Per class we show ``controlled_by`` (the
+    negatives whose asserted ``surface`` exercises the class) and ``false_positives``. A class no
+    negative exercises is UNCONTROLLED. This is the gate rule 4/5 require before any recall is
+    published; the current set is a SEED (small n, most classes uncontrolled), so it does NOT open
+    that gate."""
+    ev = [r for r in neg_rows if r["status"] == "scanned"]
+    ref = [r for r in ev if r.get("kind") == "referenced-clean"]
+    fix = [r for r in ev if r.get("kind") == "constructed-fixed"]
+    controlled = {c for r in ev for c in (r.get("surface") or [])}
+    return {
+        "compiled": len(ev),
+        "no_compile": sum(r["status"] == "no_compile" for r in neg_rows),
+        "no_source": sum(r["status"] == "no_source" for r in neg_rows),
+        "referenced": {
+            "contracts": [r["id"] for r in ref],
+            "crediting_a_spurious_class": sorted(r["id"] for r in ref if r.get("detected_classes")),
+            "per_class": _per_class_control(ref, all_classes),
+        },
+        "constructed_fixed": {
+            "contracts": [r["id"] for r in fix],
+            "crediting_a_spurious_class": sorted(r["id"] for r in fix if r.get("detected_classes")),
+            "per_class": _per_class_control(fix, all_classes),
+        },
+        "uncontrolled_classes": [c for c in all_classes if c not in controlled],
+        "note": "SEED null control, INSUFFICIENT to publish recall: small n and most classes "
+        "uncontrolled. `referenced` and `constructed_fixed` are reported separately and never "
+        "pooled. Counts only, no rate. A false positive = a clean contract crediting a class; for "
+        "a constructed-fixed negative, a class still credited means the fix did not silence it.",
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", help="write full JSON result here")
+    ap.add_argument(
+        "--neg-out",
+        help="also scan the labels file's `negatives` and write the null-control result here "
+        "(kept separate from --out; the positive result is never altered)",
+    )
     ap.add_argument(
         "--caracal",
         default=os.environ.get("CARACAL_BIN")
@@ -322,9 +407,10 @@ def main() -> int:
         # unmodified) but CONSTRUCTED CTF challenges, not real-world onchain exploits.
         indep_recall["provisional"] = True
         indep_recall["gate"] = (
-            "PROVISIONAL — do NOT quote as the headline recall. The negatives null control the "
-            "plan requires is still OUTSTANDING, and native-2x here are independent but CONSTRUCTED "
-            "CTF challenges (third-party, unmodified), not real-world onchain exploits."
+            "PROVISIONAL — do NOT quote as the headline recall. The negatives null control the plan "
+            "requires exists only as an INSUFFICIENT SEED (most classes uncontrolled; see "
+            "negatives_null_control), and native-2x here are independent but CONSTRUCTED CTF "
+            "challenges (third-party, unmodified), not real-world onchain exploits."
         )
     else:
         indep_recall = {"note": "no native-2x/onchain contracts yet; see porting roadmap"}
@@ -359,6 +445,43 @@ def main() -> int:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(result, indent=1) + "\n")
         print(f"\nwrote {args.out}", file=sys.stderr)
+
+    # Negatives null control — computed and written entirely separately from the positive result
+    # so the canonical positive result file is never perturbed by it. Gated behind --neg-out so a
+    # plain positive run never scans the negatives (keeps the commit-order discipline intact).
+    negatives = meta.get("negatives", [])
+    if negatives and args.neg_out:
+        neg_rows = scan_negatives(args.caracal, negatives, slug_class)
+        nnc = negatives_null_control(neg_rows, all_classes)
+        print(
+            "\n"
+            + json.dumps(
+                {
+                    "negatives_null_control": {
+                        "compiled": nnc["compiled"],
+                        "no_compile": nnc["no_compile"],
+                        "referenced_false_positives": nnc["referenced"][
+                            "crediting_a_spurious_class"
+                        ],
+                        "constructed_fixed_false_positives": nnc["constructed_fixed"][
+                            "crediting_a_spurious_class"
+                        ],
+                        "uncontrolled_classes": nnc["uncontrolled_classes"],
+                    }
+                },
+                indent=1,
+            )
+        )
+        neg_result = {
+            "corpus": meta["corpus"],
+            "version": meta["version"],
+            "analyzer": meta["analyzer"],
+            "negatives_null_control": nnc,
+            "rows": neg_rows,
+        }
+        Path(args.neg_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.neg_out).write_text(json.dumps(neg_result, indent=1) + "\n")
+        print(f"wrote {args.neg_out}", file=sys.stderr)
     return 0
 
 
