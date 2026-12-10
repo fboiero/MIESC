@@ -91,12 +91,17 @@ def owasp_to_class() -> dict[str, str]:
     return out
 
 
-def detect(caracal: str, path: Path) -> tuple[set[str], str]:
-    """Run caracal on one .cairo file. Returns (detector_slugs, status).
+def detect(caracal: str, path: Path) -> tuple[set[str], str, list[dict]]:
+    """Run caracal on one .cairo file. Returns (detector_slugs, status, raw_findings).
 
     Compile status is decided by the EXIT CODE, never by whether stdout is empty: a contract
     that compiles cleanly with no findings exits 0 with ``[]`` on stdout and must count as a
     (empty) scan, not as a compile failure.
+
+    The raw findings are returned so the caller can record WHERE each finding landed. Every
+    curated file holds exactly one contract module (inlined interface traits have no bodies),
+    so file-level == target-level scope here; the raw findings make that auditable and let a
+    future multi-contract entry scope hits to the labelled element without guessing the schema.
     """
     try:
         proc = subprocess.run(
@@ -106,17 +111,19 @@ def detect(caracal: str, path: Path) -> tuple[set[str], str]:
             timeout=180,
         )
     except (subprocess.TimeoutExpired, FileNotFoundError):
-        return set(), "no_compile"
+        return set(), "no_compile", []
     if proc.returncode in (2, 101):
-        return set(), "no_compile"
+        return set(), "no_compile", []
     out = proc.stdout.strip()
     if not out:
-        return set(), "ok"  # compiled, zero findings
+        return set(), "ok", []  # compiled, zero findings
     try:
         findings = json.loads(out)
     except json.JSONDecodeError:
-        return set(), "no_compile"  # unparseable output == unusable run
-    return {f.get("detector") for f in findings if f.get("detector")}, "ok"
+        return set(), "no_compile", []  # unparseable output == unusable run
+    if not isinstance(findings, list):
+        return set(), "no_compile", []
+    return {f.get("detector") for f in findings if f.get("detector")}, "ok", findings
 
 
 def recall_summary(rows: list[dict]) -> dict:
@@ -140,14 +147,57 @@ def per_class_recall(rows: list[dict]) -> dict:
     return out
 
 
-def smoke_summary(rows: list[dict]) -> dict:
-    """Detection COUNTS only — no recall/CI, because these contracts were built to be caught."""
+def counts_summary(rows: list[dict], note: str) -> dict:
+    """Detection COUNTS only — no recall/CI. Used for tiers whose recall would mislead:
+    ``smoke`` (contracts built to be caught) and ``ported`` (code edited by us)."""
     return {
         "labeled": len(rows),
         "class_detected": sum(r["status"] == "hit" for r in rows),
         "class_missed": sum(r["status"] == "miss" for r in rows),
         "no_compile": sum(r["status"] == "no_compile" for r in rows),
-        "note": "harness smoke test; recall is intentionally NOT computed for this tier",
+        "note": note,
+    }
+
+
+# Tier -> the note that explains why this tier reports counts instead of a recall rate.
+COUNTS_TIER_NOTE = {
+    "smoke": "harness smoke test (contracts written to be caught); recall is intentionally "
+    "NOT computed for this tier",
+    "ported": "ported tier (code edited by us from an external source); detection COUNTS only, "
+    "never folded into the independent recall figure",
+}
+
+
+def null_control(rows: list[dict], all_classes: list[str]) -> dict:
+    """Spurious-hit rate of the class-level matcher under WRONG labels.
+
+    Mirrors ``evmbench_matcher_null_control`` (which credits ground-truth vulns to generic,
+    contract-agnostic findings): here, for each compiled contract we ask how many of the
+    classes it is NOT labelled with would still be credited as a hit — i.e. appear in the
+    contract's ``detected_classes``. A high spurious rate means the class-level match credits
+    hits by chance, so any recall figure is untrustworthy. A low rate is a NECESSARY (not
+    sufficient) condition for publishing recall, and this control needs an adequately sized,
+    class-diverse set to mean anything — it is PROVISIONAL on the current corpus.
+    """
+    ev = [r for r in rows if r["status"] in ("hit", "miss")]
+    trials = spurious = 0
+    per = []
+    for r in ev:
+        detected = set(r.get("detected_classes") or [])
+        wrong = [c for c in all_classes if c != r["class"]]
+        spur = sorted(c for c in wrong if c in detected)
+        trials += len(wrong)
+        spurious += len(spur)
+        per.append({"id": r.get("id"), "true_class": r["class"], "spurious_classes": spur})
+    return {
+        "evaluable": len(ev),
+        "wrong_label_trials": trials,
+        "spurious_hits": spurious,
+        "spurious_hit_rate": round(spurious / trials, 4) if trials else None,
+        "per_contract": per,
+        "note": "PROVISIONAL class-level matcher sanity gate (mirrors "
+        "evmbench_matcher_null_control). Low spurious_hit_rate is necessary, not sufficient, "
+        "to publish recall; needs a larger class-diverse corpus to be meaningful.",
     }
 
 
@@ -179,7 +229,7 @@ def main() -> int:
         if not cairo.exists():
             rows.append({**lab, "status": "no_source", "detected_classes": []})
             continue
-        slugs, status = detect(args.caracal, cairo)
+        slugs, status, findings = detect(args.caracal, cairo)
         if status == "no_compile":
             rows.append({**lab, "status": "no_compile", "detected_classes": []})
             continue
@@ -188,8 +238,11 @@ def main() -> int:
             {
                 **lab,
                 "status": "hit" if lab["class"] in detected else "miss",
-                "detected_detectors": sorted(slugs),
+                "detected_detectors": sorted(s for s in slugs if s),
                 "detected_classes": detected,
+                # Raw findings preserved so match scope stays auditable (each curated file is
+                # a single contract module, so these are all the labelled target's findings).
+                "detected_findings": findings,
             }
         )
 
@@ -202,9 +255,11 @@ def main() -> int:
                 "per_class": per_class_recall(tier_rows),
             }
         else:
-            by_tier[tier] = {"smoke": smoke_summary(tier_rows)}
+            note = COUNTS_TIER_NOTE.get(tier, f"{tier} tier; detection counts only")
+            by_tier[tier] = {"counts": counts_summary(tier_rows, note)}
 
     independent = [r for r in rows if r["tier"] in INDEPENDENT_TIERS and r["status"] != "no_source"]
+    all_classes = meta.get("classes", sorted({r["class"] for r in rows}))
     result = {
         "corpus": meta["corpus"],
         "version": meta["version"],
@@ -214,13 +269,21 @@ def main() -> int:
             if independent
             else {"note": "no native-2x/onchain contracts yet; see porting roadmap"}
         ),
+        # Run over every compiled contract (ported + independent); PROVISIONAL at this size.
+        "null_control": null_control(rows, all_classes),
         "by_tier": by_tier,
         "rows": rows,
     }
+    nc = result["null_control"]
     print(
         json.dumps(
             {
                 "independent_recall": result["independent_recall"],
+                "null_control": {
+                    "evaluable": nc["evaluable"],
+                    "spurious_hit_rate": nc["spurious_hit_rate"],
+                    "note": nc["note"],
+                },
                 "by_tier": {t: next(iter(v.values())) for t, v in by_tier.items()},
             },
             indent=1,

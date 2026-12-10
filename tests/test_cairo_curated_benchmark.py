@@ -1,0 +1,137 @@
+"""Tests for the Cairo-curated benchmark scorer (labels, taxonomy, null control).
+
+These exercise the pure scoring functions on SYNTHETIC inputs — they do not invoke caracal,
+so they run without the pinned fork. The null control and the out-of-taxonomy (business_logic)
+behaviour are checked here because the real corpus is too small (n=2 ported, same class) to
+exercise them meaningfully; see docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "benchmarks"))
+
+import cairo_curated_eval as ev  # noqa: E402
+
+LABELS = json.loads(ev.LABELS.read_text())
+ALL_CLASSES = LABELS["classes"]
+
+
+# --- labels / provenance consistency -------------------------------------------------------
+
+
+def test_labels_file_is_valid_and_classes_known():
+    ids = [lab["id"] for lab in LABELS["labels"]]
+    assert ids == sorted(set(ids)), "label ids must be unique"
+    for lab in LABELS["labels"]:
+        assert lab["class"] in ALL_CLASSES, f"{lab['id']} has unknown class {lab['class']}"
+        assert lab["tier"] in LABELS["tiers"], f"{lab['id']} has unknown tier {lab['tier']}"
+        assert lab["file"].startswith(lab["tier"] + "/"), f"{lab['id']} file not under its tier"
+
+
+def test_ported_labels_carry_full_provenance():
+    ported = [lab for lab in LABELS["labels"] if lab["tier"] == "ported"]
+    assert ported, "expected at least one ported label"
+    for lab in ported:
+        p = lab["provenance"]
+        assert re.fullmatch(r"[0-9a-f]{40}", p["commit"]), f"{lab['id']} commit not a full SHA"
+        assert p["original_repo"].startswith("https://")
+        assert p["original_path"].endswith(".cairo")
+        assert "license" in p and p["license"]
+        assert "port_notes" in p and p["port_notes"]
+
+
+def test_label_files_when_present_are_non_empty():
+    # Green before porting (ported files absent) and after (present + non-trivial).
+    for lab in LABELS["labels"]:
+        f = ev.DATASET / lab["file"]
+        if f.exists():
+            assert f.stat().st_size > 0, f"{lab['id']} points to an empty file"
+
+
+# --- taxonomy: business_logic must map to NO detector (expected-MISS class) -----------------
+
+
+def test_owasp_to_class_never_yields_business_logic():
+    mapped = set(ev.owasp_to_class().values())
+    assert "business_logic" not in mapped, "business_logic must not be reachable from any detector"
+    assert mapped, "taxonomy produced no mappings at all"
+
+
+def test_business_logic_row_stays_a_miss_in_the_denominator():
+    # A label whose class no detector can emit must count as an evaluable MISS, never drop/crash.
+    rows = [
+        {
+            "id": "X",
+            "class": "business_logic",
+            "tier": "ported",
+            "status": "miss",
+            "detected_classes": ["reentrancy"],
+        },
+    ]
+    summ = ev.recall_summary(rows)
+    assert summ["evaluable"] == 1
+    assert summ["hits"] == 0
+    assert summ["recall"] == 0.0
+    pc = ev.per_class_recall(rows)
+    assert pc["business_logic"]["evaluable"] == 1 and pc["business_logic"]["recall"] == 0.0
+
+
+# --- null control --------------------------------------------------------------------------
+
+
+def test_null_control_counts_spurious_hits_under_wrong_labels():
+    # Contract A: detectors emitted reentrancy; its true class is business_logic.
+    #   wrong classes that appear in detected_classes -> spurious credit (reentrancy).
+    # Contract B: no detected classes -> no spurious credit for any wrong label.
+    rows = [
+        {
+            "id": "A",
+            "class": "business_logic",
+            "status": "miss",
+            "detected_classes": ["reentrancy"],
+        },
+        {"id": "B", "class": "access_control", "status": "miss", "detected_classes": []},
+    ]
+    nc = ev.null_control(rows, ALL_CLASSES)
+    assert nc["evaluable"] == 2
+    # trials = (len(classes)-1) per contract
+    assert nc["wrong_label_trials"] == 2 * (len(ALL_CLASSES) - 1)
+    # exactly one spurious credit: reentrancy on contract A (B credits nothing)
+    assert nc["spurious_hits"] == 1
+    a = next(p for p in nc["per_contract"] if p["id"] == "A")
+    assert a["spurious_classes"] == ["reentrancy"]
+
+
+def test_null_control_ignores_non_evaluable_rows():
+    rows = [
+        {"id": "C", "class": "business_logic", "status": "no_compile", "detected_classes": []},
+        {"id": "D", "class": "business_logic", "status": "no_source", "detected_classes": []},
+    ]
+    nc = ev.null_control(rows, ALL_CLASSES)
+    assert nc["evaluable"] == 0
+    assert nc["spurious_hit_rate"] is None
+
+
+# --- counts summary (smoke + ported report counts, never a recall rate) --------------------
+
+
+def test_counts_summary_tallies_without_recall():
+    rows = [
+        {"status": "hit"},
+        {"status": "miss"},
+        {"status": "miss"},
+        {"status": "no_compile"},
+    ]
+    c = ev.counts_summary(rows, "note")
+    assert c == {
+        "labeled": 4,
+        "class_detected": 1,
+        "class_missed": 2,
+        "no_compile": 1,
+        "note": "note",
+    }
+    assert "recall" not in c and "wilson95" not in c
