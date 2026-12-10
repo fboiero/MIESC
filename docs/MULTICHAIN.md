@@ -156,43 +156,74 @@ Rust toolchain). Scarb is only needed for Scarb *projects* and any 2.x works
 
 ---
 
-## Solana (Roadmap)
+## Solana (Experimental)
 
-**Status:** 🛣️ Roadmap - Experimental (pattern detection only)
+**Status:** 🧪 Experimental — Radar (external, AST-based) + built-in pattern analyzer,
+routed by `miesc scan`. Not benchmark-validated on real programs yet.
 
 ### Languages
-- Rust with Anchor framework
-- Native Solana programs
+- Rust with the Anchor framework
+- Native Solana programs (`solana_program`)
 
-### Detected Vulnerabilities (hardened pattern set)
-The source-level pattern detector emits only genuine-vulnerability patterns, each
-with a disproving control used as a suppressor (so correct Anchor code stays
-quiet):
-- **Unchecked arithmetic** on a financial value — unless `checked_/saturating_/
-  wrapping_` is on the line.
-- **Manual lamport mutation** (`try_borrow_mut_lamports`) without a visible
-  authorization — the classic missing-signer withdraw shape.
-- **Arbitrary CPI** — `invoke`/`invoke_signed` when the program never types a
-  target as `Program<'info, _>` nor checks a key with `require_keys_eq!`.
+### Tools
+| Tool | Kind | Notes |
+|------|------|-------|
+| `radar` | External, AST-based ([Auditware Radar](https://github.com/auditware/radar), GPL-3.0) | Runs as a Docker stack through the `radar` wrapper. Resolved from `RADAR_BIN`, `~/.radar/radar`, then `PATH`. Needs a running Docker daemon. |
+| `solana` | Built-in pattern analyzer | Pure Python, always available. Low-confidence correlation pair for Radar. |
+
+Both tools tag each finding with a fine-grained `solana_class` (missing signer,
+missing owner, arbitrary CPI, bump canonicalization, type cosplay, insecure
+closing, arithmetic, ...). When **both** flag the same class in the same file, the
+finding is marked `cross_tool_corroborated` and its confidence rises by 0.15.
+
+### Detected Vulnerabilities (pattern analyzer)
+Each pattern uses a disproving control as a suppressor, so correct Anchor code
+stays quiet:
+- **Missing signer** on a handler whose accounts struct has mutable accounts and no `Signer`.
+- **Missing owner check** — raw account data read (`.data.borrow()`, `unpack`) with no
+  check of the owning program anywhere in the file.
+- **Arbitrary CPI** — `invoke`/`invoke_signed` when no target is typed `Program<'info, _>`
+  and no key is checked with `require_keys_eq!`.
 - **Non-canonical PDA** — `create_program_address` instead of `find_program_address`.
+- **Type cosplay** — `try_from_slice`/`deserialize` on raw bytes with no discriminator check.
+- **Insecure closing** — lamports zeroed by hand with no `close =`, data wipe or
+  closed-account discriminator.
+- **Unchecked arithmetic** on a financial value, unless `checked_/saturating_/wrapping_`
+  is on the line.
+- **Manual lamport mutation** with no signer visible in the file.
 - **Unchecked account** — `UncheckedAccount`/`AccountInfo` with no
   `owner`/`address`/`has_one`/`seeds`/`constraint`.
 
-Plus semantic checks (missing signer on a mutable-accounts handler, account-data
-matching, arithmetic safety, CPI reentrancy).
-
 ### Usage
 ```bash
-miesc analyze program.rs --chain solana
+miesc scan programs/my_program            # an Anchor project (Anchor.toml) or a directory of .rs
+miesc scan programs/my_program/src/lib.rs # a single Anchor/Solana file
+miesc doctor                              # shows Radar / Docker status
+miesc analyze program.rs --chain solana   # pattern analyzer only (legacy path)
 ```
+
+A directory that also contains `.sol` files stays on the EVM path. Build output
+and tests (`target/`, `tests/`, `.anchor/`, `node_modules/`) are not scanned.
+
+### Fixtures and measurements
+`examples/contracts/solana/` holds seven vulnerable programs, one seeded class each
+(labels in `labels.json`, classes from
+[sealevel-attacks](https://github.com/coral-xyz/sealevel-attacks)), and their seven
+fixed counterparts. Measured 2026-12-02 with the pattern analyzer alone: **7/7
+seeded classes found, 0 findings on the clean set** (15 findings on the vulnerable
+set, 8 of them generic "unchecked account" signals). Radar has not been run against
+this corpus yet (no Docker stack in the test environment); its adapter is tested
+against a fixture built from Radar's JSON output schema.
 
 ### Limitations
 - No symbolic execution or formal verification.
-- Pattern-based (no full Anchor parse): macro-generated code, validations split
-  across many lines, and cross-file flows can cause misses — it favors precision.
-- **Experimental: no recall/precision benchmark.** Hardened against false
-  positives (measured: a clean 41-line Anchor program went from 13 findings, 10
-  of them High, to 0), but a labeled corpus is still needed to cite rates.
+- The pattern analyzer has no full Anchor parse: macro-generated code, validations
+  split across many lines and cross-file flows can cause misses.
+- The fixture corpus is small and hand-written; it shows each check fires and stays
+  quiet on the fix, not recall/precision on real programs.
+- **Honest errors:** when Radar is missing, Docker is down or Radar exits with an
+  error, the scan says so — a "0 findings" result from the pattern analyzer alone is
+  never presented as "clean".
 
 ---
 
