@@ -1,9 +1,9 @@
-"""Tests for the Cairo-curated benchmark scorer (labels, taxonomy, null control).
+"""Tests for the Cairo-curated benchmark scorer (labels, taxonomy, wrong-label control).
 
 These exercise the pure scoring functions on SYNTHETIC inputs — they do not invoke caracal,
-so they run without the pinned fork. The null control and the out-of-taxonomy (business_logic)
-behaviour are checked here because the real corpus is too small (n=2 ported, same class) to
-exercise them meaningfully; see docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.
+so they run without the pinned fork. The wrong-label control and the out-of-taxonomy
+(business_logic) behaviour are checked here because the real corpus is too small (n=2 ported,
+same class) to exercise them meaningfully; see docs/plans/2026-12-10_CAIRO_CURATED_M1_PLAN.md.
 """
 
 import json
@@ -80,10 +80,10 @@ def test_business_logic_row_stays_a_miss_in_the_denominator():
     assert pc["business_logic"]["evaluable"] == 1 and pc["business_logic"]["recall"] == 0.0
 
 
-# --- null control --------------------------------------------------------------------------
+# --- wrong-label control -------------------------------------------------------------------
 
 
-def test_null_control_counts_spurious_hits_under_wrong_labels():
+def test_wrong_label_control_counts_spurious_hits():
     # Contract A: detectors emitted reentrancy; its true class is business_logic.
     #   wrong classes that appear in detected_classes -> spurious credit (reentrancy).
     # Contract B: no detected classes -> no spurious credit for any wrong label.
@@ -96,7 +96,7 @@ def test_null_control_counts_spurious_hits_under_wrong_labels():
         },
         {"id": "B", "class": "access_control", "status": "miss", "detected_classes": []},
     ]
-    nc = ev.null_control(rows, ALL_CLASSES)
+    nc = ev.wrong_label_control(rows, ALL_CLASSES)
     assert nc["evaluable"] == 2
     # trials = (len(classes)-1) per contract
     assert nc["wrong_label_trials"] == 2 * (len(ALL_CLASSES) - 1)
@@ -106,12 +106,12 @@ def test_null_control_counts_spurious_hits_under_wrong_labels():
     assert a["spurious_classes"] == ["reentrancy"]
 
 
-def test_null_control_ignores_non_evaluable_rows():
+def test_wrong_label_control_ignores_non_evaluable_rows():
     rows = [
         {"id": "C", "class": "business_logic", "status": "no_compile", "detected_classes": []},
         {"id": "D", "class": "business_logic", "status": "no_source", "detected_classes": []},
     ]
-    nc = ev.null_control(rows, ALL_CLASSES)
+    nc = ev.wrong_label_control(rows, ALL_CLASSES)
     assert nc["evaluable"] == 0
     assert nc["spurious_hit_rate"] is None
 
