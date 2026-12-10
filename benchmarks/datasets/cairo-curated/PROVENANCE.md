@@ -117,9 +117,10 @@ source depends on sibling contracts and does **not** compile standalone on the f
 labelled — they are, however, candidate material for the future **negatives null control**.
 
 The figure stays provisional because (1) the **negatives null control** the plan's gate needs
-exists only as an **insufficient SEED** — it controls just access_control and l1_l2_messaging, and
-access_control false-positives on both its negatives — and (2) these are constructed CTF
-challenges, not real-world onchain contracts. The
+exists only as an **insufficient SEED** — its independent negatives control only access_control,
+itself a false positive (the full per-kind picture, including the five constructed-clean negatives,
+is in the null-control section below) — and (2) these are constructed CTF challenges, not
+real-world onchain contracts. The
 wrong-label control runs over all 13 compiled contracts (the spurious-hit rate is in the result
 JSON); read its `per_contract` list, not the aggregate.
 
@@ -149,7 +150,7 @@ by construction — it is reported under `classes_without_detector` and excluded
 | NEG-008 | constructed-clean | block_timestamp used for a deadline comparison | bad_randomness | **clean** — silent; the detector does not fire on a timestamp used for a comparison (not hashed/modulo'd) |
 | NEG-009 | constructed-clean | CEI withdraw (effects + event before the external call) | reentrancy | **clean for reentrancy** — no reentrancy-family finding (CEI holds). Outside the claim it fired `unchecked-transfer` + `unused-return` (a REAL gap: the withdraw does not check the transfer bool) and `unchecked-zero-owner` → credited-outside-claim, not false positives |
 | NEG-010 | constructed-clean | ERC20 transfer with the returned bool asserted | unchecked_return | **clean** — no `unchecked-transfer`/`unused-return` (the bool is checked). `unchecked-zero-owner` fired on the constructor's token setter → credited-outside-claim (access_control), not a false positive |
-| NEG-011 | constructed-clean | span consumed by pop_front, not reused after the loop | array_span_misuse | **clean** — silent; no use-after-pop-front |
+| NEG-011 | constructed-clean | span consumed by pop_front, not reused after the loop | array_span_misuse | **INCONCLUSIVE** — silent, but a scratchpad probe that REUSES a span after `pop_front` (reads `.len()`) also produced NO finding, so `use-after-pop-front` is dormant on this fork; the silence does not demonstrate specificity, so array_span_misuse is NOT meaningfully controlled |
 
 **Constructed-clean kind (NEG-007..011).** Five fresh clean contracts, one per mapped-detector class
 that no referenced or constructed-fixed negative yet controls (reentrancy, arithmetic,
@@ -164,18 +165,38 @@ and never pooled with the referenced or constructed-fixed negatives.
 
 **Constructed-clean results (2026-12-10, `2026-12-10_negatives-null-control-expanded.json`; the
 6-negative `2026-12-10_negatives-null-control.json` is left unchanged as the prior checkpoint).**
-All five compile. Four are clean for their claimed class (bad_randomness, reentrancy,
-unchecked_return, array_span_misuse — the detectors correctly stay silent on the safe-side
-construct). **NEG-007 is a FALSE POSITIVE and the headline result here:** `felt252-unsafe-arithmetic`
-fired on an internal `counter + 1` whose only operand is a constant, although the detector's own
-description says it keys on *user-controlled* operands. The pre-scan claim (committed before the
-scan) was "expected silent", so this is a genuine, undisguised over-fire the null control caught,
-not a tuned result. Two clean contracts also tripped findings OUTSIDE their claim, honestly recorded
-as credited-outside-claim rather than false positives: NEG-009 fired `unchecked-transfer` +
-`unused-return` (a real gap — its withdraw does not check the transfer bool; left as-is, not edited
-after the scan) and both NEG-009/NEG-010 fired `unchecked-zero-owner` on a constructor setter.
+All five compile.
 
-**Results (2026-12-10, `2026-12-10_negatives-null-control.json`).** All 6 compile. A class is
+Each clean result is only meaningful if the detector it is clean against actually FIRES on an unsafe
+twin. The twins (named so silence is not mistaken for a dormant detector):
+
+- **bad_randomness (NEG-008) — clean, twin CC-006** (fires `block-values-for-randomness` on hashed
+  block entropy). Meaningful: the detector fires on the unsafe case, stays silent on a deadline
+  comparison.
+- **reentrancy (NEG-009) — clean, twin = a scratchpad probe** that moves the external call before
+  the storage write (fires `reentrancy`). Meaningful: fires on write-after-call, silent on the CEI
+  order.
+- **unchecked_return (NEG-010) — clean, twin = NEG-009's own ignored transfer** (fires
+  `unchecked-transfer` + `unused-return`). Meaningful: fires when the bool is ignored, silent when
+  it is asserted.
+- **array_span_misuse (NEG-011) — INCONCLUSIVE, no firing twin.** A scratchpad probe that reuses a
+  span after `pop_front` produced NO finding, so `use-after-pop-front` is dormant on this fork;
+  NEG-011's silence therefore does NOT demonstrate specificity and this class is not meaningfully
+  controlled. (The probes are diagnostic throwaways, not committed to the corpus.)
+
+**NEG-007 is a FALSE POSITIVE and the headline result here:** `felt252-unsafe-arithmetic` fired on
+`CleanInternalCounter::tick` — an internal `counter + 1` whose only operand is a constant, although
+the detector's own description says it keys on *user-controlled* operands. The pre-scan claim
+(committed before the scan) was "expected silent", so this is a genuine, undisguised over-fire the
+null control caught, not a tuned result (finding location confirmed from `detected_findings`, not
+inferred from the slug). Two clean contracts also tripped findings OUTSIDE their claim, honestly
+recorded as credited-outside-claim rather than false positives: NEG-009 fired `unchecked-transfer` +
+`unused-return` (a real gap — its withdraw does not check the transfer bool; left as-is, not edited
+after the scan) and both NEG-009/NEG-010 fired `unchecked-zero-owner`, whose message confirms it is
+the constructor's ContractAddress parameter written to storage without a zero-address check.
+
+**Results — six-negative checkpoint (2026-12-10, `2026-12-10_negatives-null-control.json`; the
+constructed-clean results below supersede this with eleven negatives).** All 6 compile. A class is
 scored only where a negative both exercises it (`surface`) and is **claimed clean** for it
 (`clean_for`); a credit on a class never claimed clean is recorded as *credited-outside-claim*, not
 a false positive. Per controlled class:
@@ -186,8 +207,10 @@ a false positive. Per controlled class:
   So the one class with more than one clean negative false-positives on every one of them.
 - **l1_l2_messaging — controlled by one negative (NEG-006), CLEAN.** The from_address check
   silenced `unchecked-l1-handler-from`; no false positive.
-- **arithmetic — uncontrolled.** NEG-006 exercises it but was never claimed clean for it, so its
-  `felt252-unsafe-arithmetic` credit is credited-outside-claim, not scored.
+- **arithmetic — uncontrolled in this six-negative checkpoint.** NEG-006 exercises it but was never
+  claimed clean for it, so its `felt252-unsafe-arithmetic` credit is credited-outside-claim, not
+  scored. (In the expanded set below, the constructed-clean NEG-007 controls arithmetic — and
+  false-positives on it.)
 
 Both constructed fixes **did silence their targeted slug** (`unprotected-replace-class`,
 `unchecked-l1-handler-from`) — positive evidence the detector responds to the fix. The lesson that
@@ -211,10 +234,11 @@ mapped-detector class (seven of them) to be controlled by an **independent** cle
 false-positive rate. Only the referenced negatives are independent, and they control just ONE class
 — `access_control`, which is itself a false positive (NEG-003). Every other mapped class is
 controlled, if at all, only by a constructed (non-independent) negative: l1_l2_messaging by the
-constructed-fixed NEG-006 (clean), and reentrancy / bad_randomness / unchecked_return /
-array_span_misuse / arithmetic by the constructed-clean NEG-007..011 (four clean, arithmetic a false
-positive). So `uncontrolled_mapped_by_independent` lists six of the seven mapped classes, and the
-one that is covered false-positives. `business_logic` has no detector and is outside the gate by
+constructed-fixed NEG-006 (clean), and arithmetic / bad_randomness / reentrancy / unchecked_return /
+array_span_misuse by the constructed-clean NEG-007..011 (three clean — bad_randomness, reentrancy,
+unchecked_return; arithmetic a false positive via NEG-007; array_span_misuse inconclusive, its
+detector dormant). So `uncontrolled_mapped_by_independent` lists six of the seven mapped classes,
+and the one that is covered false-positives. `business_logic` has no detector and is outside the gate by
 construction. See the dated result file for the per-kind outcome. Note that `tx-origin` is a
 noisy detector across the corpus: it fired on CC-007, CC-009 and CC-011 (positives) and on NEG-003,
 and only CC-009 is the labelled mechanism — so 3 of those 4 `tx-origin` credits are incidental or
