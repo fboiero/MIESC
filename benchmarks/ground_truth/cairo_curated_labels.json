@@ -228,6 +228,43 @@
       "outcome": "FIRED (true positive) — use-after-pop-front at array_use_after_pop.cairo:26",
       "source": "MIESC-constructed smoke contract reproducing the Starknet use-after-pop-front footgun: a u128 Array emptied with pop_front then still used (emitted in an event). The minimal pattern was already known to fire (it is the detector's own `bad` fixture case, and an identical ad-hoc probe fired first); the 'expected_to_fire' claim was recorded before this file's scan and the scan confirmed it at line 26. Purpose: a real, committed TRUE-POSITIVE case that triggers use-after-pop-front, proving the detector is live on this fork for non-felt252 element types (felt252 pops are skipped by design — see NEG-011). Adapted from (not copied) the `bad` function in the detector's own test fixture tests/detectors/use_after_pop_front.cairo of the Caracal fork github.com/adrienlacombe/caracal (read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, whose Cargo.toml version is 0.3.0, matching the installed binary). The fork is licensed AGPL-3.0, the SAME licence as MIESC (AGPL-3.0-only), so reusing the fixture's four-statement pattern is licence-compatible; only the structural pattern was reused, with fresh names and comments, not the file.",
       "firing_location_verified": "array_use_after_pop.cairo:26 (read from detected_findings, not inferred)"
+    },
+    {
+      "id": "CC-017",
+      "tier": "smoke",
+      "class": "reentrancy",
+      "subtype": "read_before_call_write_after",
+      "kind": "constructed-vulnerable",
+      "file": "smoke/vulnerable/reentrant_withdraw.cairo",
+      "expected_detector": "reentrancy",
+      "expected_to_fire": true,
+      "expected_location": "reentrant_withdraw.cairo — the external transfer call in withdraw (control handed out) and the balance write after it; the detector reports the call + the write-after-call",
+      "source": "MIESC-constructed smoke host reproducing a classic reentrancy bug: withdraw READS the caller balance, hands control to an external (untrusted) token via IERC20Dispatcher.transfer, and only AFTER the call writes the balance to zero, so a re-entrant token drains the pool. One-change reorder of the clean twin NEG-009 (negatives/clean/clean_cei_withdraw.cairo), which writes before the call and stays silent for reentrancy. Caracal's `reentrancy` detector (src/detectors/reentrancy.rs in the pinned Caracal fork github.com/adrienlacombe/caracal (read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml version 0.3.0, matching the installed binary)) fires when a storage variable is read before a non-safe external call and written after it; `is_safe_external_call` returns false for a plain dispatcher call (no safe-call list configured), so the call is in scope. PRE-REGISTERED: this file, its class and expected_detector were committed BEFORE the scoring scan; the reentrancy shape was known to fire from an earlier scratchpad probe and from NEG-009's clean (silent) result, disclosed here. outcome/firing_location_verified are filled from detected_findings AFTER the scan, in a separate commit."
+    },
+    {
+      "id": "CC-018",
+      "tier": "smoke",
+      "class": "unchecked_return",
+      "subtype": "ignored_transfer_bool",
+      "kind": "constructed-vulnerable",
+      "file": "smoke/vulnerable/unchecked_transfer_payout.cairo",
+      "expected_detector": "unchecked-transfer",
+      "expected_also": "unused-return",
+      "expected_to_fire": true,
+      "expected_location": "unchecked_transfer_payout.cairo — the IERC20Dispatcher.transfer call in payout whose returned bool is dropped",
+      "source": "MIESC-constructed smoke host reproducing an unchecked-return bug: payout DEBITS the caller credit first, then calls IERC20Dispatcher.transfer and IGNORES the returned bool, so a transfer that returns false (failed) leaves the credit spent with no tokens moved. One-change drop of the clean twin NEG-010 (negatives/clean/clean_checked_transfer.cairo), which asserts the bool. Caracal's `unchecked-transfer` detector (src/detectors/unchecked_transfer.rs in the pinned Caracal fork github.com/adrienlacombe/caracal (read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml version 0.3.0, matching the installed binary)) fires on an ERC20 transfer/transfer_from dispatcher call whose returned bool is dropped, and `unused-return` (src/detectors/unused_return.rs) on the same dropped return; both map to OWASP SC04 -> unchecked_return. PRE-REGISTERED: this file, its class and expected_detector were committed BEFORE the scoring scan; the pattern was known to fire from NEG-009's incidental unchecked-transfer finding, disclosed here. outcome/firing_location_verified are filled from detected_findings AFTER the scan, in a separate commit."
+    },
+    {
+      "id": "CC-019",
+      "tier": "smoke",
+      "class": "bad_randomness",
+      "subtype": "block_values_hashed",
+      "kind": "constructed-vulnerable",
+      "file": "smoke/vulnerable/block_randomness_lottery.cairo",
+      "expected_detector": "block-values-for-randomness",
+      "expected_to_fire": true,
+      "expected_location": "block_randomness_lottery.cairo — the pedersen(ts, bn) call in draw, with ts/bn tainted by get_block_timestamp/get_block_number",
+      "source": "MIESC-constructed smoke host reproducing a bad-randomness bug: draw derives the winning ticket from pedersen(block_timestamp, block_number), sequencer-controlled block values, so the winner is predictable/manipulable. Clean twin NEG-008 (negatives/clean/clean_timestamp_deadline.cairo) reads block_timestamp only for a deadline comparison (never hashed/modulo'd) and stays silent. Caracal's `block-values-for-randomness` detector (src/detectors/block_values_for_randomness.rs in the pinned Caracal fork github.com/adrienlacombe/caracal (read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml version 0.3.0, matching the installed binary)) fires when a block timestamp/number flows into a hash sink (core::pedersen::/core::poseidon::/core::keccak::/core::sha256:: or the raw pedersen/poseidon libfuncs) or a modulo; here both block values feed core::pedersen::pedersen. This committed, self-contained (offline, no fetch) host mirrors the mechanism of the independent native-2x hit CC-006 and is the firing twin for NEG-008. PRE-REGISTERED: this file, its class and expected_detector were committed BEFORE the scoring scan; the pedersen-of-block-values shape is the same mechanism CC-006 already fires on (verified independently), disclosed here. outcome/firing_location_verified are filled from detected_findings AFTER the scan, in a separate commit."
     }
   ],
   "negatives": [
