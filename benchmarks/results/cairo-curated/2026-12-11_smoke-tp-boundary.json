@@ -1,0 +1,210 @@
+{
+  "corpus": "cairo-curated",
+  "result_kind": "smoke-tp-boundary",
+  "date": "2026-12-11",
+  "purpose": "Detector-boundary control for the three Cairo-curated classes that had a committed CLEAN negative (NEG-008/009/010) but no committed firing twin: bad_randomness, reentrancy, unchecked_return. Each new SMOKE host (CC-017/018/019) is a minimal vulnerable counterpart of its clean negative (not a one-change twin; the deposit/funding path is elided as in the clean twin, so it reproduces the detector-triggering construct, not a full exploit); this file records that its detector FIRES at the pre-registered site (verified from detected_findings). SMOKE tier = counts only; this does NOT publish or change any recall figure, and does NOT open the independent-negative gate (these hosts are OURS, not independent). The independent gate is unchanged: 4 of 7 mapped classes controlled by an independent negative (all four false positives), and bad_randomness/reentrancy/unchecked_return remain uncontrolled_mapped_by_independent.",
+  "analyzer": "caracal 0.3.0 (bundled Cairo 2.20.0)",
+  "toolchain": {
+    "caracal": "0.3.0",
+    "bundled_compiler": "2.20.0",
+    "scarb": "2.9.2 (cairo 2.9.2)"
+  },
+  "detector_source_pinned": "github.com/adrienlacombe/caracal @ db75d06bbf3f1872755ed615b095039e7db457ea (Cargo.toml 0.3.0)",
+  "pre_registration": "The source files, their class and expected_detector were committed (26ce44df) BEFORE this scoring scan; outcome/firing_location_verified were added to the labels only after reading detected_findings. Prior-knowledge disclosure: the reentrancy shape was known to fire from an earlier scratchpad probe and NEG-009's silent result; unchecked-transfer from NEG-009's incidental finding; block-values-for-randomness from the independent hit CC-006. No ad-hoc probe of these exact files preceded the pre-registration commit.",
+  "all_three_fired_as_pre_registered": true,
+  "entries": [
+    {
+      "id": "CC-017",
+      "tier": "smoke",
+      "class": "reentrancy",
+      "file": "smoke/vulnerable/reentrant_withdraw.cairo",
+      "expected_detector": "reentrancy",
+      "expected_to_fire": true,
+      "compile_status": "ok (caracal exit 0, bundled compiler 2.20.0)",
+      "detectors_fired": [
+        "reentrancy",
+        "unchecked-transfer",
+        "unchecked-zero-owner",
+        "unused-return"
+      ],
+      "label_class_credited": true,
+      "slugs_crediting_label_class": [
+        "reentrancy"
+      ],
+      "credited_outside_claim": [
+        {
+          "detector": "unchecked-transfer",
+          "class": "unchecked_return"
+        },
+        {
+          "detector": "unchecked-zero-owner",
+          "class": "access_control"
+        },
+        {
+          "detector": "unused-return",
+          "class": "unchecked_return"
+        }
+      ],
+      "raw_findings": [
+        {
+          "detector": "unchecked-transfer",
+          "impact": "High",
+          "confidence": "Medium",
+          "message": "The return value of the ERC20 transfer call to reentrant_withdraw::reentrant_withdraw::IERC20DispatcherImpl::transfer (reentrant_withdraw.cairo:53) is never checked in reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw::withdraw",
+          "locations": [
+            {
+              "file": "reentrant_withdraw.cairo",
+              "line": 53,
+              "col": 9
+            }
+          ]
+        },
+        {
+          "detector": "reentrancy",
+          "impact": "Medium",
+          "confidence": "Medium",
+          "message": "Reentrancy in reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw::__wrapper__withdraw\n\tExternal call to reentrant_withdraw::reentrant_withdraw::IERC20DispatcherImpl::transfer (reentrant_withdraw.cairo:53) done in reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw::withdraw\n\tStorage variable #1 of reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw written after the call by core::starknet::storage::map::StorageAsPathWriteForward::write (reentrant_withdraw.cairo:55) in reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw::withdraw.",
+          "locations": [
+            {
+              "file": "reentrant_withdraw.cairo",
+              "line": 53,
+              "col": 9
+            },
+            {
+              "file": "reentrant_withdraw.cairo",
+              "line": 55,
+              "col": 9
+            }
+          ]
+        },
+        {
+          "detector": "unchecked-zero-owner",
+          "impact": "Medium",
+          "confidence": "Low",
+          "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw::constructor (reentrant_withdraw.cairo:40)",
+          "locations": [
+            {
+              "file": "reentrant_withdraw.cairo",
+              "line": 40,
+              "col": 5
+            }
+          ]
+        },
+        {
+          "detector": "unused-return",
+          "impact": "Medium",
+          "confidence": "Medium",
+          "message": "Return value unused for the function call to reentrant_withdraw::reentrant_withdraw::IERC20DispatcherImpl::transfer (reentrant_withdraw.cairo:53) in reentrant_withdraw::reentrant_withdraw::ReentrantWithdraw::withdraw",
+          "locations": [
+            {
+              "file": "reentrant_withdraw.cairo",
+              "line": 53,
+              "col": 9
+            }
+          ]
+        }
+      ],
+      "note": "reentrancy fires at :53 (external transfer, control handed out) + :55 (balance write after the call) — read-before-call/write-after on `balance`, the classic CEI violation. TRUE POSITIVE for the labelled class."
+    },
+    {
+      "id": "CC-018",
+      "tier": "smoke",
+      "class": "unchecked_return",
+      "file": "smoke/vulnerable/unchecked_transfer_payout.cairo",
+      "expected_detector": "unchecked-transfer",
+      "expected_to_fire": true,
+      "compile_status": "ok (caracal exit 0, bundled compiler 2.20.0)",
+      "detectors_fired": [
+        "unchecked-transfer",
+        "unchecked-zero-owner",
+        "unused-return"
+      ],
+      "label_class_credited": true,
+      "slugs_crediting_label_class": [
+        "unchecked-transfer",
+        "unused-return"
+      ],
+      "credited_outside_claim": [
+        {
+          "detector": "unchecked-zero-owner",
+          "class": "access_control"
+        }
+      ],
+      "raw_findings": [
+        {
+          "detector": "unchecked-transfer",
+          "impact": "High",
+          "confidence": "Medium",
+          "message": "The return value of the ERC20 transfer call to unchecked_transfer_payout::unchecked_transfer_payout::IERC20DispatcherImpl::transfer (unchecked_transfer_payout.cairo:55) is never checked in unchecked_transfer_payout::unchecked_transfer_payout::UncheckedTransferPayout::payout",
+          "locations": [
+            {
+              "file": "unchecked_transfer_payout.cairo",
+              "line": 55,
+              "col": 9
+            }
+          ]
+        },
+        {
+          "detector": "unchecked-zero-owner",
+          "impact": "Medium",
+          "confidence": "Low",
+          "message": "The 1st parameter (a ContractAddress) is written to storage without a zero-address check in the constructor unchecked_transfer_payout::unchecked_transfer_payout::UncheckedTransferPayout::constructor (unchecked_transfer_payout.cairo:41)",
+          "locations": [
+            {
+              "file": "unchecked_transfer_payout.cairo",
+              "line": 41,
+              "col": 5
+            }
+          ]
+        },
+        {
+          "detector": "unused-return",
+          "impact": "Medium",
+          "confidence": "Medium",
+          "message": "Return value unused for the function call to unchecked_transfer_payout::unchecked_transfer_payout::IERC20DispatcherImpl::transfer (unchecked_transfer_payout.cairo:55) in unchecked_transfer_payout::unchecked_transfer_payout::UncheckedTransferPayout::payout",
+          "locations": [
+            {
+              "file": "unchecked_transfer_payout.cairo",
+              "line": 55,
+              "col": 9
+            }
+          ]
+        }
+      ],
+      "note": "unchecked-transfer + unused-return both fire at :55 (the IERC20 transfer whose returned bool is dropped after the credit was already debited). TRUE POSITIVE for the labelled class."
+    },
+    {
+      "id": "CC-019",
+      "tier": "smoke",
+      "class": "bad_randomness",
+      "file": "smoke/vulnerable/block_randomness_lottery.cairo",
+      "expected_detector": "block-values-for-randomness",
+      "expected_to_fire": true,
+      "compile_status": "ok (caracal exit 0, bundled compiler 2.20.0)",
+      "detectors_fired": [
+        "block-values-for-randomness"
+      ],
+      "label_class_credited": true,
+      "slugs_crediting_label_class": [
+        "block-values-for-randomness"
+      ],
+      "credited_outside_claim": [],
+      "raw_findings": [
+        {
+          "detector": "block-values-for-randomness",
+          "impact": "Medium",
+          "confidence": "Low",
+          "message": "Sequencer controlled block value (timestamp or number) flows into a hash function in block_randomness_lottery::block_randomness_lottery::BlockRandomnessLottery::draw\n pedersen (block_randomness_lottery.cairo:39)",
+          "locations": [
+            {
+              "file": "block_randomness_lottery.cairo",
+              "line": 39,
+              "col": 23
+            }
+          ]
+        }
+      ],
+      "note": "block-values-for-randomness fires at :39 (pedersen(block_timestamp, block_number) used to derive the winning ticket). ONLY detector that fired. Clean TRUE POSITIVE for the labelled class."
+    }
+  ]
+}

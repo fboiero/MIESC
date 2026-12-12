@@ -54,6 +54,93 @@ DATASET = ROOT / "benchmarks" / "datasets" / "cairo-curated"
 FETCH_CACHE = DATASET / ".fetch-cache"  # gitignored; referenced (non-vendored) sources land here
 INDEPENDENT_TIERS = {"native-2x", "onchain"}
 
+# --- OpenZeppelin overlay (fetch.overlay == "oz") -------------------------------------------------
+# Some independent negatives are OZ library COMPONENTS (generic `#[starknet::component]` modules).
+# A component is generic over the host contract's state, so its functions are only monomorphized —
+# and therefore only SEEN by caracal — when a `#[starknet::contract]` HOST embeds it. OZ ships no
+# `cairo_project.toml` (it is a Scarb workspace), so we synthesize one at the fetched checkout's
+# ROOT (caracal prefers cairo_project.toml over the sibling Scarb.toml, verified) and add a host
+# crate `_oz_host` built from OZ's OWN upstream test mocks (copied out of the checkout, never the
+# other way round, so no upstream file is modified). The mocks instantiate the real component impls
+# as OZ intends, but a component function no host actually calls is not analysed -- so a file's
+# silence is only treated as "clean" where detector-liveness is shown independently (the committed
+# injection artifact under probes/oz-overlay-liveness/). Findings are then scoped to each negative's
+# ``contract_file`` (a ``packages/<pkg>/src/...`` path, exactly as caracal renders ``locations[].file``
+# when the crate roots are at/under the manifest directory — ``../`` roots drop locations entirely).
+OZ_OVERLAY_CRATES = {
+    "openzeppelin": "src",
+    "openzeppelin_access": "packages/access/src",
+    "openzeppelin_account": "packages/account/src",
+    "openzeppelin_finance": "packages/finance/src",
+    "openzeppelin_governance": "packages/governance/src",
+    "openzeppelin_introspection": "packages/introspection/src",
+    "openzeppelin_merkle_tree": "packages/merkle_tree/src",
+    "openzeppelin_presets": "packages/presets/src",
+    "openzeppelin_security": "packages/security/src",
+    "openzeppelin_token": "packages/token/src",
+    "openzeppelin_upgrades": "packages/upgrades/src",
+    "openzeppelin_utils": "packages/utils/src",
+}
+# OZ test mocks (test_common/src/mocks/<name>.cairo) used as HOST contracts. Each is snforge-free and
+# embeds the components the negatives scope to; attacker/victim fixtures inside them land in the host
+# crate's own path and are dropped by file-scoping to the component file.
+OZ_OVERLAY_MOCKS = ("votes", "governor", "timelock", "multisig", "security")
+OZ_HOST_CRATE = "_oz_host"
+
+
+def _render_oz_manifest(crates: dict[str, str]) -> str:
+    """Render a cairo_project.toml whose crate roots are all RELATIVE to the manifest directory
+    (the checkout root). Mirrors the dependency-edge + experimental-features shape that compiles the
+    whole OZ v0.20.0 graph in-process (every crate may import every other; the compiler prunes)."""
+    lines = ["[crate_roots]"]
+    lines += [f'{name} = "{rel}"' for name, rel in crates.items()]
+    lines += ["", "[config.global]", 'edition = "2024_07"', ""]
+    for name in crates:
+        lines += [
+            f"[config.override.{name}]",
+            f'name = "{name}"',
+            'edition = "2024_07"',
+            f"[config.override.{name}.experimental_features]",
+            "negative_impls = true",
+            "associated_item_constraints = false",
+            "coupons = false",
+        ]
+        for dep in crates:
+            if dep != name:
+                lines += [
+                    f"[config.override.{name}.dependencies.{dep}]",
+                    f'discriminator = "{dep}"',
+                ]
+    return "\n".join(lines) + "\n"
+
+
+def _build_oz_overlay(dest: Path) -> tuple[Path | None, str | None]:
+    """Turn a fetched OZ checkout into an in-process-compilable caracal target. Returns (root, None)
+    on success. Idempotent and non-destructive: it only ADDS a root cairo_project.toml and an
+    ``_oz_host`` crate; it never edits an upstream file (the mocks are copied OUT of the checkout)."""
+    host = dest / OZ_HOST_CRATE / "src"
+    host.mkdir(parents=True, exist_ok=True)
+    mods = []
+    for m in OZ_OVERLAY_MOCKS:
+        up = dest / "packages" / "test_common" / "src" / "mocks" / f"{m}.cairo"
+        if not up.exists():
+            return None, f"oz overlay: upstream mock missing: {up.relative_to(dest)}"
+        shutil.copyfile(up, host / f"{m}.cairo")  # copy INTO the host crate; upstream untouched
+        mods.append(f"pub mod {m};")
+    (host / "lib.cairo").write_text("\n".join(mods) + "\n")
+    crates = dict(OZ_OVERLAY_CRATES)
+    crates[OZ_HOST_CRATE] = f"{OZ_HOST_CRATE}/src"
+    for _name, rel in crates.items():
+        if not (dest / rel).exists():
+            return None, f"oz overlay: crate root missing: {rel}"
+    manifest = dest / "cairo_project.toml"
+    # OZ ships a Scarb.toml, never a cairo_project.toml; writing one here is additive. Guard against
+    # an unexpected upstream file so we never clobber one.
+    if manifest.exists() and OZ_HOST_CRATE not in manifest.read_text():
+        return None, "oz overlay: refusing to overwrite an upstream cairo_project.toml"
+    manifest.write_text(_render_oz_manifest(crates))
+    return dest, None
+
 
 def resolve_target(lab: dict) -> tuple[Path | None, str | None]:
     """Resolve the .cairo file to scan for one label. Returns (path, error_note).
@@ -96,6 +183,10 @@ def resolve_target(lab: dict) -> tuple[Path | None, str | None]:
         ).stdout.strip()
         if got != commit:
             return None, f"commit mismatch at {dest}: wanted {commit[:12]}, got {got[:12] or '?'}"
+        if fetch.get("overlay") == "oz":
+            # Synthesize a root manifest + host crate so caracal can compile OZ's generic components
+            # in-process; the scan target is the checkout root, and contract_file scopes the result.
+            return _build_oz_overlay(dest)
         target = dest / rel
         return (target, None) if target.exists() else (None, f"referenced path missing: {rel}")
     if lab.get("file"):
@@ -305,6 +396,7 @@ def scan_negatives(caracal: str, negatives: list[dict], slug_class: dict[str, st
     A negative may name a ``contract_file`` (relative to a fetched Cairo project): findings are then
     scoped to that file, so a project-level scan credits only the labelled contract."""
     rows = []
+    scan_cache: dict[str, tuple[set, str, list]] = {}  # target -> detect() result
     for neg in negatives:
         target, ferr = resolve_target(neg)
         if target is None:
@@ -323,22 +415,41 @@ def scan_negatives(caracal: str, negatives: list[dict], slug_class: dict[str, st
                 }
             )
             continue
-        _slugs, status, findings = detect(caracal, target)
+        # Overlay negatives share ONE target (the checkout root): compile the whole graph once.
+        key = str(target)
+        if key not in scan_cache:
+            scan_cache[key] = detect(caracal, target)
+        _slugs, status, findings = scan_cache[key]
         if status == "no_compile":
             rows.append({**neg, "status": "no_compile", "detected_classes": []})
             continue
+        unscoped = findings
         findings = _scope_findings(findings, neg.get("contract_file"))
         slugs = {f.get("detector") for f in findings if f.get("detector")}
         detected = sorted({slug_class[s] for s in slugs if s in slug_class})
-        rows.append(
-            {
-                **neg,
-                "status": "scanned",
-                "detected_detectors": sorted(s for s in slugs if s),
-                "detected_classes": detected,
-                "detected_findings": findings,
-            }
-        )
+        row = {
+            **neg,
+            "status": "scanned",
+            "detected_detectors": sorted(s for s in slugs if s),
+            "detected_classes": detected,
+            "detected_findings": findings,
+        }
+        if neg.get("contract_file"):
+            # Advisor requirement: a scoped-silent result could hide a sink in ANOTHER file. Record,
+            # for every slug mapped to a class this negative claims clean, WHERE it fired
+            # project-wide, so silence at contract_file is never read without that context.
+            claimed_slugs = {s for s, c in slug_class.items() if c in (neg.get("clean_for") or [])}
+            sites: dict[str, list[str]] = {}
+            for f in unscoped:
+                det = f.get("detector")
+                if det in claimed_slugs:
+                    files = sorted({loc.get("file") for loc in (f.get("locations") or []) if loc.get("file")})
+                    sites.setdefault(det, [])
+                    for fl in files:
+                        if fl not in sites[det]:
+                            sites[det].append(fl)
+            row["claimed_slug_sites_projectwide"] = {k: sorted(v) for k, v in sites.items()}
+        rows.append(row)
     return rows
 
 
@@ -427,6 +538,11 @@ def negatives_null_control(
         }
 
     independent = [r for r in ev if r.get("kind") == "referenced-clean"]
+    # Overlay-built referenced negatives (OZ components compiled via a synthesized host) are still
+    # independent (component + host are both upstream, unmodified), but reached through extra
+    # machinery. Report the gate BOTH ways so the pre-existing strict picture stays visible: without
+    # them (the single-file cairo_level_tests negatives only) and with them.
+    independent_strict = [r for r in independent if not r.get("overlay_built")]
     return {
         "compiled": len(ev),
         "no_compile": sum(r["status"] == "no_compile" for r in neg_rows),
@@ -437,6 +553,8 @@ def negatives_null_control(
         "constructed_fixed": _kind_block("constructed-fixed"),
         "constructed_clean": _kind_block("constructed-clean"),
         # Gate view: a mapped class is gate-controlled only by an INDEPENDENT (referenced) negative.
+        # STRICT excludes the overlay-built OZ-component negatives; the inclusive view adds them.
+        "uncontrolled_mapped_by_independent_strict": _uncontrolled(independent_strict),
         "uncontrolled_mapped_by_independent": _uncontrolled(independent),
         "note": "SEED null control, INSUFFICIENT to publish recall. Three kinds (referenced, "
         "constructed_fixed, constructed_clean) are reported separately and never pooled; only "
@@ -586,6 +704,9 @@ def main() -> int:
                             ],
                         },
                         "classes_without_detector": nnc["classes_without_detector"],
+                        "uncontrolled_mapped_by_independent_strict": nnc[
+                            "uncontrolled_mapped_by_independent_strict"
+                        ],
                         "uncontrolled_mapped_by_independent": nnc[
                             "uncontrolled_mapped_by_independent"
                         ],

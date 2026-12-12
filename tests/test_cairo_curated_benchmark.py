@@ -383,3 +383,169 @@ def test_scan_negatives_missing_contract_file_is_no_source_not_clean(monkeypatch
     rows = ev.scan_negatives("caracal", [neg], {})
     assert rows[0]["status"] == "no_source"
     assert rows[0]["detected_classes"] == [] and "does_not_exist" in rows[0]["source_note"]
+
+
+# --- OZ overlay (synthesizing a compilable caracal target from a fetched OZ checkout) -----------
+
+
+def _fake_oz_checkout(tmp_path):
+    """A minimal stand-in for a fetched OZ v0.20.0 checkout: the crate-root dirs the overlay
+    references plus the four test mocks it copies into the host crate. Contents are irrelevant to
+    the pure overlay builder — only the paths must exist."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "Scarb.toml").write_text("[package]\nname = 'openzeppelin'\n")  # upstream manifest
+    for rel in ev.OZ_OVERLAY_CRATES.values():
+        (tmp_path / rel).mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel / "lib.cairo").write_text("// crate root\n")
+    mocks = tmp_path / "packages" / "test_common" / "src" / "mocks"
+    mocks.mkdir(parents=True, exist_ok=True)
+    for m in ev.OZ_OVERLAY_MOCKS:
+        (mocks / f"{m}.cairo").write_text(f"// mock {m}\n#[starknet::contract]\npub mod {m} {{}}\n")
+    return tmp_path
+
+
+def test_render_oz_manifest_has_relative_roots_and_overrides():
+    crates = {"openzeppelin_governance": "packages/governance/src", "_oz_host": "_oz_host/src"}
+    man = ev._render_oz_manifest(crates)
+    # crate roots are RELATIVE (no leading / and no ../ — ../ roots drop locations[].file)
+    assert 'openzeppelin_governance = "packages/governance/src"' in man
+    assert "../" not in man
+    # each crate gets an override with the experimental features the OZ graph needs to compile
+    assert "[config.override.openzeppelin_governance]" in man
+    assert "negative_impls = true" in man
+    # and a dependency edge to the other crate (every crate may import every other)
+    assert "[config.override.openzeppelin_governance.dependencies._oz_host]" in man
+
+
+def test_build_oz_overlay_is_additive_and_returns_root(tmp_path):
+    dest = _fake_oz_checkout(tmp_path)
+    scarb_before = (dest / "Scarb.toml").read_text()
+    up_mock_before = (dest / "packages/test_common/src/mocks/votes.cairo").read_text()
+
+    target, err = ev._build_oz_overlay(dest)
+    assert err is None and target == dest
+
+    # ADDED: a root manifest and a host crate listing every mock as a module
+    assert (dest / "cairo_project.toml").exists()
+    host_lib = (dest / "_oz_host" / "src" / "lib.cairo").read_text()
+    for m in ev.OZ_OVERLAY_MOCKS:
+        assert f"pub mod {m};" in host_lib
+        assert (dest / "_oz_host" / "src" / f"{m}.cairo").exists()
+    # NON-DESTRUCTIVE: upstream files are untouched (mocks copied OUT of the checkout, not into it)
+    assert (dest / "Scarb.toml").read_text() == scarb_before
+    assert (dest / "packages/test_common/src/mocks/votes.cairo").read_text() == up_mock_before
+    # idempotent: a second build over its own output still succeeds
+    target2, err2 = ev._build_oz_overlay(dest)
+    assert err2 is None and target2 == dest
+
+
+def test_build_oz_overlay_fails_loudly_on_missing_mock(tmp_path):
+    dest = _fake_oz_checkout(tmp_path)
+    (dest / "packages/test_common/src/mocks/governor.cairo").unlink()
+    target, err = ev._build_oz_overlay(dest)
+    assert target is None and "governor" in err
+
+
+def test_build_oz_overlay_refuses_to_clobber_upstream_cairo_project(tmp_path):
+    dest = _fake_oz_checkout(tmp_path)
+    (dest / "cairo_project.toml").write_text("[crate_roots]\nsomething = 'x'\n")  # unexpected upstream
+    target, err = ev._build_oz_overlay(dest)
+    assert target is None and "overwrite" in err
+
+
+def test_scope_findings_handles_packages_path_format():
+    # locations[].file as caracal renders them for the overlay: <crate_root>/<within-crate path>.
+    findings = [
+        {"detector": "block-values-for-randomness",
+         "locations": [{"file": "packages/governance/src/votes/votes.cairo", "line": 1}]},
+        {"detector": "unused-return",
+         "locations": [{"file": "packages/governance/src/multisig/multisig.cairo", "line": 2}]},
+    ]
+    scoped = ev._scope_findings(findings, "packages/governance/src/votes/votes.cairo")
+    assert [f["detector"] for f in scoped] == ["block-values-for-randomness"]
+    # a sibling crate file with the same basename does NOT collide (exact-path match)
+    assert ev._scope_findings(findings, "packages/governance/src/token/votes.cairo") == []
+
+
+def test_scan_negatives_overlay_compiles_once_and_records_projectwide(monkeypatch, tmp_path):
+    # Two overlay negatives share ONE target (the checkout root): detect() must run exactly once,
+    # and each row must record where its CLAIMED slugs fired project-wide (not just at its file).
+    root = tmp_path
+    (root / "packages/governance/src/votes").mkdir(parents=True)
+    (root / "packages/governance/src/votes/votes.cairo").write_text("// v\n")
+    (root / "packages/governance/src/multisig").mkdir(parents=True)
+    (root / "packages/governance/src/multisig/multisig.cairo").write_text("// m\n")
+    all_findings = [
+        {"detector": "block-values-for-randomness",
+         "locations": [{"file": "packages/governance/src/multisig/multisig.cairo", "line": 9}]},
+    ]
+    calls = {"n": 0}
+
+    def _detect(_c, _p):
+        calls["n"] += 1
+        return ({f["detector"] for f in all_findings}, "ok", all_findings)
+
+    monkeypatch.setattr(ev, "resolve_target", lambda neg: (root, None))
+    monkeypatch.setattr(ev, "detect", _detect)
+    negs = [
+        {"id": "NEG-A", "kind": "referenced-clean", "overlay_built": True,
+         "surface": ["bad_randomness"], "clean_for": ["bad_randomness"],
+         "contract_file": "packages/governance/src/votes/votes.cairo"},
+        {"id": "NEG-B", "kind": "referenced-clean", "overlay_built": True,
+         "surface": ["bad_randomness"], "clean_for": ["bad_randomness"],
+         "contract_file": "packages/governance/src/multisig/multisig.cairo"},
+    ]
+    slug_class = {"block-values-for-randomness": "bad_randomness"}
+    rows = ev.scan_negatives("caracal", negs, slug_class)
+    assert calls["n"] == 1  # one compile for both overlay negatives
+    by_id = {r["id"]: r for r in rows}
+    # NEG-A (votes) is SILENT at its own file, but the project-wide record shows the slug fired in
+    # multisig — so the scoped-clean result is never read as whole-project silence.
+    assert by_id["NEG-A"]["detected_classes"] == []
+    assert by_id["NEG-A"]["claimed_slug_sites_projectwide"] == {
+        "block-values-for-randomness": ["packages/governance/src/multisig/multisig.cairo"]
+    }
+    # NEG-B (multisig) legitimately credits the class at its own file (a false positive there)
+    assert by_id["NEG-B"]["detected_classes"] == ["bad_randomness"]
+
+
+def test_resolve_target_overlay_branch_builds_overlay(monkeypatch, tmp_path):
+    # A fetch with overlay=="oz" must, after the SHA check, synthesize the overlay and return the
+    # checkout ROOT (not dest/path). Network is mocked: a pre-written .fetched marker skips the
+    # clone, and rev-parse is stubbed to the pinned commit.
+    commit = "7756fd1de2b4ebd239fa6e372d75535cea02e5e5"
+    cache = tmp_path / "cache"
+    dest = cache / commit[:16]
+    _fake_oz_checkout(dest)
+    (dest / ".fetched").write_text(commit + "\n")
+    monkeypatch.setattr(ev, "FETCH_CACHE", cache)
+
+    class _P:
+        def __init__(self, out):
+            self.stdout, self.returncode, self.stderr = out, 0, ""
+
+    monkeypatch.setattr(ev.subprocess, "run", lambda *a, **k: _P(commit + "\n"))
+    neg = {
+        "id": "NEG-OZ",
+        "fetch": {"repo": "https://github.com/OpenZeppelin/cairo-contracts",
+                  "commit": commit, "path": ".", "overlay": "oz"},
+    }
+    target, err = ev.resolve_target(neg)
+    assert err is None and target == dest
+    assert (dest / "cairo_project.toml").exists()
+    assert (dest / "_oz_host" / "src" / "security.cairo").exists()
+
+
+def test_negatives_null_control_reports_gate_with_and_without_overlay():
+    rows = [
+        {"id": "NEG-S", "status": "scanned", "kind": "referenced-clean",
+         "surface": ["arithmetic"], "clean_for": ["arithmetic"], "detected_classes": []},
+        {"id": "NEG-O", "status": "scanned", "kind": "referenced-clean", "overlay_built": True,
+         "surface": ["bad_randomness"], "clean_for": ["bad_randomness"], "detected_classes": []},
+    ]
+    mapped = ["arithmetic", "bad_randomness", "reentrancy"]
+    out = ev.negatives_null_control(rows, mapped, mapped)
+    # STRICT view (single-file negatives only): overlay's bad_randomness is NOT yet controlled
+    assert set(out["uncontrolled_mapped_by_independent_strict"]) == {"bad_randomness", "reentrancy"}
+    # INCLUSIVE view (adds overlay): bad_randomness becomes controlled, reentrancy stays the limit
+    assert set(out["uncontrolled_mapped_by_independent"]) == {"reentrancy"}
