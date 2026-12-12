@@ -117,7 +117,7 @@ origin (URL + commit) in `PROVENANCE.md`; referenced entries vendor no source.
 ## Done-definition for M1
 
 - [ ] ≥30 labelled contracts across tiers, each with recorded provenance and compile status.
-      (progress: **16 labelled** — 3 smoke, 2 ported, 11 native-2x (9 evaluable + 2 no_compile);
+      (progress: **19 labelled** — 6 smoke, 2 ported, 11 native-2x (9 evaluable + 2 no_compile);
       P1 + P3 landed, P2 = no independent contracts, P5 onchain blocked on toolchain, P4 pending.)
 - [x] `cairo_curated_eval.py` produces per-class + overall recall with Wilson CIs, tier-separated.
       (native-2x v0.2: per-class access_control 2/2, bad_randomness 1/2, business_logic 0/5.)
@@ -313,3 +313,37 @@ deployed Starknet contracts). **P4 audit-repros** still add VOLUME toward the �
 (disclosed hand-written tier; they do NOT open the gate). A real-world onchain entry (zkLend v1) stays
 blocked on an old Cairo-1.x toolchain. A negative drawn from `upgradable` would be post-hoc (its finding
 was viewed in the feasibility probe) and is component-located, so file-scoping would not credit it.
+
+## Update 2026-12-11 — committed TP firing twins landed (detector-boundary control, NOT independence)
+
+The hand-written-host route was taken for the **detector-boundary** side of these three classes (not
+the independence side). Three new `smoke` hosts were pre-registered (class + expected_detector + site
+committed BEFORE the scan) and then scanned with the local caracal 0.3.0, each verified from
+`detected_findings` at the pre-registered site (`benchmarks/results/cairo-curated/2026-12-11_smoke-tp-boundary.json`):
+
+- **CC-017** `reentrant_withdraw.cairo` → `reentrancy` FIRED at :53+:55 (twin of NEG-009).
+- **CC-018** `unchecked_transfer_payout.cairo` → `unchecked-transfer` + `unused-return` FIRED at :55 (twin of NEG-010).
+- **CC-019** `block_randomness_lottery.cairo` → `block-values-for-randomness` FIRED at :39, sole detector (twin of NEG-008; same mechanism as the independent hit CC-006, now self-contained offline).
+
+Each reproduces the vulnerable pattern Caracal keys on (the detector-triggering construct, with the
+deposit/funding path elided exactly as in its clean twin — these are minimal reproductions, not fully
+exploitable deployments) and is a *minimal vulnerable counterpart* of its clean negative (not a
+one-change twin — each adds/removes more than one line). With these, **six of the seven mapped classes**
+now have a committed labelled TRUE-POSITIVE (all but `arithmetic`, which fires only incidentally), and
+reentrancy/unchecked_return/bad_randomness each a committed **TP/TN boundary pair** (CC-016/NEG-012
+model). **Two numbers, kept separate:**
+
+1. **Independent-negative gate: UNCHANGED — 0 of 3 uncontrolled classes moved.** These hosts are OURS
+   (`smoke`, counts only), not independent, so `uncontrolled_mapped_by_independent` still lists
+   bad_randomness/reentrancy/unchecked_return, the gate stays at 4 of 7 (all FP) and CLOSED, and the
+   native-2x independent recall stays PROVISIONAL (3/9). No recall figure is published. The separate
+   route to an *independent* negative for these three — the component-embedding host (constructed, not
+   referenced-clean, needing the file-scoping rule settled) or the onchain tier — was **NOT attempted in
+   this increment**; the feasibility section above records why neither corpus yields an unseen clean host
+   today.
+2. **Detector-boundary control (constructed): closed for all 3.** Independently of the gate, the detector
+   is now proven live and specific for reentrancy, unchecked_return and bad_randomness via a committed
+   TP/TN pair, verified against real output. What is new per class: reentrancy gets its FIRST committed
+   TP (previously only an uncommitted scratchpad probe); unchecked_return gets a DEDICATED TP (previously
+   only NEG-009's incidental finding); bad_randomness's TP is REDUNDANT with the independent hit CC-006
+   (added as a self-contained offline twin).

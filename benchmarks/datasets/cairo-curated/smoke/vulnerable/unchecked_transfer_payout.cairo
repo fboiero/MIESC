@@ -1,13 +1,13 @@
 // SMOKE / constructed-vulnerable (tier: smoke) — TRUE-POSITIVE host for the UNCHECKED_RETURN class.
 //
-// Exploit path (a real bug, readable from this source alone): `payout` first DEBITS the caller's
-// internal `credit` (accounting proceeds as if payment will succeed), then calls
-// `IERC20Dispatcher{...}.transfer(caller, amount)` and IGNORES the returned bool. Some ERC20s return
-// `false` on a failed transfer instead of reverting; when that happens the caller's `credit` has
-// already been reduced but no tokens moved, so the balance is lost / the books are wrong while the
-// function reports success. The fix is to check the bool and revert on failure (see the clean twin
-// negatives/clean/clean_checked_transfer.cairo, which asserts `ok`; this is the one-change drop of
-// that assert plus the pre-debit that makes the ignored failure consequential).
+// Vulnerable pattern (the bug Caracal keys on, readable from the source): payout DEBITS the caller's
+// internal credit, then calls IERC20Dispatcher.transfer and IGNORES the returned bool. An ERC20 that
+// returns false on failure (instead of reverting) leaves the credit spent with no tokens moved, so
+// funds are lost while the call reports success. MINIMAL reproduction: the credit-seeding path is
+// elided (credit starts at zero, so the live call only passes for amount 0), but the dropped-bool
+// shape is exactly what the detector inspects. Fix = check the bool and revert. NOT a one-change twin
+// of clean_checked_transfer (negatives/clean/clean_checked_transfer.cairo): besides dropping its
+// assert(ok) it adds a credit Map, a debit and a new signature — its minimal vulnerable counterpart.
 //
 // Caracal's `unchecked-transfer` detector (src/detectors/unchecked_transfer.rs in the pinned fork,
 // read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml version 0.3.0, matching the

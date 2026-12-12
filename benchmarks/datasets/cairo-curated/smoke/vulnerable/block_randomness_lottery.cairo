@@ -1,13 +1,13 @@
 // SMOKE / constructed-vulnerable (tier: smoke) — TRUE-POSITIVE host for the BAD_RANDOMNESS class.
 //
-// Exploit path (a real bug, readable from this source alone): `draw` derives the winning ticket by
-// HASHING the block timestamp and block number (`pedersen(ts, bn)`) and stores it as the winner.
-// Both block values are chosen by the sequencer and are knowable before inclusion, so the "random"
-// winner is predictable and manipulable: a player (or the sequencer) can compute the entropy for the
-// block they are included in, or re-submit, to win the raffle. The fix is a VRF or a commit-reveal
-// scheme, never on-chain block values. The clean twin negatives/clean/clean_timestamp_deadline.cairo
-// reads block_timestamp only for a deadline COMPARISON (never hashed or modulo'd), which is the safe
-// side of the same detector.
+// Vulnerable pattern (the bug Caracal keys on, readable from the source): draw derives the winning
+// ticket by HASHING the block timestamp and block number (pedersen(ts, bn)) and stores it. Both
+// block values are sequencer-chosen and knowable before inclusion, so the "random" winner is
+// predictable/manipulable. MINIMAL reproduction: no players/prize/payout path (the entropy is the
+// whole point), but the block-value-into-hash shape is exactly what the detector inspects. Fix = a
+// VRF or commit-reveal, never on-chain block values. Shares only the block-value read with its clean
+// twin negatives/clean/clean_timestamp_deadline.cairo, which uses block_timestamp for a deadline
+// COMPARISON (never hashed/modulo'd) — a minimal vulnerable counterpart, not a one-change twin.
 //
 // Caracal's `block-values-for-randomness` detector (src/detectors/block_values_for_randomness.rs in
 // the pinned fork, read at HEAD db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml version 0.3.0,

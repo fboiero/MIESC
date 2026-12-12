@@ -1,20 +1,20 @@
 // SMOKE / constructed-vulnerable (tier: smoke) — TRUE-POSITIVE host for the REENTRANCY class.
 //
-// Exploit path (a real bug, readable from this source alone): `withdraw` READS the caller's
-// `balance`, hands control to an external contract via `IERC20Dispatcher{...}.transfer(caller, amount)`
-// — an untrusted callee, since the token is an arbitrary ContractAddress — and only AFTER that call
-// returns does it WRITE the balance to zero. A malicious or re-entrant token (or a recipient hook it
-// forwards to) can call back into `withdraw` while `balance` still holds the original amount, so the
-// same funds are withdrawn repeatedly until the pool is drained. The fix is checks-effects-interactions:
-// zero the balance BEFORE the external call (see the clean twin negatives/clean/clean_cei_withdraw.cairo,
-// of which this is the one-change reorder).
+// Vulnerable pattern (the bug Caracal keys on, readable from the source): withdraw READS the
+// caller's balance, hands control to an external (untrusted) token via IERC20Dispatcher.transfer
+// — the token is an arbitrary ContractAddress — and only AFTER that call writes the balance to
+// zero. A re-entrant token that calls back into withdraw while balance still holds the original
+// amount drains the pool. MINIMAL reproduction: the deposit/funding path is elided (as in the
+// clean twin, so balance starts at zero and the live call reverts), but the read-before-call/
+// write-after shape is exactly what the detector inspects. Fix = checks-effects-interactions:
+// zero the balance BEFORE the external call. NOT a one-change twin of clean_cei_withdraw — besides
+// the reorder it also drops that negative's Withdrawn event/emit — but its minimal vulnerable
+// counterpart (negatives/clean/clean_cei_withdraw.cairo).
 //
-// Caracal's `reentrancy` detector (src/detectors/reentrancy.rs in the pinned fork, read at HEAD
-// db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml version 0.3.0, matching the installed binary)
-// fires when a storage variable is read before a non-safe external call and written after that same
-// call. `balance` is read at the start and written after the transfer, so the detector is expected to
-// fire here. This is the committed firing twin for NEG-009 (clean_cei_withdraw, which stays silent for
-// reentrancy because it writes before the call). Label class: reentrancy; expected_detector: reentrancy.
+// Caracal's reentrancy detector (src/detectors/reentrancy.rs in the pinned fork, read at HEAD
+// db75d06bbf3f1872755ed615b095039e7db457ea, Cargo.toml 0.3.0, matching the installed binary) fires
+// when a storage variable is read before a non-safe external call and written after it. Label
+// class: reentrancy; expected_detector: reentrancy.
 #[starknet::interface]
 trait IERC20<TContractState> {
     fn transfer(
