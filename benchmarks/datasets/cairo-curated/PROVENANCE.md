@@ -15,6 +15,9 @@ reproductions of a specific audited contract, and NO recall is published for the
 | CC-001 | smoke/vulnerable/unprotected_vault_upgrade.cairo | access_control | AGPL-3.0 (this repo) | yes (verified 2026-12-10, exit 0, detectors fired) | MIESC (new) | Unprotected upgrade class: `replace_class_syscall` with no caller/owner check. Ref: Caracal `unprotected-replace-class` / `controlled-replace-class` detector semantics. (Constructed example, not a specific audit finding.) |
 | CC-002 | smoke/vulnerable/unvalidated_l1_deposit.cairo | l1_l2_messaging | AGPL-3.0 (this repo) | yes (verified 2026-12-10, exit 0, detectors fired) | MIESC (new) | Trail of Bits "Not So Smart Contracts" (Cairo) — Unchecked from address in L1 Handler: https://github.com/crytic/building-secure-contracts/tree/master/not-so-smart-contracts/cairo/unchecked_from_address_in_l1_handler — "Make sure to validate the from_address, otherwise any L1 contract can invoke the annotated Starknet function." |
 | CC-016 | smoke/vulnerable/array_use_after_pop.cairo | array_span_misuse | AGPL-3.0 (this repo) | yes (verified 2026-12-10, exit 0, `use-after-pop-front` FIRED at :26) | MIESC (new) | Starknet use-after-pop-front footgun: a `Array<u128>` emptied with `pop_front` then still emitted in an event. The real TRUE-POSITIVE case that triggers the detector, and the firing twin for NEG-011. Pattern ADAPTED (not copied) from the `bad` function in the detector's own fixture `tests/detectors/use_after_pop_front.cairo` of the Caracal fork (AGPL-3.0, same licence as MIESC — compatible; read at HEAD db75d06b, Cargo.toml version 0.3.0). |
+| CC-017 | smoke/vulnerable/reentrant_withdraw.cairo | reentrancy | AGPL-3.0 (this repo) | yes (verified 2026-12-11, exit 0, `reentrancy` FIRED at :53+:55) | MIESC (new) | Classic reentrancy: `withdraw` reads `balance`, hands control to an external (untrusted) token via `IERC20Dispatcher.transfer`, writes `balance=0` only after — a re-entrant token drains the pool. Committed TRUE-POSITIVE and firing twin for NEG-009 (clean CEI withdraw). Minimal vulnerable counterpart of NEG-009 (reorder + drops its Withdrawn event; funding path elided, balance starts at zero so the live call reverts), NOT a one-change twin. Detector condition verified in `src/detectors/reentrancy.rs` (read before a non-safe external call + written after; `is_safe_external_call` = false for a plain dispatcher call). Incidental credited-outside-claim: unchecked-transfer/unused-return at :53, unchecked-zero-owner at :40. |
+| CC-018 | smoke/vulnerable/unchecked_transfer_payout.cairo | unchecked_return | AGPL-3.0 (this repo) | yes (verified 2026-12-11, exit 0, `unchecked-transfer` + `unused-return` FIRED at :55) | MIESC (new) | Unchecked return: `payout` debits the caller's credit, then calls `IERC20Dispatcher.transfer` and drops the returned bool — a failed transfer loses the credit silently. Committed TRUE-POSITIVE and firing twin for NEG-010 (clean checked transfer). Minimal vulnerable counterpart of NEG-010 (drops its `assert(ok)` and adds a credit Map + debit + new signature; credit-seeding path elided, credit starts at zero so the live call only passes for amount 0), NOT a one-change twin. Detector condition verified in `src/detectors/unchecked_transfer.rs` + `unused_return.rs` (dispatcher transfer whose bool is dropped). Incidental credited-outside-claim: unchecked-zero-owner at :41. |
+| CC-019 | smoke/vulnerable/block_randomness_lottery.cairo | bad_randomness | AGPL-3.0 (this repo) | yes (verified 2026-12-11, exit 0, `block-values-for-randomness` FIRED at :39, sole detector) | MIESC (new) | Bad randomness: `draw` derives the winning ticket from `pedersen(block_timestamp, block_number)` — sequencer-controlled, predictable. Committed TRUE-POSITIVE and self-contained firing twin for NEG-008 (clean timestamp deadline); same mechanism as the independent hit CC-006. Detector condition verified in `src/detectors/block_values_for_randomness.rs` (block-value source → hash/modulo sink with taint). No credited-outside-claim. |
 
 ## v0.1 ported (tier: ported — code edited by us; counted separately, NOT in independent recall)
 
@@ -200,15 +203,19 @@ while `2026-12-10_native2x-ref.json` predates CC-016 and is kept as the headline
 Each clean result is only meaningful if the detector it is clean against actually FIRES on an unsafe
 twin. The twins (named so silence is not mistaken for a detector that never fires):
 
-- **bad_randomness (NEG-008) — clean, twin CC-006** (fires `block-values-for-randomness` on hashed
-  block entropy). Meaningful: the detector fires on the unsafe case, stays silent on a deadline
-  comparison.
-- **reentrancy (NEG-009) — clean, twin = a scratchpad probe** that moves the external call before
-  the storage write (fires `reentrancy`). Meaningful: fires on write-after-call, silent on the CEI
-  order.
-- **unchecked_return (NEG-010) — clean, twin = NEG-009's own ignored transfer** (fires
-  `unchecked-transfer` + `unused-return`). Meaningful: fires when the bool is ignored, silent when
-  it is asserted.
+- **bad_randomness (NEG-008) — clean, twin CC-006 and now the committed CC-019** (both fire
+  `block-values-for-randomness` on hashed block entropy; CC-019 = `pedersen(block_timestamp,
+  block_number)`, verified 2026-12-11 at :39). Meaningful: the detector fires on the unsafe case,
+  stays silent on a deadline comparison. CC-019 makes the twin self-contained (offline, no fetch).
+- **reentrancy (NEG-009) — clean, twin now the committed CC-017** (`reentrant_withdraw.cairo`, which
+  moves the external call before the `balance` write and drops NEG-009's event — a minimal vulnerable
+  counterpart, not a one-change twin; fires `reentrancy` at :53+:55, verified 2026-12-11). Previously
+  the twin was only an uncommitted scratchpad probe.
+  Meaningful: fires on read-before-call/write-after, silent on the CEI order.
+- **unchecked_return (NEG-010) — clean, twin now the committed CC-018** (`unchecked_transfer_payout.cairo`,
+  a transfer whose returned bool is dropped after a debit; fires `unchecked-transfer` + `unused-return`
+  at :55, verified 2026-12-11). Previously the twin was only NEG-009's incidental ignored transfer.
+  Meaningful: fires when the bool is ignored, silent when it is asserted.
 - **array_span_misuse (NEG-011) — FALSE POSITIVE; detector live, twin CC-016.** NEG-011 is legitimate
   clean code (sum a `Span<u128>` via `pop_front`, never reuse the span), yet `use-after-pop-front`
   fired on it. The firing twin is the committed smoke contract **CC-016**

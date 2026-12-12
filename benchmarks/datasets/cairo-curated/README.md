@@ -207,7 +207,8 @@ the gate). Three kinds, reported separately and never pooled:
   `.cairo` source, its `clean_for` claim and the expected-silent slug were committed BEFORE the scan
   result. These are ours and **not independent**, so they probe specificity but do not open the
   gate. Outcome: three are clean for their claimed class (bad_randomness, reentrancy,
-  unchecked_return), each with a demonstrated firing twin, and **two are over-fire false positives**.
+  unchecked_return), each now with a **committed** firing twin (CC-019/CC-017/CC-018 respectively —
+  see the next subsection), and **two are over-fire false positives**.
   **NEG-007**: `felt252-unsafe-arithmetic` fired on an internal `counter + 1` with no user-controlled
   operand; the finding message is a blanket "felt252 add is not overflow-safe" with no operand-source
   condition, so it over-fires relative to the detector's "user-controlled params" description.
@@ -228,6 +229,42 @@ the gate). Three kinds, reported separately and never pooled:
   fire-on-everything detector: its over-fire needs the popped value to flow into a call/arithmetic.
   Full outcome in `2026-12-10_negatives-null-control-v2.json` (positive tiers in
   `2026-12-10_positive-16label.json`).
+
+## Committed true-positive firing twins (CC-017/018/019) — detector-boundary control, NOT independence
+
+The three constructed-clean negatives for **reentrancy** (NEG-009), **unchecked_return** (NEG-010) and
+**bad_randomness** (NEG-008) each needed a *committed* firing twin so their silence is demonstrably
+meaningful — the CC-016/NEG-012 model already applied to array_span_misuse. Before this increment,
+reentrancy's twin was only a scratchpad probe (uncommitted) and unchecked_return's was an *incidental*
+finding inside NEG-009; bad_randomness's twin was the by-reference independent hit CC-006 (needs a
+network fetch). This increment adds three **smoke** hosts, each a *minimal vulnerable counterpart* of
+its clean negative (not a one-change twin — each adds/removes more than one line; the deposit/funding
+path is elided exactly as in the clean twins, so the construct, not a full exploit, is what is
+reproduced). Each was scanned with the local caracal and **verified from `detected_findings`** at the
+pre-registered site (`2026-12-11_smoke-tp-boundary.json`, full positive snapshot
+`2026-12-11_positive-19label.json`):
+
+- **CC-017** `reentrant_withdraw.cairo` — `reentrancy` **FIRED** at :53 (external transfer) + :55
+  (balance write after the call). Twin of NEG-009. (Also fired unchecked-transfer/unused-return at :53
+  and unchecked-zero-owner at :40 — credited-outside-claim; the labelled class is reentrancy.)
+- **CC-018** `unchecked_transfer_payout.cairo` — `unchecked-transfer` + `unused-return` **FIRED** at :55
+  (dropped transfer bool after a debit). Twin of NEG-010.
+- **CC-019** `block_randomness_lottery.cairo` — `block-values-for-randomness` **FIRED** at :39
+  (`pedersen(block_timestamp, block_number)` as entropy); only detector that fired. Twin of NEG-008;
+  same mechanism as the independent hit CC-006, now also committed self-contained (offline, no fetch).
+
+So **six of the seven mapped classes now have a committed labelled TRUE-POSITIVE** — all but
+`arithmetic`, which has only *incidental* `felt252-unsafe-arithmetic` fires (on CC-002, NEG-006, NEG-007)
+and no dedicated labelled TP — and reentrancy/unchecked_return/bad_randomness each now have a committed
+**TP/TN boundary pair** proving the detector is live and specific for its class. **This is
+detector-boundary control (constructed), NOT independence.** These hosts are OURS, in the `smoke` tier
+(counts only), so they publish no recall and **do not move the independent-negative gate**: it stays at
+**four of seven** mapped classes controlled by an *independent* negative (all four false positives), and
+bad_randomness/reentrancy/unchecked_return remain in `uncontrolled_mapped_by_independent` (0 of 3 moved).
+The separate route to an *independent* negative for these three — a hand-written host embedding an
+OpenZeppelin component (constructed, not referenced-clean, needing the file-scoping rule settled), or the
+onchain tier — was **not attempted in this increment**; the plan's feasibility section records why it has
+no unseen clean host today. Gate stays **CLOSED**, independent recall stays **PROVISIONAL**.
 
 **This seed is INSUFFICIENT.** The gate needs every mapped-detector class (seven) controlled by an
 **independent** clean negative at a low false-positive rate. The independent (referenced) negatives
