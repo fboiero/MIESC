@@ -310,6 +310,108 @@ noisy detector across the corpus: it fired on CC-007, CC-009 and CC-011 (positiv
 and only CC-009 is the labelled mechanism — so 3 of those 4 `tx-origin` credits are incidental or
 false, which is exactly why the access_control match stays provisional.
 
+### v0.3 OZ-overlay referenced-clean negatives (NEG-016..NEG-021) — 2026-12-12
+
+This increment adds **confirmatory** coverage for the three classes left uncontrolled above
+— `bad_randomness`, `unchecked_return`, `reentrancy` — using **OpenZeppelin Contracts for Cairo
+v0.20.0** (`7756fd1`, == tag `v0.20.0` verified via `git ls-remote --tags`; MIT). Scored
+2026-12-12 (`results/cairo-curated/2026-12-12_negatives-null-control-v5.json`).
+
+**The strict view is unchanged.** These controls are post-hoc (see Disclosures below), so they do
+NOT count as pre-registered independent evidence. The scorer therefore reports both views, and the
+STRICT one leads: `uncontrolled_mapped_by_independent_strict` still lists all three classes —
+because the only non-overlay referenced-clean negatives are over-fires (NEG-003 from devnet,
+NEG-013/014/015 from starkware), which control no mapped class cleanly. The overlay rows add an
+INCLUSIVE, confirmatory view in which `uncontrolled_mapped_by_independent` is empty (each of the
+three classes has an OZ-authored file that is observed clean and whose detector is proven live).
+The scorer reports BOTH lists and derives no gate/verdict boolean from either; whether the inclusive
+view should count toward opening the per-class gate is **Fernando's call**, not something this
+increment asserts, and the earlier M1-limit note still stands. Either way the gate stays PROVISIONAL:
+the four pre-existing false-positive controls (NEG-003, NEG-013/014/015) plus NEG-021 make five FP
+controls in all, so the low-false-positive-rate requirement is still unmet — and, for `reentrancy`,
+the false-positive rate on OZ is simply **unknown** (see the reentrancy observations below).
+
+Of the six overlay rows, **five are observed clean** (three for `bad_randomness`: NEG-016/017/018;
+one each for `unchecked_return`: NEG-019, and `reentrancy`: NEG-020) and **one is a false positive**
+(`unchecked_return`, NEG-021). "Clean" here means the CLAIMED slug is silent at the file; several
+clean rows fire OTHER detectors, credited outside the claim (table below).
+
+**Why an overlay.** These controls are OZ library **components** (`#[starknet::component]`), generic
+over the host state, so caracal only sees their bodies once a `#[starknet::contract]` HOST embeds
+them. OZ ships a Scarb workspace and no `cairo_project.toml`. The scorer (`fetch.overlay == "oz"` →
+`_build_oz_overlay`) synthesizes, at the fetched checkout ROOT, a `cairo_project.toml` (caracal
+prefers it over the sibling `Scarb.toml` — verified; and crate roots must be at/under the manifest
+dir, because `../` roots make caracal drop `locations[].file` entirely) plus an `_oz_host` crate
+built from OZ's OWN `test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo`,
+**copied verbatim out of the checkout** (no upstream file is modified). caracal compiles the whole
+graph in-process with the bundled 2.20.0 compiler (well within the scorer's 420 s detect timeout);
+findings are scoped to each negative's `contract_file`.
+
+**Fixed selection rule.** Among the OZ governance+security code reachable from those five mock
+hosts, a file is a clean control for class C iff **(1)** its source exercises C's detector surface,
+**(2)** it handles that surface on the detector's SAFE side (a code property stated per line), and
+**(3)** the detector is proven LIVE at the relevant function by a controlled injection — inserting
+the vulnerable form makes the mapped slug fire there (so silence is meaningful, not un-analysed
+code). Every `get_block_timestamp`/`get_block_number`/`get_block_info`/`get_execution_info` site in
+governance was enumerated (11 sites, 6 files); none flows a block value into a hash/modulo, and
+`block-values-for-randomness` fires at NO overlay site in the scan (it only fires under injection),
+so `bad_randomness` is the cleanest story — three clean rows, zero fires. Three UNCLAIMED
+block-timestamp getter sites (governor_votes:44, governor_votes_quorum_fraction:86,
+governor_timelock_execution:171) meet clauses 1–2 (the timestamp is used as a clock / stored, not
+hashed) but clause 3 was not run for them, so they back no claim. For `unchecked_return`, `governor_votes.cairo` is the only file
+**claimed** clean (NEG-017/018 also show no `unused-return`, but they are claimed for
+`bad_randomness`, not here). `governor_timelock_execution.cairo` meets the same code property as
+governor_votes — caracal fires `unused-return` on none of its dispatcher calls, only on the `==` at
+:105 — yet that over-fire makes it an FP control (NEG-021), not a clean one. Note `unused-return`
+ALSO fires at `account/src/utils/signature.cairo` and `token/src/erc721/erc721.cairo`, which are
+outside the enumerated governance+security scope and were not assessed; the OZ-wide `unchecked_return`
+false-positive picture is therefore broader than NEG-019/021 alone.
+
+| id | contract_file | clean_for | outcome (scoped scoring scan) |
+|----|---------------|-----------|-------------------------------|
+| NEG-016 | governance votes.cairo | bad_randomness | **CLEAN** — `block-values-for-randomness` SILENT. Outside claim: `reentrancy-benign`(:187), `reentrancy-events`(:187,:287,:293,:350), `unused-return`(:318,:322) → credited-outside-claim |
+| NEG-017 | governance timelock_controller.cairo | bad_randomness | **CLEAN** — silent. Outside claim: `reentrancy-events`(:303,:334,:659) |
+| NEG-018 | governance multisig.cairo | bad_randomness | **CLEAN** — silent. Outside claim: `reentrancy-events`(:427,:429) |
+| NEG-019 | governance governor_votes.cairo | unchecked_return | **CLEAN** — `unused-return` SILENT (`get_votes` returns the dispatcher call in tail position). Outside claim: `reentrancy`,`reentrancy-events`(:65) |
+| NEG-020 | `_oz_host` security.cairo (ReentrancyMock) | reentrancy | **CLEAN** — the reentrancy family SILENT. The direct `counter` is written before the external call; the one post-call write, `reentrancy_guard.end()` (substorage), goes unflagged. Outside claim: `felt252-unsafe-arithmetic` on felt252 add/sub in `count`(:99), `count_local_recursive`(:117), `count_external_recursive`(:130) |
+| NEG-021 | governance governor_timelock_execution.cairo | unchecked_return | **FALSE POSITIVE** — `unused-return` FIRES at :105, which is `is_timelock_operation_done = operation_state == OperationState::Done` (finding message: "Return value unused … `OperationStatePartialEq::eq`"). The bool IS used in the next `if`/`else if`; the detector over-fires on the enum `==` comparison. The `unchecked_return` analogue of NEG-013/014/015 — an FP control, not an omission |
+
+**Detector liveness (the proof that silence is clean).** For each clean row the mapped detector was
+shown LIVE at the claimed function by a controlled injection — inserting the vulnerable form makes
+the slug fire: `pedersen(block value)` → `block-values-for-randomness` at votes:316 /
+timelock_controller:653 / multisig:335; a statement-position duplicate dispatcher call →
+`unused-return` at governor_votes:65; moving the `counter` write AFTER the external call in
+`ReentrancyMock.count_and_call` → `reentrancy-benign` at security.cairo:139-140. These five
+injections are committed as a reproducible artifact at `probes/oz-overlay-liveness/inject_and_scan.py`
+(it mutates a throwaway copy, never the fetch cache); all five fire (verified 2026-12-12). The
+unmodified files are silent for those slugs (table above), so the silence is genuine, not
+un-analysed code.
+
+**Reentrancy: NEG-020 is one specificity control, NOT a false-positive rate.** This is the weakest
+of the three stories and must not be overstated. The scan fires the reentrancy family at many
+overlay sites — `reentrancy` at 4 files, `reentrancy-benign` at 6, `reentrancy-events` at 9 (the 6
+and 9 span governance plus `finance/vesting` and `utils/checkpoint`; e.g. votes: external call at
+:187 then event emits at :287/293/350 and checkpoint writes in `checkpoint.cairo`). **None of those
+fires has been assessed against clauses 1–2**, so whether each
+is a true positive or an over-fire is unknown, and the OZ-wide reentrancy false-positive rate is
+therefore **unknown**. What NEG-020 establishes is narrow and real: on `ReentrancyMock` the family
+is silent, and injection proves the detector live on its direct `counter` — i.e. one OZ-authored
+safe contract where the family does not over-fire. That is a valid specificity control; it is not
+evidence that the family rarely over-fires on OZ at large. (An earlier throwaway two-crate probe,
+since deleted, had suggested the family was blind to component substorage; the scan refutes that, so
+the probe is disclosed and not relied on.) `TimelockAttackerMock` is also family-silent but is not
+added as a row because clause 3 was not run for it.
+
+**Disclosures.** These controls are **CONFIRMATORY, not pre-registered** (the NEG-012 precedent):
+the detector-liveness injections and the scoring scan were run as part of this increment, so each
+claimed slug's silence was OBSERVED, not committed-before-scan. They are therefore not independent
+evidence for the strict gate — only confirmatory coverage; independence (OZ-authored, unmodified)
+and the injection liveness still make them meaningful specificity controls. Earlier peeks are also
+disclosed: the ~45 KB ingestion-probe stdout was deleted unread; the path-format test printed an
+aggregate count (21 findings / 4 files) with no detector→file mapping; the first overlay compile
+check surfaced `unused-return` at `governor_timelock_execution.cairo:105`, which is exactly NEG-021.
+Clean basis throughout: OZ's own reference components/mocks plus our reading — weaker than an audit.
+
 ## Pending tiers — porting roadmap (P1 + native-2x DONE above; onchain still empty)
 
 | source | finding (verified 2026-12-10) | target tier | status |

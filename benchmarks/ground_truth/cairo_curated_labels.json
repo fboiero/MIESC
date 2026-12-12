@@ -1,7 +1,7 @@
 {
   "corpus": "cairo-curated",
-  "version": "v0.6-tp-firing-twins",
-  "date": "2026-12-10",
+  "version": "v0.7-oz-overlay-negatives",
+  "date": "2026-12-12",
   "analyzer": "caracal 0.3.0 (adrienlacombe fork), bundled Cairo 2.20.0 compiler",
   "classes": ["access_control", "reentrancy", "arithmetic", "unchecked_return", "l1_l2_messaging", "bad_randomness", "array_span_misuse", "business_logic"],
   "tiers": {
@@ -447,6 +447,114 @@
         "license": "Apache-2.0 (starkware-libs/cairo, the Cairo compiler; tag v2.20.0, matching caracal 0.3.0's bundled compiler). NOT vendored; fetched at the pinned commit. Single files in this crate do not compile standalone under caracal's default single-file edition, so the TARGET is the whole crate directory (cairo_project.toml, edition 2024_07), compiled IN-PROCESS; findings are scoped to contract_file via their locations[].file."
       },
       "source": "A StarkWare Cairo-compiler account test contract (contracts/account.cairo) from cairo_level_tests, unmodified by reference (INDEPENDENT). Same FIXED selection rule as NEG-014. For use-after-pop-front the surface is a pop_front on a NON-felt252 array/span: the detector source (src/detectors/use_after_pop_front.rs, db75d06, lines 67-74) skips ONLY pops whose element type ends with '<felt252>' / '<core::felt252>', so a struct-element array is IN scope. account.__execute__ drains `mut calls: Array<Call>` (Call is a struct, not felt252) with pop_front in a loop, uses each popped call in call_contract_syscall, and NEVER reuses the array after the loop. It is the only depth-1 contract (besides the excluded kitchen-sink libfuncs_coverage) that pops a non-felt252 array. CLAIM (from the source, before the scan): clean for array_span_misuse — a drain-and-consume loop with no post-loop reuse is legitimate array consumption, not use-after-pop. PRIOR: uncertain — the detector over-fired on NEG-011 when the popped VALUE flowed into a call/arithmetic, and here the popped `call` flows into a syscall, so it MAY over-fire; recorded whichever way the scan lands. PRE-SCAN DISCLOSURE: as NEG-014 — whole-crate probe counts were viewed in the feasibility pass, but account's specific findings were not inspected (probe outputs deleted unread). CLEAN BASIS: reference fixture plus our reading."
+    },
+    {
+      "id": "NEG-016",
+      "kind": "referenced-clean",
+      "overlay_built": true,
+      "surface": ["bad_randomness"],
+      "clean_for": ["bad_randomness"],
+      "contract_file": "packages/governance/src/votes/votes.cairo",
+      "outcome": "TRUE NEGATIVE (silent)",
+      "outcome_note": "block-values-for-randomness SILENT at votes.cairo (scoped scoring scan, v5) -> CLEAN for bad_randomness. Outside the claim the file fires reentrancy-benign (:187), reentrancy-events (:187,:287,:293,:350) and unused-return (:318,:322, the discarded trace.push tuple) -> credited_outside_claim (clean_for is bad_randomness only), NOT false positives.",
+      "fetch": {
+        "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+        "commit": "7756fd1de2b4ebd239fa6e372d75535cea02e5e5",
+        "path": ".",
+        "overlay": "oz",
+        "license": "MIT (OpenZeppelin Contracts for Cairo; tag v0.20.0 == commit 7756fd1, verified via `git ls-remote --tags`). NOT vendored; fetched at the pinned commit into the gitignored cache. OZ ships a Scarb workspace (no cairo_project.toml); the scorer (fetch.overlay==\"oz\") synthesizes a ROOT cairo_project.toml (caracal prefers it over the sibling Scarb.toml -- verified; `../` crate roots make caracal drop locations, so roots are at/under the manifest dir) plus an `_oz_host` crate built from OZ's OWN test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo, COPIED VERBATIM out of the checkout (no upstream file is modified). caracal compiles the whole graph IN-PROCESS with the bundled 2.20.0 compiler (well within the 420s detect timeout); findings scoped to contract_file via locations[].file."
+      },
+      "source": "FIXED SELECTION RULE: among OZ v0.20.0 governance+security code reachable from OZ's own test_common mock hosts, a file is a clean control for class C iff (1) its source exercises C's detector surface, (2) it handles that surface on the detector's SAFE side (code property per line), and (3) the detector is proven LIVE at the relevant function by a controlled injection. Injection edits are committed at benchmarks/datasets/cairo-curated/probes/oz-overlay-liveness/. | SURFACE block-values-for-randomness: block timestamp read at :124,:135,:176,:281,:315, only COMPARED (:176) or stored as a checkpoint KEY via trace.push; NONE hashed/modulo'd (the only hash is get_message_hash over the Delegation struct at :185). LIVENESS: injecting pedersen(block_timestamp) into transfer_voting_units (after :315) makes block-values-for-randomness FIRE at :316. CONFIRMATORY, post-hoc (NEG-012 precedent -- NOT pre-registered, NOT independent evidence for the strict gate): the injection scans and the scoring scan were run in this increment, so the claimed slug's silence was OBSERVED. Scored 2026-12-12 (see 2026-12-12_negatives-null-control-v5.json). CLEAN BASIS: OZ's own reference code plus our reading -- weaker than an audit."
+    },
+    {
+      "id": "NEG-017",
+      "kind": "referenced-clean",
+      "overlay_built": true,
+      "surface": ["bad_randomness"],
+      "clean_for": ["bad_randomness"],
+      "contract_file": "packages/governance/src/timelock/timelock_controller.cairo",
+      "outcome": "TRUE NEGATIVE (silent)",
+      "outcome_note": "block-values-for-randomness SILENT at timelock_controller.cairo (v5) -> CLEAN for bad_randomness. Outside the claim: reentrancy-events (:303,:334,:659) -> credited_outside_claim. Note the dropped syscall Span at :659 fires reentrancy-events, NOT unused-return. OZ's own :287 comment notes the execute path 'can reenter'.",
+      "fetch": {
+        "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+        "commit": "7756fd1de2b4ebd239fa6e372d75535cea02e5e5",
+        "path": ".",
+        "overlay": "oz",
+        "license": "MIT (OpenZeppelin Contracts for Cairo; tag v0.20.0 == commit 7756fd1, verified via `git ls-remote --tags`). NOT vendored; fetched at the pinned commit into the gitignored cache. OZ ships a Scarb workspace (no cairo_project.toml); the scorer (fetch.overlay==\"oz\") synthesizes a ROOT cairo_project.toml (caracal prefers it over the sibling Scarb.toml -- verified; `../` crate roots make caracal drop locations, so roots are at/under the manifest dir) plus an `_oz_host` crate built from OZ's OWN test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo, COPIED VERBATIM out of the checkout (no upstream file is modified). caracal compiles the whole graph IN-PROCESS with the bundled 2.20.0 compiler (well within the 420s detect timeout); findings scoped to contract_file via locations[].file."
+      },
+      "source": "FIXED SELECTION RULE: among OZ v0.20.0 governance+security code reachable from OZ's own test_common mock hosts, a file is a clean control for class C iff (1) its source exercises C's detector surface, (2) it handles that surface on the detector's SAFE side (code property per line), and (3) the detector is proven LIVE at the relevant function by a controlled injection. Injection edits are committed at benchmarks/datasets/cairo-curated/probes/oz-overlay-liveness/. | SURFACE block-values-for-randomness: block timestamp read at :164 (compare) and :653 (`get_block_timestamp()+delay` stored); the Pedersen at :181 hashes call/predecessor/salt, never the timestamp. LIVENESS: injecting a pedersen of the timestamp at :653 makes block-values-for-randomness FIRE at :653. CONFIRMATORY, post-hoc (NEG-012 precedent -- NOT pre-registered, NOT independent evidence for the strict gate): the injection scans and the scoring scan were run in this increment, so the claimed slug's silence was OBSERVED. Scored 2026-12-12 (see 2026-12-12_negatives-null-control-v5.json). CLEAN BASIS: OZ's own reference code plus our reading -- weaker than an audit."
+    },
+    {
+      "id": "NEG-018",
+      "kind": "referenced-clean",
+      "overlay_built": true,
+      "surface": ["bad_randomness"],
+      "clean_for": ["bad_randomness"],
+      "contract_file": "packages/governance/src/multisig/multisig.cairo",
+      "outcome": "TRUE NEGATIVE (silent)",
+      "outcome_note": "block-values-for-randomness SILENT at multisig.cairo (v5) -> CLEAN for bad_randomness. Outside the claim: reentrancy-events (:427,:429) -> credited_outside_claim (the dropped syscall Span at :427 fires reentrancy-events, not unused-return).",
+      "fetch": {
+        "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+        "commit": "7756fd1de2b4ebd239fa6e372d75535cea02e5e5",
+        "path": ".",
+        "overlay": "oz",
+        "license": "MIT (OpenZeppelin Contracts for Cairo; tag v0.20.0 == commit 7756fd1, verified via `git ls-remote --tags`). NOT vendored; fetched at the pinned commit into the gitignored cache. OZ ships a Scarb workspace (no cairo_project.toml); the scorer (fetch.overlay==\"oz\") synthesizes a ROOT cairo_project.toml (caracal prefers it over the sibling Scarb.toml -- verified; `../` crate roots make caracal drop locations, so roots are at/under the manifest dir) plus an `_oz_host` crate built from OZ's OWN test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo, COPIED VERBATIM out of the checkout (no upstream file is modified). caracal compiles the whole graph IN-PROCESS with the bundled 2.20.0 compiler (well within the 420s detect timeout); findings scoped to contract_file via locations[].file."
+      },
+      "source": "FIXED SELECTION RULE: among OZ v0.20.0 governance+security code reachable from OZ's own test_common mock hosts, a file is a clean control for class C iff (1) its source exercises C's detector surface, (2) it handles that surface on the detector's SAFE side (code property per line), and (3) the detector is proven LIVE at the relevant function by a controlled injection. Injection edits are committed at benchmarks/datasets/cairo-curated/probes/oz-overlay-liveness/. | SURFACE block-values-for-randomness: get_block_number() at :335 stored as submitted_block, only stored/compared (.is_zero() :332/:489/:518); hash_transaction_batch (:447) hashes the Call array+salt, never the block number. LIVENESS: injecting a pedersen of get_block_number() at :335 makes block-values-for-randomness FIRE at :335. CONFIRMATORY, post-hoc (NEG-012 precedent -- NOT pre-registered, NOT independent evidence for the strict gate): the injection scans and the scoring scan were run in this increment, so the claimed slug's silence was OBSERVED. Scored 2026-12-12 (see 2026-12-12_negatives-null-control-v5.json). CLEAN BASIS: OZ's own reference code plus our reading -- weaker than an audit."
+    },
+    {
+      "id": "NEG-019",
+      "kind": "referenced-clean",
+      "overlay_built": true,
+      "surface": ["unchecked_return"],
+      "clean_for": ["unchecked_return"],
+      "contract_file": "packages/governance/src/governor/extensions/governor_votes.cairo",
+      "outcome": "TRUE NEGATIVE (silent)",
+      "outcome_note": "unused-return SILENT at governor_votes.cairo (v5) -> CLEAN for unchecked_return. This is the only file CLAIMED clean for unchecked_return (timelock_controller/multisig also show no unused-return but are claimed for bad_randomness). Outside the claim: reentrancy (:65) and reentrancy-events (:65) on the get_votes call -> credited_outside_claim. n=1 clean control for unchecked_return; unused-return also fires untested outside the governance+security scope (account/signature.cairo, token/erc721.cairo), so the OZ-wide FP picture is broader.",
+      "fetch": {
+        "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+        "commit": "7756fd1de2b4ebd239fa6e372d75535cea02e5e5",
+        "path": ".",
+        "overlay": "oz",
+        "license": "MIT (OpenZeppelin Contracts for Cairo; tag v0.20.0 == commit 7756fd1, verified via `git ls-remote --tags`). NOT vendored; fetched at the pinned commit into the gitignored cache. OZ ships a Scarb workspace (no cairo_project.toml); the scorer (fetch.overlay==\"oz\") synthesizes a ROOT cairo_project.toml (caracal prefers it over the sibling Scarb.toml -- verified; `../` crate roots make caracal drop locations, so roots are at/under the manifest dir) plus an `_oz_host` crate built from OZ's OWN test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo, COPIED VERBATIM out of the checkout (no upstream file is modified). caracal compiles the whole graph IN-PROCESS with the bundled 2.20.0 compiler (well within the 420s detect timeout); findings scoped to contract_file via locations[].file."
+      },
+      "source": "FIXED SELECTION RULE: among OZ v0.20.0 governance+security code reachable from OZ's own test_common mock hosts, a file is a clean control for class C iff (1) its source exercises C's detector surface, (2) it handles that surface on the detector's SAFE side (code property per line), and (3) the detector is proven LIVE at the relevant function by a controlled injection. Injection edits are committed at benchmarks/datasets/cairo-curated/probes/oz-overlay-liveness/. | SURFACE unused-return: get_votes (:55-65) makes an external IVotes.get_past_votes dispatcher call whose return is in TAIL position (:65, used); the file has NO statement-position call dropping a dispatcher return. LIVENESS: injecting a statement-position duplicate `get_past_votes(...);` before the tail call makes unused-return FIRE at :65 (proves get_votes analysed; the injection is a dispatcher-return drop, so that is the surface proven). Discarded-return behaviour elsewhere is mixed, stated as observations not a rule: unused-return FIRES on the discarded TraceImpl::push at votes:318/322 but is silent at timelock:659, multisig:427 and quorum_fraction:208. No bad_randomness claim: clause (3) -- the injection proves get_votes, not clock() (:44). CONFIRMATORY, post-hoc (NEG-012 precedent -- NOT pre-registered, NOT independent evidence for the strict gate): the injection scans and the scoring scan were run in this increment, so the claimed slug's silence was OBSERVED. Scored 2026-12-12 (see 2026-12-12_negatives-null-control-v5.json). CLEAN BASIS: OZ's own reference code plus our reading -- weaker than an audit."
+    },
+    {
+      "id": "NEG-020",
+      "kind": "referenced-clean",
+      "overlay_built": true,
+      "surface": ["reentrancy"],
+      "clean_for": ["reentrancy"],
+      "contract_file": "_oz_host/src/security.cairo",
+      "outcome": "TRUE NEGATIVE (silent)",
+      "outcome_note": "the reentrancy family (reentrancy/reentrancy-events/reentrancy-benign/read-only-reentrancy) is SILENT at _oz_host/src/security.cairo (v5; scoped to the copied ReentrancyMock/Initializable/Pausable/Attacker file) -> CLEAN for reentrancy. Outside the claim: felt252-unsafe-arithmetic on felt252 add/sub in count(:99), count_local_recursive(:117), count_external_recursive(:130) -> credited_outside_claim (arithmetic already controlled). SCOPE: this is ONE specificity control (one safe contract where the family does not over-fire), NOT evidence of a low reentrancy FP rate -- the family fires at many other overlay sites (reentrancy 4 files, reentrancy-benign 6, reentrancy-events 9), none assessed, so the OZ-wide reentrancy FP rate is UNKNOWN.",
+      "fetch": {
+        "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+        "commit": "7756fd1de2b4ebd239fa6e372d75535cea02e5e5",
+        "path": ".",
+        "overlay": "oz",
+        "license": "MIT (OpenZeppelin Contracts for Cairo; tag v0.20.0 == commit 7756fd1, verified via `git ls-remote --tags`). NOT vendored; fetched at the pinned commit into the gitignored cache. OZ ships a Scarb workspace (no cairo_project.toml); the scorer (fetch.overlay==\"oz\") synthesizes a ROOT cairo_project.toml (caracal prefers it over the sibling Scarb.toml -- verified; `../` crate roots make caracal drop locations, so roots are at/under the manifest dir) plus an `_oz_host` crate built from OZ's OWN test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo, COPIED VERBATIM out of the checkout (no upstream file is modified). caracal compiles the whole graph IN-PROCESS with the bundled 2.20.0 compiler (well within the 420s detect timeout); findings scoped to contract_file via locations[].file."
+      },
+      "source": "FIXED SELECTION RULE: among OZ v0.20.0 governance+security code reachable from OZ's own test_common mock hosts, a file is a clean control for class C iff (1) its source exercises C's detector surface, (2) it handles that surface on the detector's SAFE side (code property per line), and (3) the detector is proven LIVE at the relevant function by a controlled injection. Injection edits are committed at benchmarks/datasets/cairo-curated/probes/oz-overlay-liveness/. | SURFACE reentrancy family: ReentrancyMock.count_and_call (a #[starknet::contract] HOST with a DIRECT `counter`) makes an external IAttacker.call_sender call. The direct `counter` is read+written BEFORE the external call; the reentrancy_guard.end() call writes AFTER the external call but is a ComponentState substorage write that goes unflagged. LIVENESS: reordering count_and_call so the counter write happens AFTER the call makes reentrancy-benign (a mapped reentrancy slug) FIRE at :139-140, so the family is live on this contract's direct storage. CONFIRMATORY, post-hoc (NEG-012 precedent -- NOT pre-registered, NOT independent evidence for the strict gate): the injection scans and the scoring scan were run in this increment, so the claimed slug's silence was OBSERVED. Scored 2026-12-12 (see 2026-12-12_negatives-null-control-v5.json). CLEAN BASIS: OZ's own reference code plus our reading -- weaker than an audit."
+    },
+    {
+      "id": "NEG-021",
+      "kind": "referenced-clean",
+      "overlay_built": true,
+      "surface": ["unchecked_return"],
+      "clean_for": ["unchecked_return"],
+      "contract_file": "packages/governance/src/governor/extensions/governor_timelock_execution.cairo",
+      "outcome": "FALSE POSITIVE",
+      "outcome_note": "unused-return FIRES at governor_timelock_execution.cairo:105 -- finding message: 'Return value unused for the function call to ...OperationStatePartialEq::eq (4th occurrence)'. :105 is `let is_timelock_operation_done = operation_state == OperationState::Done;`, whose bool IS used in the following if/else-if; the detector over-fires on the enum `==` (PartialEq::eq) comparison, crediting its used result as unused. FALSE POSITIVE for unchecked_return -- the unchecked_return analogue of the NEG-013/014/015 over-fires; recorded as an FP control, not an omission. Outside the claim it also fires reentrancy (:101, the get_operation_state external call) and reentrancy-events -> credited_outside_claim.",
+      "fetch": {
+        "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+        "commit": "7756fd1de2b4ebd239fa6e372d75535cea02e5e5",
+        "path": ".",
+        "overlay": "oz",
+        "license": "MIT (OpenZeppelin Contracts for Cairo; tag v0.20.0 == commit 7756fd1, verified via `git ls-remote --tags`). NOT vendored; fetched at the pinned commit into the gitignored cache. OZ ships a Scarb workspace (no cairo_project.toml); the scorer (fetch.overlay==\"oz\") synthesizes a ROOT cairo_project.toml (caracal prefers it over the sibling Scarb.toml -- verified; `../` crate roots make caracal drop locations, so roots are at/under the manifest dir) plus an `_oz_host` crate built from OZ's OWN test_common/src/mocks/{votes,governor,timelock,multisig,security}.cairo, COPIED VERBATIM out of the checkout (no upstream file is modified). caracal compiles the whole graph IN-PROCESS with the bundled 2.20.0 compiler (well within the 420s detect timeout); findings scoped to contract_file via locations[].file."
+      },
+      "source": "FIXED SELECTION RULE: among OZ v0.20.0 governance+security code reachable from OZ's own test_common mock hosts, a file is a clean control for class C iff (1) its source exercises C's detector surface, (2) it handles that surface on the detector's SAFE side (code property per line), and (3) the detector is proven LIVE at the relevant function by a controlled injection. Injection edits are committed at benchmarks/datasets/cairo-curated/probes/oz-overlay-liveness/. | SURFACE unused-return: the component's functions make external dispatcher calls (get_min_delay, hash_operation_batch, get_operation_state) and caracal fires unused-return on NONE of them -- only on the OperationState `==` at :105 -- which is consistent with every dispatcher return being used; the state() getter compares an OperationState enum (:103-105). By the rule this file is a clean candidate for unchecked_return. SAME fetch/overlay as NEG-016..020. CONFIRMATORY, post-hoc (NEG-012 precedent -- NOT pre-registered, NOT independent evidence for the strict gate): the injection scans and the scoring scan were run in this increment, so the claimed slug's silence was OBSERVED. Scored 2026-12-12 (see 2026-12-12_negatives-null-control-v5.json). CLEAN BASIS: OZ's own reference code plus our reading -- weaker than an audit."
     }
   ]
 }
