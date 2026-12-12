@@ -19,6 +19,15 @@ reproductions of a specific audited contract, and NO recall is published for the
 | CC-018 | smoke/vulnerable/unchecked_transfer_payout.cairo | unchecked_return | AGPL-3.0 (this repo) | yes (verified 2026-12-11, exit 0, `unchecked-transfer` + `unused-return` FIRED at :55) | MIESC (new) | Unchecked return: `payout` debits the caller's credit, then calls `IERC20Dispatcher.transfer` and drops the returned bool — a failed transfer loses the credit silently. Committed TRUE-POSITIVE and firing twin for NEG-010 (clean checked transfer). Minimal vulnerable counterpart of NEG-010 (drops its `assert(ok)` and adds a credit Map + debit + new signature; credit-seeding path elided, credit starts at zero so the live call only passes for amount 0), NOT a one-change twin. Detector condition verified in `src/detectors/unchecked_transfer.rs` + `unused_return.rs` (dispatcher transfer whose bool is dropped). Incidental credited-outside-claim: unchecked-zero-owner at :41. |
 | CC-019 | smoke/vulnerable/block_randomness_lottery.cairo | bad_randomness | AGPL-3.0 (this repo) | yes (verified 2026-12-11, exit 0, `block-values-for-randomness` FIRED at :39, sole detector) | MIESC (new) | Bad randomness: `draw` derives the winning ticket from `pedersen(block_timestamp, block_number)` — sequencer-controlled, predictable. Committed TRUE-POSITIVE and self-contained firing twin for NEG-008 (clean timestamp deadline); same mechanism as the independent hit CC-006. Detector condition verified in `src/detectors/block_values_for_randomness.rs` (block-value source → hash/modulo sink with taint). No credited-outside-claim. |
 
+**Pre-registration + post-scan edits (CC-017/018/019).** The three `.cairo` sources and their labels
+(class + `expected_detector` + `expected_location`, no `outcome`) were committed BEFORE the scoring scan;
+`outcome`/`firing_location_verified` were filled from `detected_findings` after it, in a separate commit.
+After the scan the three source **headers were reworded (comments only)** to drop over-stated wording;
+the files were re-scanned and produced **identical findings at identical lines**, so the recorded
+outcomes are unchanged. Prior-knowledge disclosure: the reentrancy shape was known to fire from an
+earlier scratchpad probe and NEG-009's silent result; unchecked-transfer from NEG-009's incidental
+finding; block-values-for-randomness from the independent hit CC-006.
+
 ## v0.1 ported (tier: ported — code edited by us; counted separately, NOT in independent recall)
 
 External, independently-authored vulnerable contracts ported Cairo 2.0.1 → 2.20. The bug and the

@@ -316,9 +316,11 @@ was viewed in the feasibility probe) and is component-located, so file-scoping w
 
 ## Update 2026-12-11 — committed TP firing twins landed (detector-boundary control, NOT independence)
 
-The hand-written-host route was taken for the **detector-boundary** side of these three classes (not
-the independence side). Three new `smoke` hosts were pre-registered (class + expected_detector + site
-committed BEFORE the scan) and then scanned with the local caracal 0.3.0, each verified from
+Hand-written true-positive hosts were added for the **detector-boundary** side of these three classes
+(this is the firing-twin route, distinct from the independence route discussed above, which embeds a
+third-party component and was not attempted here). Three new `smoke` hosts were pre-registered (class +
+expected_detector + site committed BEFORE the scan) and then scanned with the local caracal 0.3.0,
+each verified from
 `detected_findings` at the pre-registered site (`benchmarks/results/cairo-curated/2026-12-11_smoke-tp-boundary.json`):
 
 - **CC-017** `reentrant_withdraw.cairo` → `reentrancy` FIRED at :53+:55 (twin of NEG-009).
@@ -341,9 +343,11 @@ model). **Two numbers, kept separate:**
    referenced-clean, needing the file-scoping rule settled) or the onchain tier — was **NOT attempted in
    this increment**; the feasibility section above records why neither corpus yields an unseen clean host
    today.
-2. **Detector-boundary control (constructed): closed for all 3.** Independently of the gate, the detector
-   is now proven live and specific for reentrancy, unchecked_return and bad_randomness via a committed
-   TP/TN pair, verified against real output. What is new per class: reentrancy gets its FIRST committed
+2. **Detector-boundary control (constructed): closed for all 3.** Independently of the gate, each
+   detector now has a committed TP/TN pair for reentrancy, unchecked_return and bad_randomness: it FIRES
+   on the vulnerable counterpart and is SILENT on the one constructed clean twin, verified against real
+   output (a sensitivity + single clean-point check, NOT general specificity — the reentrancy family
+   still credits its class incidentally on unrelated contracts). What is new per class: reentrancy gets its FIRST committed
    TP (previously only an uncommitted scratchpad probe); unchecked_return gets a DEDICATED TP (previously
    only NEG-009's incidental finding); bad_randomness's TP is REDUNDANT with the independent hit CC-006
    (added as a self-contained offline twin).
