@@ -448,7 +448,9 @@ def test_build_oz_overlay_fails_loudly_on_missing_mock(tmp_path):
 
 def test_build_oz_overlay_refuses_to_clobber_upstream_cairo_project(tmp_path):
     dest = _fake_oz_checkout(tmp_path)
-    (dest / "cairo_project.toml").write_text("[crate_roots]\nsomething = 'x'\n")  # unexpected upstream
+    (dest / "cairo_project.toml").write_text(
+        "[crate_roots]\nsomething = 'x'\n"
+    )  # unexpected upstream
     target, err = ev._build_oz_overlay(dest)
     assert target is None and "overwrite" in err
 
@@ -456,10 +458,14 @@ def test_build_oz_overlay_refuses_to_clobber_upstream_cairo_project(tmp_path):
 def test_scope_findings_handles_packages_path_format():
     # locations[].file as caracal renders them for the overlay: <crate_root>/<within-crate path>.
     findings = [
-        {"detector": "block-values-for-randomness",
-         "locations": [{"file": "packages/governance/src/votes/votes.cairo", "line": 1}]},
-        {"detector": "unused-return",
-         "locations": [{"file": "packages/governance/src/multisig/multisig.cairo", "line": 2}]},
+        {
+            "detector": "block-values-for-randomness",
+            "locations": [{"file": "packages/governance/src/votes/votes.cairo", "line": 1}],
+        },
+        {
+            "detector": "unused-return",
+            "locations": [{"file": "packages/governance/src/multisig/multisig.cairo", "line": 2}],
+        },
     ]
     scoped = ev._scope_findings(findings, "packages/governance/src/votes/votes.cairo")
     assert [f["detector"] for f in scoped] == ["block-values-for-randomness"]
@@ -476,8 +482,10 @@ def test_scan_negatives_overlay_compiles_once_and_records_projectwide(monkeypatc
     (root / "packages/governance/src/multisig").mkdir(parents=True)
     (root / "packages/governance/src/multisig/multisig.cairo").write_text("// m\n")
     all_findings = [
-        {"detector": "block-values-for-randomness",
-         "locations": [{"file": "packages/governance/src/multisig/multisig.cairo", "line": 9}]},
+        {
+            "detector": "block-values-for-randomness",
+            "locations": [{"file": "packages/governance/src/multisig/multisig.cairo", "line": 9}],
+        },
     ]
     calls = {"n": 0}
 
@@ -488,12 +496,22 @@ def test_scan_negatives_overlay_compiles_once_and_records_projectwide(monkeypatc
     monkeypatch.setattr(ev, "resolve_target", lambda neg: (root, None))
     monkeypatch.setattr(ev, "detect", _detect)
     negs = [
-        {"id": "NEG-A", "kind": "referenced-clean", "overlay_built": True,
-         "surface": ["bad_randomness"], "clean_for": ["bad_randomness"],
-         "contract_file": "packages/governance/src/votes/votes.cairo"},
-        {"id": "NEG-B", "kind": "referenced-clean", "overlay_built": True,
-         "surface": ["bad_randomness"], "clean_for": ["bad_randomness"],
-         "contract_file": "packages/governance/src/multisig/multisig.cairo"},
+        {
+            "id": "NEG-A",
+            "kind": "referenced-clean",
+            "overlay_built": True,
+            "surface": ["bad_randomness"],
+            "clean_for": ["bad_randomness"],
+            "contract_file": "packages/governance/src/votes/votes.cairo",
+        },
+        {
+            "id": "NEG-B",
+            "kind": "referenced-clean",
+            "overlay_built": True,
+            "surface": ["bad_randomness"],
+            "clean_for": ["bad_randomness"],
+            "contract_file": "packages/governance/src/multisig/multisig.cairo",
+        },
     ]
     slug_class = {"block-values-for-randomness": "bad_randomness"}
     rows = ev.scan_negatives("caracal", negs, slug_class)
@@ -527,8 +545,12 @@ def test_resolve_target_overlay_branch_builds_overlay(monkeypatch, tmp_path):
     monkeypatch.setattr(ev.subprocess, "run", lambda *a, **k: _P(commit + "\n"))
     neg = {
         "id": "NEG-OZ",
-        "fetch": {"repo": "https://github.com/OpenZeppelin/cairo-contracts",
-                  "commit": commit, "path": ".", "overlay": "oz"},
+        "fetch": {
+            "repo": "https://github.com/OpenZeppelin/cairo-contracts",
+            "commit": commit,
+            "path": ".",
+            "overlay": "oz",
+        },
     }
     target, err = ev.resolve_target(neg)
     assert err is None and target == dest
@@ -538,10 +560,23 @@ def test_resolve_target_overlay_branch_builds_overlay(monkeypatch, tmp_path):
 
 def test_negatives_null_control_reports_gate_with_and_without_overlay():
     rows = [
-        {"id": "NEG-S", "status": "scanned", "kind": "referenced-clean",
-         "surface": ["arithmetic"], "clean_for": ["arithmetic"], "detected_classes": []},
-        {"id": "NEG-O", "status": "scanned", "kind": "referenced-clean", "overlay_built": True,
-         "surface": ["bad_randomness"], "clean_for": ["bad_randomness"], "detected_classes": []},
+        {
+            "id": "NEG-S",
+            "status": "scanned",
+            "kind": "referenced-clean",
+            "surface": ["arithmetic"],
+            "clean_for": ["arithmetic"],
+            "detected_classes": [],
+        },
+        {
+            "id": "NEG-O",
+            "status": "scanned",
+            "kind": "referenced-clean",
+            "overlay_built": True,
+            "surface": ["bad_randomness"],
+            "clean_for": ["bad_randomness"],
+            "detected_classes": [],
+        },
     ]
     mapped = ["arithmetic", "bad_randomness", "reentrancy"]
     out = ev.negatives_null_control(rows, mapped, mapped)
