@@ -622,18 +622,21 @@ class AuditReportGenerator:
 
         # Basic remediation description
         if finding.remediation:
-            sections.append(f"""
+            sections.append(
+                f"""
             <div class="finding-section">
                 <h4>Remediation</h4>
                 <p>{self._escape_html(finding.remediation)}</p>
             </div>
-            """)
+            """
+            )
 
         # Generated code fix (if available)
         fixed_code = finding.evidence.get("fixed_code")
         if fixed_code:
             escaped_code = self._escape_html(fixed_code)
-            sections.append(f"""
+            sections.append(
+                f"""
             <div class="finding-section remediation-code">
                 <h4>Suggested Fix</h4>
                 <div class="code-block" style="background: #f0fdf4; border: 1px solid #16a34a;">
@@ -641,28 +644,33 @@ class AuditReportGenerator:
                     <pre>{escaped_code}</pre>
                 </div>
             </div>
-            """)
+            """
+            )
 
         # Fix explanation (if available)
         fix_explanation = finding.evidence.get("fix_explanation")
         if fix_explanation:
-            sections.append(f"""
+            sections.append(
+                f"""
             <div class="finding-section">
                 <h4>Why This Fixes The Issue</h4>
                 <p>{self._escape_html(fix_explanation)}</p>
             </div>
-            """)
+            """
+            )
 
         # Suggested tests (if available)
         test_suggestions = finding.evidence.get("test_suggestions")
         if test_suggestions and isinstance(test_suggestions, list):
             tests_html = "".join(f"<li>{self._escape_html(t)}</li>" for t in test_suggestions[:5])
-            sections.append(f"""
+            sections.append(
+                f"""
             <div class="finding-section">
                 <h4>Suggested Tests</h4>
                 <ul>{tests_html}</ul>
             </div>
-            """)
+            """
+            )
 
         return "".join(sections)
 

@@ -89,7 +89,8 @@ def test_interface_call_resolves_to_the_concrete_contract(tmp_path):
 
 def test_state_variables_and_parameters_typed_as_a_contract_count(tmp_path):
     (tmp_path / "Vault.sol").write_text(VAULT)
-    (tmp_path / "Router.sol").write_text("""contract Router {
+    (tmp_path / "Router.sol").write_text(
+        """contract Router {
     IVault public immutable vault;
     uint256 total;
     function f(Vault other, uint256 x) external {
@@ -97,7 +98,8 @@ def test_state_variables_and_parameters_typed_as_a_contract_count(tmp_path):
         other.deposit();
         total.max(x);
     }
-}""")
+}"""
+    )
     graph = _graph(tmp_path, "Vault.sol", "Router.sol")
     assert graph.calls == {("Router", "Vault"): {"withdraw", "deposit"}}
 

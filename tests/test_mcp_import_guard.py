@@ -13,14 +13,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PROBE = textwrap.dedent("""
+PROBE = textwrap.dedent(
+    """
     import importlib, sys
     sys.path.insert(0, {root!r})
     {prelude}
     mod = importlib.import_module("miesc.mcp_server")
     print("FASTMCP", mod.FastMCP is not None)
     print("ERROR", mod._MCP_IMPORT_ERROR)
-    """)
+    """
+)
 
 
 def _run(prelude: str, pythonpath: str = "") -> str:

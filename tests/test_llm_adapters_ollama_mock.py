@@ -63,7 +63,8 @@ class TestPeculiarAdapterDeeper:
 
     def test_analyze_valid_contract(self, adapter, tmp_path):
         c = tmp_path / "C.sol"
-        c.write_text("""
+        c.write_text(
+            """
         pragma solidity ^0.8.0;
         contract Vault {
             mapping(address => uint256) public balances;
@@ -73,14 +74,16 @@ class TestPeculiarAdapterDeeper:
                 balances[msg.sender] -= amount;
             }
         }
-        """)
+        """
+        )
         result = adapter.analyze(str(c))
         assert isinstance(result, dict)
         assert "findings" in result
 
     def test_analyze_with_reentrancy_pattern(self, adapter, tmp_path):
         c = tmp_path / "Vuln.sol"
-        c.write_text("""
+        c.write_text(
+            """
         pragma solidity ^0.8.0;
         contract Vuln {
             mapping(address => uint256) bal;
@@ -90,7 +93,8 @@ class TestPeculiarAdapterDeeper:
                 bal[msg.sender] = 0;
             }
         }
-        """)
+        """
+        )
         result = adapter.analyze(str(c))
         assert isinstance(result, dict)
         findings = result.get("findings", [])

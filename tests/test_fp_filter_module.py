@@ -520,10 +520,12 @@ class TestFalsePositiveFilter:
             }
         ]
 
-        code_contexts = {"Safe.sol": """
+        code_contexts = {
+            "Safe.sol": """
             import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
             contract Safe is ReentrancyGuard {}
-            """}
+            """
+        }
 
         filtered, removed, stats = fp_filter.filter_findings(findings, code_contexts)
 
