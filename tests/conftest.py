@@ -48,6 +48,45 @@ def _neutralize_resolc_unless_live(request, monkeypatch):
     yield
 
 
+@pytest.fixture
+def polkavm_adapter_loader(monkeypatch):
+    """Exercise real adapter loading with only the registered PolkaVM adapters."""
+    from miesc.cli import utils
+
+    names = ("polkavm_diff", "polkavm_resolc")
+    monkeypatch.setattr(utils, "ADAPTER_MAP", {name: utils.ADAPTER_MAP[name] for name in names})
+    monkeypatch.setattr(utils.AdapterLoader, "_adapters", {})
+    monkeypatch.setattr(utils.AdapterLoader, "_loaded", False)
+    return utils.AdapterLoader
+
+
+@pytest.fixture
+def offline_scan(monkeypatch):
+    """Run the built-in PolkaVM analyzer with external execution and probes stubbed."""
+    from importlib import import_module
+
+    from miesc.adapters.polkavm_diff_adapter import PolkaVMDiffAdapter
+    from miesc.core.tool_protocol import ToolStatus
+
+    scan_module = import_module("miesc.cli.commands.scan")
+
+    def run_tool(tool, contract, timeout, **kwargs):
+        if tool == "polkavm_diff":
+            return PolkaVMDiffAdapter().analyze(contract, timeout=timeout, **kwargs)
+        return {
+            "tool": tool,
+            "contract": contract,
+            "status": "skipped",
+            "reason": ToolStatus.NOT_INSTALLED.value,
+            "findings": [],
+            "execution_time": 0.0,
+        }
+
+    monkeypatch.setattr(scan_module, "run_tool", run_tool)
+    monkeypatch.setattr(scan_module, "_preflight_syntax_check", lambda contract, quiet: None)
+    monkeypatch.setattr(scan_module, "build_provenance", lambda *args, **kwargs: {})
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _prewarm_tool_discovery_singleton():
     """Populate the global tool-discovery singleton once, before any test runs.

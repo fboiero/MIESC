@@ -290,10 +290,8 @@ def test_registered_in_adapter_map_and_tools():
         assert evm_only not in POLKAVM_TOOLS
 
 
-def test_adapter_loader_resolves():
-    from miesc.cli.utils import AdapterLoader
-
-    adapter = AdapterLoader.get_adapter("polkavm_resolc")
+def test_adapter_loader_resolves(polkavm_adapter_loader):
+    adapter = polkavm_adapter_loader.get_adapter("polkavm_resolc")
     assert type(adapter).__name__ == "PolkaVMResolcAdapter"
 
 
@@ -306,7 +304,7 @@ def test_not_in_layers_so_evm_path_never_routes_it():
         assert "polkavm_resolc" not in layer.get("tools", [])
 
 
-def test_cli_without_target_does_not_route_polkavm_resolc(tmp_path):
+def test_cli_without_target_does_not_route_polkavm_resolc(tmp_path, offline_scan):
     from click.testing import CliRunner
 
     from miesc.cli.commands.scan import scan
@@ -320,6 +318,7 @@ def test_cli_without_target_does_not_route_polkavm_resolc(tmp_path):
     data = json.loads(out.read_text())
     # the default EVM path must not pull in the compile-level PolkaVM adapter
     assert "polkavm_resolc" not in data["tools"]
+    assert "polkavm_resolc" not in {result["tool"] for result in data["results"]}
 
 
 # --------------------------------------------------------------------------- #

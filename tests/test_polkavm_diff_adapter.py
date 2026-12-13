@@ -245,17 +245,15 @@ def test_registered_in_adapter_map_and_tools():
         assert evm_only not in POLKAVM_TOOLS
 
 
-def test_adapter_loader_resolves():
-    from miesc.cli.utils import AdapterLoader
-
-    adapter = AdapterLoader.get_adapter("polkavm_diff")
+def test_adapter_loader_resolves(polkavm_adapter_loader):
+    adapter = polkavm_adapter_loader.get_adapter("polkavm_diff")
     assert type(adapter).__name__ == "PolkaVMDiffAdapter"
 
 
 # --------------------------------------------------------------------------- #
 # CLI routing (end-to-end, built-in tool only — robust without slither/aderyn)
 # --------------------------------------------------------------------------- #
-def test_cli_target_polkavm_routes_and_skips_evm(tmp_path):
+def test_cli_target_polkavm_routes_and_skips_evm(tmp_path, offline_scan):
     from miesc.cli.commands.scan import scan
 
     out = tmp_path / "pvm.json"
@@ -276,11 +274,13 @@ def test_cli_target_polkavm_routes_and_skips_evm(tmp_path):
     # the PolkaVM layer fired its check
     assert any(f["type"] == "polkavm-unlimited-gas-call" for f in data["findings"])
     # no EVM bytecode/symbolic tool was routed
+    routed_tools = {result["tool"] for result in data["results"]}
     for evm_only in ("mythril", "manticore", "echidna"):
         assert evm_only not in data["tools"]
+        assert evm_only not in routed_tools
 
 
-def test_cli_without_target_does_not_route_polkavm(tmp_path):
+def test_cli_without_target_does_not_route_polkavm(tmp_path, offline_scan):
     from miesc.cli.commands.scan import scan
 
     out = tmp_path / "evm.json"
@@ -292,6 +292,7 @@ def test_cli_without_target_does_not_route_polkavm(tmp_path):
     data = json.loads(out.read_text())
     # default EVM path must not pull in the PolkaVM adapter
     assert "polkavm_diff" not in data["tools"]
+    assert "polkavm_diff" not in {result["tool"] for result in data["results"]}
 
 
 # --------------------------------------------------------------------------- #
