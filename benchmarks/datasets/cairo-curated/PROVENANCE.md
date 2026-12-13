@@ -412,6 +412,59 @@ aggregate count (21 findings / 4 files) with no detector→file mapping; the fir
 check surfaced `unused-return` at `governor_timelock_execution.cairo:105`, which is exactly NEG-021.
 Clean basis throughout: OZ's own reference components/mocks plus our reading — weaker than an audit.
 
+### v0.4 pre-registration eligibility — the OZ null — 2026-12-12
+
+We asked whether the v0.3 overlay controls could be upgraded from **confirmatory** to
+**pre-registered** — the one change that could move the STRICT gate view for `bad_randomness`,
+`reentrancy`, `unchecked_return`. The answer, with reproducible evidence, is **no — not from OZ
+v0.20.0.** No labels, scores, or existing artifacts change; this records a corpus limit.
+
+**Why it is blocked.** Genuine pre-registration commits a silence prediction BEFORE the code is
+analysed. The v5 scoring scan compiled the WHOLE OZ graph in-process (project-wide), so every file
+embedded by a scanned host already appears in that finding set at FILE level and can only be scored
+confirmatorily. (Scope caveat: the scorer analyses only the component functions a host actually calls
+— line 65 of `cairo_curated_eval.py` — so an unseen surface *site* could in principle hide inside an
+otherwise-embedded file. This null is bounded at FILE granularity, the same level NEG-016..021 are
+scoped.) The only files still pre-registrable at that granularity are those NO scanned host embeds or
+includes — the genuinely *unseen* remainder.
+
+**The decisive surface check.** A clean control is only meaningful on the detector's RISK SURFACE; a
+contract that never touches the surface is irrelevant to the detector, not a controlled negative
+(vacuity, not specificity). Each mapped detector requires one of two primitives: `bad_randomness`
+needs a block getter (`get_block_*` / `get_execution_info`); `unchecked_return` (`unused-return` /
+`unchecked-transfer`) and the `reentrancy` family each need an external/dispatcher call. Enumerating
+the pinned checkout (`7756fd1`) multiline-safely — `component!()` macro args wrap, and a single-line
+`component!(path:` regex silently undercounts, the trap that first misled this analysis — gives: 29
+library components, **25 embedded** by a scanned host (the 5 scored mocks + the 6 presets; the
+governor mock alone directly wires all five governor extensions via `path:` entries), and **4
+unseen library components**: `ERC2981Component`, `ERC721ReceiverComponent`,
+`ERC1155ReceiverComponent`, `ERC721EnumerableComponent`. A mock host can itself be a control (NEG-020
+is the `ReentrancyMock`), so the **14 `test_common` mock hosts outside the scored set** are checked
+too — `test_common` is not a crate root, so their own contract code was never compiled and is also
+unseen. All 4 unseen components and all 14 unseen mock hosts have **no block getter and no external
+call**, so none exercises any mapped surface. Every surface-exercising file is embedded by a scanned
+host.
+
+Reproducible at `probes/oz-prereg-eligibility/enumerate.py` (read-only; exits non-zero if a future OZ
+bump ever adds an unseen component or mock host that does touch a surface, i.e. if this null is
+falsified).
+
+**On the strict predicate.** The scorer splits strict vs. inclusive with `independent_strict =
+[r for r in independent if not r.get("overlay_built")]`. Two written rationales for excluding the
+overlay rows exist, and they are not identical: the scorer's CODE comment calls them "still
+independent (component + host are both upstream, unmodified), but reached through extra machinery",
+reported both ways "so the pre-existing strict picture stays visible"; the v0.3 prose above calls
+them CONFIRMATORY (observed, not committed-before-scan). Whether a genuinely pre-registered overlay
+row should ever count toward strict — and whether that would need a NAMED definition change (e.g. a
+`pre_registered` field + a test) rather than today's `overlay_built` line — is **Fernando's call**,
+not asserted here. It is moot for this increment: no pre-registrable target exists.
+
+**Bottom line.** The STRICT gate for these three classes stays open, now documented as a **corpus
+limit** (OZ v0.20.0 offers no on-surface unseen code), not a detector result. Pre-registering clean
+controls from a *different* independent source remains open but currently unsupplied — see the
+porting roadmap below (onchain tier toolchain-blocked; other surveyed sources are over-fires or
+non-portable write-ups).
+
 ## Pending tiers — porting roadmap (P1 + native-2x DONE above; onchain still empty)
 
 | source | finding (verified 2026-12-10) | target tier | status |
