@@ -81,11 +81,13 @@ class CustomResponseOrchestrator:
 
 
 def test_llm_orchestrator_provider_returns_reasoning_result_from_json():
-    orchestrator = FakeOrchestrator("""
+    orchestrator = FakeOrchestrator(
+        """
         ```json
         {"invariants": [{"statement": "totalAssets covers totalSupply"}]}
         ```
-        """)
+        """
+    )
     provider = LLMOrchestratorReasoningProvider(
         orchestrator,
         route=ReasoningProviderRoute(
@@ -178,14 +180,16 @@ def test_llm_orchestrator_provider_parses_embedded_json_object():
 
 def test_llm_orchestrator_provider_uses_later_parseable_fenced_json():
     provider = LLMOrchestratorReasoningProvider(
-        FakeOrchestrator("""
+        FakeOrchestrator(
+            """
             ```solidity
             contract NotJson {}
             ```
             ```json
             {"invariants": [{"id": "later_json"}]}
             ```
-            """),
+            """
+        ),
         route=ReasoningProviderRoute(
             backend_key="local:test-agent",
             provider_kind="local",
@@ -314,7 +318,8 @@ def test_local_heuristic_provider_extracts_replaceable_invariants():
     provider = LocalHeuristicReasoningProvider()
     agent = InvariantExtractionAgent(provider)
 
-    invariants = agent.extract("""
+    invariants = agent.extract(
+        """
         contract Vault {
             uint256 public totalSupply;
             uint256 public totalAssets;
@@ -324,7 +329,8 @@ def test_local_heuristic_provider_extracts_replaceable_invariants():
             function deposit(uint256 amount) external {}
             function mint(uint256 amount) external onlyOwner {}
         }
-        """)
+        """
+    )
 
     categories = {candidate.category.value for candidate in invariants}
     assert "accounting" in categories
@@ -363,7 +369,8 @@ def test_local_heuristic_provider_synthesizes_oracle_manipulation_sequence():
     provider = LocalHeuristicReasoningProvider()
     agent = SequenceOracleAgent(provider)
 
-    plans = agent.synthesize("""
+    plans = agent.synthesize(
+        """
         contract LendingPool {
             function getReserves() public view returns (uint256) {}
             function swap(uint256 amount) external {}
@@ -371,7 +378,8 @@ def test_local_heuristic_provider_synthesizes_oracle_manipulation_sequence():
             function liquidate(address user, uint256 repay) external {}
             function price() public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     assert any("oracle_manipulation" in plan.vulnerability_types for plan in plans)
     oracle_plan = next(plan for plan in plans if "oracle_manipulation" in plan.vulnerability_types)
@@ -463,7 +471,8 @@ def test_local_heuristic_provider_synthesizes_oracle_semantic_graph_gate():
     provider = LocalHeuristicReasoningProvider()
     agent = SemanticGraphGateAgent(provider)
 
-    gates = agent.build_gate("""
+    gates = agent.build_gate(
+        """
         contract LendingPool {
             function price() public view returns (uint256) {}
             function getReserves() public view returns (uint256) {}
@@ -471,7 +480,8 @@ def test_local_heuristic_provider_synthesizes_oracle_semantic_graph_gate():
             function borrow(uint256 amount) external {}
             function liquidate(address user, uint256 repay) external {}
         }
-        """)
+        """
+    )
 
     gate = next(gate for gate in gates if "oracle_manipulation" in gate.target_vulnerability_types)
     assert gate.edges[0].relation == "reads"
@@ -558,7 +568,8 @@ def test_local_heuristic_provider_synthesizes_oracle_snapshot_fuzzing_plan():
     provider = LocalHeuristicReasoningProvider()
     agent = SnapshotFuzzingAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract LendingPool {
             function price() public view returns (uint256) {}
             function getReserves() public view returns (uint256) {}
@@ -566,7 +577,8 @@ def test_local_heuristic_provider_synthesizes_oracle_snapshot_fuzzing_plan():
             function borrow(uint256 amount) external {}
             function liquidate(address user, uint256 repay) external {}
         }
-        """)
+        """
+    )
 
     plan = next(plan for plan in plans if "oracle_manipulation" in plan.target_vulnerability_types)
     assert plan.seeds[0].id == "seed_after_price_move"
@@ -578,14 +590,16 @@ def test_local_heuristic_provider_synthesizes_liquidation_snapshot_fuzzing_plan(
     provider = LocalHeuristicReasoningProvider()
     agent = SnapshotFuzzingAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract Liquidator {
             uint256 public collateral;
             function borrow(uint256 amount) external {}
             function liquidate(address user, uint256 repay) external {}
             function health(address user) public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     plan = next(
         plan for plan in plans if "liquidation_edge_case" in plan.target_vulnerability_types
@@ -615,7 +629,8 @@ def test_local_heuristic_provider_synthesizes_oracle_economic_attack_plan():
     provider = LocalHeuristicReasoningProvider()
     agent = EconomicAttackSimulationAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract LendingPool {
             function price() public view returns (uint256) {}
             function getReserves() public view returns (uint256) {}
@@ -623,7 +638,8 @@ def test_local_heuristic_provider_synthesizes_oracle_economic_attack_plan():
             function borrow(uint256 amount) external {}
             function liquidate(address user, uint256 repay) external {}
         }
-        """)
+        """
+    )
 
     plan = next(plan for plan in plans if "oracle_manipulation" in plan.target_vulnerability_types)
     assert plan.capital_requirements[0].source == "flash_loan"
@@ -678,7 +694,8 @@ def test_local_heuristic_provider_synthesizes_share_inflation_economic_attack_pl
     provider = LocalHeuristicReasoningProvider()
     agent = EconomicAttackSimulationAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract Vault {
             uint256 public totalSupply;
             uint256 public totalAssets;
@@ -686,7 +703,8 @@ def test_local_heuristic_provider_synthesizes_share_inflation_economic_attack_pl
             function deposit(uint256 assets) external {}
             function previewDeposit(uint256 assets) public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     plan = next(
         plan for plan in plans if "share_price_inflation" in plan.target_vulnerability_types
@@ -701,14 +719,16 @@ def test_local_heuristic_provider_synthesizes_liquidation_economic_attack_plan()
     provider = LocalHeuristicReasoningProvider()
     agent = EconomicAttackSimulationAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract Liquidator {
             uint256 public collateral;
             function borrow(uint256 amount) external {}
             function liquidate(address user, uint256 repay) external {}
             function health(address user) public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     plan = next(
         plan for plan in plans if "liquidation_edge_case" in plan.target_vulnerability_types
@@ -739,7 +759,8 @@ def test_local_heuristic_provider_synthesizes_split_merge_differential_plan():
     provider = LocalHeuristicReasoningProvider()
     agent = MetamorphicDiffTestingAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract Vault {
             uint256 public totalSupply;
             uint256 public totalAssets;
@@ -747,7 +768,8 @@ def test_local_heuristic_provider_synthesizes_split_merge_differential_plan():
             function withdraw(uint256 assets) external {}
             function convertToShares(uint256 assets) public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     plan = next(
         plan for plan in plans if "share_price_inflation" in plan.target_vulnerability_types
@@ -795,7 +817,8 @@ def test_local_heuristic_provider_synthesizes_borrow_repay_differential_plan():
     provider = LocalHeuristicReasoningProvider()
     agent = MetamorphicDiffTestingAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract LendingPool {
             function borrow(uint256 amount) external {}
             function repay(uint256 amount) external {}
@@ -803,7 +826,8 @@ def test_local_heuristic_provider_synthesizes_borrow_repay_differential_plan():
             function collateral(address user) public view returns (uint256) {}
             function health(address user) public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     plan = next(
         plan for plan in plans if "debt_accounting_drift" in plan.target_vulnerability_types
@@ -818,13 +842,15 @@ def test_local_heuristic_provider_synthesizes_transfer_commutativity_differentia
     provider = LocalHeuristicReasoningProvider()
     agent = MetamorphicDiffTestingAgent(provider)
 
-    plans = agent.plan("""
+    plans = agent.plan(
+        """
         contract Token {
             function transfer(address to, uint256 amount) external {}
             function balanceOf(address user) public view returns (uint256) {}
             function totalSupply() public view returns (uint256) {}
         }
-        """)
+        """
+    )
 
     plan = next(plan for plan in plans if plan.id == "independent_transfer_commutativity_plan")
     relation = plan.relations[0]

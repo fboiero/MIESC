@@ -1916,7 +1916,8 @@ def test_invariant_extraction_task_carries_dpg_policy():
 
 
 def test_parse_invariant_candidates_accepts_json_string_and_bounds_confidence():
-    candidates = parse_invariant_candidates("""
+    candidates = parse_invariant_candidates(
+        """
         {
           "invariants": [
             {
@@ -1928,7 +1929,8 @@ def test_parse_invariant_candidates_accepts_json_string_and_bounds_confidence():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(candidates) == 1
     assert candidates[0].id.startswith("unlocktime_must_not_increase")
@@ -1953,7 +1955,8 @@ def test_parse_invariant_candidates_rejects_malformed_items():
 
 
 def test_parse_sequence_oracle_plans_accepts_alias_and_bounds_fields():
-    plans = parse_sequence_oracle_plans("""
+    plans = parse_sequence_oracle_plans(
+        """
         {
           "plans": [
             {
@@ -1968,7 +1971,8 @@ def test_parse_sequence_oracle_plans_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("liquidation_path_should_preserve")
@@ -2001,7 +2005,8 @@ def test_parse_sequence_oracle_plans_rejects_incomplete_or_malformed_items():
 
 
 def test_parse_semantic_graph_gates_accepts_alias_and_bounds_fields():
-    gates = parse_semantic_graph_gates("""
+    gates = parse_semantic_graph_gates(
+        """
         {
           "graph_gates": [
             {
@@ -2023,7 +2028,8 @@ def test_parse_semantic_graph_gates_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(gates) == 1
     assert gates[0].id.startswith("focus_reentrancy_path")
@@ -2054,7 +2060,8 @@ def test_parse_semantic_graph_gates_rejects_empty_focus():
 
 
 def test_parse_snapshot_fuzzing_plans_accepts_alias_and_bounds_fields():
-    plans = parse_snapshot_fuzzing_plans("""
+    plans = parse_snapshot_fuzzing_plans(
+        """
         {
           "snapshot_campaigns": [
             {
@@ -2080,7 +2087,8 @@ def test_parse_snapshot_fuzzing_plans_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("hit_liquidation_frontier")
@@ -2113,7 +2121,8 @@ def test_parse_snapshot_fuzzing_plans_rejects_incomplete_items():
 
 
 def test_parse_economic_attack_plans_accepts_alias_and_bounds_fields():
-    plans = parse_economic_attack_plans("""
+    plans = parse_economic_attack_plans(
+        """
         {
           "economic_simulation_plans": [
             {
@@ -2131,7 +2140,8 @@ def test_parse_economic_attack_plans_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("check_liquidation_profitability")
@@ -2166,7 +2176,8 @@ def test_parse_economic_attack_plans_rejects_incomplete_items():
 
 
 def test_parse_differential_test_plans_accepts_alias_and_bounds_fields():
-    plans = parse_differential_test_plans("""
+    plans = parse_differential_test_plans(
+        """
         {
           "metamorphic_test_plans": [
             {
@@ -2191,7 +2202,8 @@ def test_parse_differential_test_plans_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("round_trip_mint_redeem")
@@ -2246,7 +2258,8 @@ def test_parse_differential_test_plans_rejects_incomplete_items():
 
 
 def test_parse_upgrade_evolution_plans_accepts_alias_and_bounds_fields():
-    plans = parse_upgrade_evolution_plans("""
+    plans = parse_upgrade_evolution_plans(
+        """
         {
           "upgrade_analysis_plans": [
             {
@@ -2277,7 +2290,8 @@ def test_parse_upgrade_evolution_plans_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("detect_storage_drift")
@@ -2317,7 +2331,8 @@ def test_parse_upgrade_evolution_plans_rejects_incomplete_items():
 
 
 def test_parse_signature_domain_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_signature_domain_hardening_plans("""
+    plans = parse_signature_domain_hardening_plans(
+        """
         {
           "signature_domain_plans": [
             {
@@ -2348,7 +2363,8 @@ def test_parse_signature_domain_hardening_plans_accepts_alias_and_bounds_fields(
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_permit_replay_domain")
@@ -2393,7 +2409,8 @@ def test_parse_signature_domain_hardening_plans_rejects_incomplete_items():
 
 
 def test_parse_cross_chain_message_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_cross_chain_message_hardening_plans("""
+    plans = parse_cross_chain_message_hardening_plans(
+        """
         {
           "bridge_message_hardening_plans": [
             {
@@ -2425,7 +2442,8 @@ def test_parse_cross_chain_message_hardening_plans_accepts_alias_and_bounds_fiel
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_bridge_message_replay")
@@ -2479,7 +2497,8 @@ def test_parse_cross_chain_message_hardening_plans_rejects_incomplete_items():
 
 
 def test_parse_delegatecall_storage_aliasing_plans_accepts_alias_and_bounds_fields():
-    plans = parse_delegatecall_storage_aliasing_plans("""
+    plans = parse_delegatecall_storage_aliasing_plans(
+        """
         {
           "delegatecall_aliasing_plans": [
             {
@@ -2521,7 +2540,8 @@ def test_parse_delegatecall_storage_aliasing_plans_accepts_alias_and_bounds_fiel
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("prove_delegatecall_storage_collision")
@@ -2580,7 +2600,8 @@ def test_parse_delegatecall_storage_aliasing_plans_rejects_incomplete_items():
 
 
 def test_parse_oracle_feed_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_oracle_feed_hardening_plans("""
+    plans = parse_oracle_feed_hardening_plans(
+        """
         {
           "price_feed_validation_plans": [
             {
@@ -2615,7 +2636,8 @@ def test_parse_oracle_feed_hardening_plans_accepts_alias_and_bounds_fields():
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_chainlink_price_reads")
@@ -2670,7 +2692,8 @@ def test_parse_oracle_feed_hardening_plans_rejects_incomplete_items():
 
 
 def test_parse_adversarial_transaction_ordering_plans_accepts_alias_and_bounds_fields():
-    plans = parse_adversarial_transaction_ordering_plans("""
+    plans = parse_adversarial_transaction_ordering_plans(
+        """
         {
           "mev_oracle_plans": [
             {
@@ -2714,7 +2737,8 @@ def test_parse_adversarial_transaction_ordering_plans_accepts_alias_and_bounds_f
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("validate_sandwich_resistance")
@@ -2772,7 +2796,8 @@ def test_parse_adversarial_transaction_ordering_plans_rejects_incomplete_items()
 
 
 def test_parse_randomness_entropy_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_randomness_entropy_hardening_plans("""
+    plans = parse_randomness_entropy_hardening_plans(
+        """
         {
           "entropy_validation_plans": [
             {
@@ -2802,7 +2827,8 @@ def test_parse_randomness_entropy_hardening_plans_accepts_alias_and_bounds_field
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_random_winner_selection")
@@ -2857,7 +2883,8 @@ def test_parse_randomness_entropy_hardening_plans_rejects_incomplete_items():
 
 
 def test_parse_erc4626_vault_inflation_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_erc4626_vault_inflation_hardening_plans("""
+    plans = parse_erc4626_vault_inflation_hardening_plans(
+        """
         {
           "share_inflation_hardening_plans": [
             {
@@ -2892,7 +2919,8 @@ def test_parse_erc4626_vault_inflation_hardening_plans_accepts_alias_and_bounds_
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_vault_share_math")
@@ -2948,7 +2976,8 @@ def test_parse_erc4626_vault_inflation_hardening_plans_rejects_incomplete_items(
 
 
 def test_parse_create2_deployment_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_create2_deployment_hardening_plans("""
+    plans = parse_create2_deployment_hardening_plans(
+        """
         {
           "deterministic_deployment_hardening_plans": [
             {
@@ -2982,7 +3011,8 @@ def test_parse_create2_deployment_hardening_plans_accepts_alias_and_bounds_field
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_wallet_factory_deployment")
@@ -3038,7 +3068,8 @@ def test_parse_create2_deployment_hardening_plans_rejects_incomplete_items():
 
 
 def test_parse_abi_packed_hash_collision_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_abi_packed_hash_collision_hardening_plans("""
+    plans = parse_abi_packed_hash_collision_hardening_plans(
+        """
         {
           "packed_hash_collision_plans": [
             {
@@ -3072,7 +3103,8 @@ def test_parse_abi_packed_hash_collision_hardening_plans_accepts_alias_and_bound
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_packed_claim_hash")
@@ -3127,7 +3159,8 @@ def test_parse_abi_packed_hash_collision_hardening_plans_rejects_incomplete_item
 
 
 def test_parse_token_hook_reentrancy_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_token_hook_reentrancy_hardening_plans("""
+    plans = parse_token_hook_reentrancy_hardening_plans(
+        """
         {
           "erc777_hook_reentrancy_plans": [
             {
@@ -3160,7 +3193,8 @@ def test_parse_token_hook_reentrancy_hardening_plans_accepts_alias_and_bounds_fi
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id.startswith("harden_erc777_deposit_callback_ordering")
@@ -3215,7 +3249,8 @@ def test_parse_token_hook_reentrancy_hardening_plans_rejects_incomplete_items():
 
 
 def test_parse_erc20_token_compatibility_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_erc20_token_compatibility_hardening_plans("""
+    plans = parse_erc20_token_compatibility_hardening_plans(
+        """
         {
           "fee_on_transfer_accounting_plans": [
             {
@@ -3249,7 +3284,8 @@ def test_parse_erc20_token_compatibility_hardening_plans_accepts_alias_and_bound
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id == "harden_deposits_for_fee_on_transfer"
@@ -3304,7 +3340,8 @@ def test_parse_erc20_token_compatibility_hardening_plans_rejects_incomplete_item
 
 
 def test_parse_account_abstraction_userop_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_account_abstraction_userop_hardening_plans("""
+    plans = parse_account_abstraction_userop_hardening_plans(
+        """
         {
           "paymaster_validation_hardening_plans": [
             {
@@ -3339,7 +3376,8 @@ def test_parse_account_abstraction_userop_hardening_plans_accepts_alias_and_boun
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id == "paymaster_cannot_be_drained_by_sponsored"
@@ -3397,7 +3435,8 @@ def test_parse_account_abstraction_userop_hardening_plans_rejects_incomplete_ite
 
 
 def test_parse_external_call_returndata_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_external_call_returndata_hardening_plans("""
+    plans = parse_external_call_returndata_hardening_plans(
+        """
         {
           "returndata_decode_hardening_plans": [
             {
@@ -3432,7 +3471,8 @@ def test_parse_external_call_returndata_hardening_plans_accepts_alias_and_bounds
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id == "staticcall_returndata_is_bounded_before_decode"
@@ -3518,7 +3558,8 @@ def test_external_call_returndata_plan_export_sanitizes_direct_instances():
 
 
 def test_parse_financial_math_precision_hardening_plans_accepts_alias_and_bounds_fields():
-    plans = parse_financial_math_precision_hardening_plans("""
+    plans = parse_financial_math_precision_hardening_plans(
+        """
         {
           "fixed_point_math_hardening_plans": [
             {
@@ -3553,7 +3594,8 @@ def test_parse_financial_math_precision_hardening_plans_accepts_alias_and_bounds
             }
           ]
         }
-        """)
+        """
+    )
 
     assert len(plans) == 1
     assert plans[0].id == "reward_math_preserves_precision"

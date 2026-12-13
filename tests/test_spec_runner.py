@@ -173,7 +173,8 @@ class TestSMTCheckerIntegration:
     @pytest.fixture
     def contract(self, tmp_path):
         p = tmp_path / "C.sol"
-        p.write_text("""
+        p.write_text(
+            """
             // SPDX-License-Identifier: MIT
             pragma solidity ^0.8.0;
             contract C {
@@ -182,7 +183,8 @@ class TestSMTCheckerIntegration:
                     x += v;
                 }
             }
-            """)
+            """
+        )
         return str(p)
 
     def test_run_smtchecker_returns_result(self, contract):
