@@ -79,6 +79,7 @@ def test_analyze_all_on_temp_root_does_not_traverse_subdirs(tmp_path, monkeypatc
     monkeypatch.setattr(da, "_is_system_temp_root", lambda p: p == tmp_path)
 
     analyzer = DocumentationAnalyzer()
+    monkeypatch.setattr(analyzer, "analyze_natspec_coverage", lambda path: {})
     result = analyzer.analyze_all(str(contract))
 
     # Non-traversal is asserted behaviourally, not by wall-clock: only the immediate-directory
