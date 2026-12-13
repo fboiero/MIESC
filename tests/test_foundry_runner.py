@@ -10,10 +10,12 @@ Date: January 2026
 """
 
 import subprocess
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+from miesc.poc.validators import foundry_runner
 from miesc.poc.validators.foundry_runner import (
     MAX_GAS_REPORT_CONTRACTS,
     MAX_GAS_REPORT_METHODS,
@@ -472,7 +474,8 @@ class TestRunTest:
 
     def test_run_test_timeout_execution_time_is_nonnegative(self, runner):
         """Clock skew during timeout handling should not return negative duration."""
-        with patch("time.time", side_effect=[10.0, 9.0]):
+        clock = SimpleNamespace(time=MagicMock(side_effect=[10.0, 9.0]))
+        with patch.object(foundry_runner, "time", clock):
             with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("forge", 300)):
                 result = runner.run_test("test/Bank.t.sol", timeout=300)
 
@@ -2318,7 +2321,8 @@ class TestRunAllTestsAdditional:
 
     def test_run_all_tests_timeout_execution_time_is_nonnegative(self, runner):
         """Clock skew during all-test timeout handling should not return negative duration."""
-        with patch("time.time", side_effect=[10.0, 9.0]):
+        clock = SimpleNamespace(time=MagicMock(side_effect=[10.0, 9.0]))
+        with patch.object(foundry_runner, "time", clock):
             with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("forge", 600)):
                 result = runner.run_all_tests(timeout=600)
 

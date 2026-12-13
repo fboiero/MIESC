@@ -826,6 +826,7 @@ def test_call_llm_ignores_malformed_line_delimited_generate_fragments(monkeypatc
 
 
 def test_call_llm_defaults_malformed_timeout_and_retry_config(monkeypatch):
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
     helper = OpenLLaMAHelper(
         LLMConfig(timeout=["slow"], retry_attempts=["many"], retry_delay=False)
     )

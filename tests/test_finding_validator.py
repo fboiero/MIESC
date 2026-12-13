@@ -870,7 +870,9 @@ def test_init_defaults_malformed_config_container(monkeypatch):
     assert validator.config == ValidatorConfig()
 
 
-def test_init_defaults_partial_config_like_object():
+def test_init_defaults_partial_config_like_object(monkeypatch):
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+
     class PartialConfig:
         model = " partial-model "
         enabled = False

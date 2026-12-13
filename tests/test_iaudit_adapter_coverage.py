@@ -173,7 +173,9 @@ class TestAnalyzeControlPaths:
         assert "Could not read" in result["error"]
         assert result["findings"] == []
 
-    def test_second_call_hits_cache(self, adapter, tmp_path):
+    def test_second_call_hits_cache(self, adapter, tmp_path, monkeypatch):
+        monkeypatch.delenv("MIESC_DISABLE_LLM_CACHE", raising=False)
+        adapter._cache_dir = tmp_path
         path = _write(tmp_path, "Vulnerable.sol", VULNERABLE_SOL)
         first = adapter.analyze(path, fallback_only=True)
         assert first["from_cache"] is False

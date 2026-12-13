@@ -36,6 +36,7 @@ def _completed(stdout: str = "", stderr: str = "", returncode: int = 0):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.real_version_probe
 class TestProbeVersion:
     def test_returns_the_version_line_as_the_binary_prints_it(self, monkeypatch):
         monkeypatch.setattr(prov.shutil, "which", lambda _exe: "/usr/bin/aderyn")
