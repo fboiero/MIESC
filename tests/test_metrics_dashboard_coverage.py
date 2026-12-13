@@ -359,7 +359,12 @@ def test_main_exits_when_results_dir_missing(tmp_path, monkeypatch, capsys):
 
 
 def test_main_generates_html_and_json_outputs(tmp_path, monkeypatch, capsys):
+    from miesc.utils import metrics_dashboard
     from miesc.utils.metrics_dashboard import XauditDashboard, main
+
+    # Force the matplotlib-absent configuration so the test is deterministic
+    # whether or not matplotlib is installed in the interpreter.
+    monkeypatch.setattr(metrics_dashboard, "plt", None)
 
     results_dir = tmp_path / "results"
     results_dir.mkdir()
@@ -390,3 +395,18 @@ def test_main_generates_html_and_json_outputs(tmp_path, monkeypatch, capsys):
     # The persisted summary matches a freshly collected one for the same inputs.
     expected = XauditDashboard(results_dir).metrics["summary"]
     assert json.loads(metrics_file.read_text())["summary"] == expected
+
+
+def test_zero_sum_pie_data_does_not_crash_chart_generation(tmp_path):
+    """Empty echidna data gives a [0, 0] pie; it must render a placeholder."""
+    pytest.importorskip("matplotlib")
+    from miesc.utils.metrics_dashboard import XauditDashboard
+
+    results_dir = tmp_path / "results"
+    results_dir.mkdir()
+    _write_foundry(results_dir, "[PASS] a\n[FAIL] b\n")  # echidna: no results
+    charts_dir = tmp_path / "charts"
+
+    XauditDashboard(results_dir).generate_charts(charts_dir)
+
+    assert (charts_dir / "test_results.png").exists()
