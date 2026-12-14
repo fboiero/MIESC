@@ -1,0 +1,79 @@
+{
+  "tier": "smoke",
+  "note": "smoke: written by MIESC authors to exhibit a class, then scanned. Detection counts only; no recall or precision rate is published from this tier.",
+  "analyzer": "move-analyzer-sui 1.0.0",
+  "vulnerable_entries": 4,
+  "detected": 4,
+  "missed": 0,
+  "clean_entries": 4,
+  "clean_with_findings": 0,
+  "findings_in_unlabelled_files": {},
+  "entries": [
+    {
+      "id": "cetus/vulnerable",
+      "label": "vulnerable",
+      "expected_pattern": "shift_overflow_guard_mask",
+      "outcome": "detected",
+      "patterns": [
+        "shift_overflow_guard_mask"
+      ]
+    },
+    {
+      "id": "cetus/fixed",
+      "label": "clean",
+      "expected_pattern": null,
+      "outcome": "clean",
+      "patterns": []
+    },
+    {
+      "id": "cetus/clmm-math",
+      "label": "clean",
+      "expected_pattern": null,
+      "outcome": "clean",
+      "patterns": []
+    },
+    {
+      "id": "nemo/flash-loan",
+      "label": "vulnerable",
+      "expected_pattern": "public_flash_loan_without_receipt",
+      "outcome": "detected",
+      "patterns": [
+        "public_flash_loan_without_receipt",
+        "mutating_query"
+      ]
+    },
+    {
+      "id": "nemo/mutating-query",
+      "label": "vulnerable",
+      "expected_pattern": "mutating_query",
+      "outcome": "detected",
+      "patterns": [
+        "public_flash_loan_without_receipt",
+        "mutating_query"
+      ]
+    },
+    {
+      "id": "nemo/fixed",
+      "label": "clean",
+      "expected_pattern": null,
+      "outcome": "clean",
+      "patterns": []
+    },
+    {
+      "id": "receipt-drop/vulnerable",
+      "label": "vulnerable",
+      "expected_pattern": "droppable_flash_receipt",
+      "outcome": "detected",
+      "patterns": [
+        "droppable_flash_receipt"
+      ]
+    },
+    {
+      "id": "receipt-drop/fixed",
+      "label": "clean",
+      "expected_pattern": null,
+      "outcome": "clean",
+      "patterns": []
+    }
+  ]
+}

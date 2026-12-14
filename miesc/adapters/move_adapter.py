@@ -270,7 +270,10 @@ class MovePatternDetector:
             (self.DANGEROUS_PATTERNS, "error_handling", "Medium"),
             (self.ARITHMETIC_PATTERNS, "arithmetic", "Medium"),
             (self.WITNESS_PATTERNS, "access_control", "info"),
-            (self.FLASH_LOAN_PATTERNS, "flash_loan", "High"),
+            # Name-only flash matches are leads, not findings: they fire on correct
+            # receipt-based loans too. The semantic checks in MoveAnalyzer
+            # (_check_flash_loans) report the actual flaws.
+            (self.FLASH_LOAN_PATTERNS, "flash_loan", "info"),
         ]
 
         for patterns, category, severity in all_patterns:
@@ -558,6 +561,12 @@ class MoveAnalyzer(AbstractChainAnalyzer):
         if SecurityProperty.ARITHMETIC in properties:
             findings.extend(self._check_shift_overflow(contract))
 
+        if SecurityProperty.FLASH_LOAN in properties:
+            findings.extend(self._check_flash_loans(contract))
+
+        if SecurityProperty.STATE_HANDLING in properties:
+            findings.extend(self._check_mutating_queries(contract))
+
         return findings
 
     def _pattern_to_finding(
@@ -593,10 +602,9 @@ class MoveAnalyzer(AbstractChainAnalyzer):
                 "Hot potato pattern detected",
                 "Verify the struct cannot be stored to prevent abuse",
             ),
-            "unchecked_add": (
-                "Potentially unchecked arithmetic",
-                "Use checked arithmetic or verify bounds",
-            ),
+            # `unchecked_add` is intentionally not reported: Move aborts on +, - and *
+            # overflow, so these matches are false positives by language semantics.
+            # The unchecked case in Move is `<<`; see _check_shift_overflow.
         }
 
         if pattern not in messages:
@@ -650,7 +658,7 @@ class MoveAnalyzer(AbstractChainAnalyzer):
         findings: List[Dict[str, Any]] = []
         source = contract.source_code or ""
         # Strip line comments so documentation does not trigger findings.
-        code = re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), source)
+        code = self._strip_comments(source)
 
         def line_of(offset: int) -> int:
             return code.count("\n", 0, offset) + 1
@@ -718,6 +726,157 @@ class MoveAnalyzer(AbstractChainAnalyzer):
                             "document why it cannot exceed that bound."
                         ),
                         confidence=0.5,
+                    )
+                )
+        return findings
+
+    # ------------------------------------------------------------------
+    # Flash loans and hot potatoes (Nemo, Sep 2025; receipt-drop class)
+    # ------------------------------------------------------------------
+    _STRUCT_DECL = re.compile(r"\bstruct\s+(\w+)\s*(?:<[^>{]*>)?\s*(?:has\s+([\w\s,]+?))?\s*[{(;]")
+    _FUN_SIG = re.compile(
+        r"(?P<vis>\bpublic\s*(?:\(\s*(?:package|friend)\s*\))?\s+)?(?:entry\s+)?"
+        r"fun\s+(?P<name>\w+)\s*(?:<[^>]*>)?\s*\((?P<params>[^)]*)\)\s*(?::\s*(?P<ret>[^{;]+))?\{"
+    )
+    _FLASH_NAME = re.compile(r"flash|borrow", re.IGNORECASE)
+    _RECEIPT_NAME = re.compile(r"receipt|flash|loan|potato|debt|ticket|promise", re.IGNORECASE)
+    _QUERY_NAME = re.compile(r"^(get|query|preview|quote|calc|calculate|compute|view|peek)_?")
+
+    @staticmethod
+    def _strip_comments(source: str) -> str:
+        source = re.sub(
+            r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), source, flags=re.S
+        )
+        return re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), source)
+
+    def _struct_abilities(self, code: str) -> Dict[str, set]:
+        out: Dict[str, set] = {}
+        for m in self._STRUCT_DECL.finditer(code):
+            abilities = {a.strip() for a in (m.group(2) or "").split(",") if a.strip()}
+            out[m.group(1)] = abilities
+        return out
+
+    def _signatures(self, code: str):
+        for m in self._FUN_SIG.finditer(code):
+            vis = (m.group("vis") or "").replace(" ", "")
+            yield {
+                "name": m.group("name"),
+                "public": vis == "public",  # plain `public`, not public(package/friend)
+                "params": m.group("params") or "",
+                "ret": (m.group("ret") or "").strip(),
+                "offset": m.start("name"),
+                "body_start": m.end() - 1,
+            }
+
+    def _check_flash_loans(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Receipt-free public flash loans and droppable flash receipts."""
+        findings: List[Dict[str, Any]] = []
+        code = self._strip_comments(contract.source_code or "")
+        structs = self._struct_abilities(code)
+        hot_potatoes = {n for n, ab in structs.items() if "drop" not in ab and "store" not in ab}
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        for name, abilities in structs.items():
+            if "drop" in abilities and self._RECEIPT_NAME.search(name):
+                decl = re.search(rf"\bstruct\s+{re.escape(name)}\b", code)
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.HOT_POTATO_ABUSE.value,
+                        severity="High",
+                        message=f"Flash-loan receipt '{name}' has the drop ability",
+                        location=Location(file=contract.source_path, line=line_of(decl.start())),
+                        description=(
+                            "Pattern: droppable_flash_receipt\n"
+                            f"Abilities: {', '.join(sorted(abilities))}\n"
+                            "Sui flash loans force repayment with a hot-potato receipt that has no "
+                            "abilities and can only be consumed by the repay function. With `drop`, "
+                            "the borrower can discard the receipt and keep the funds."
+                        ),
+                        recommendation=f"Remove `drop` (and `store`, `copy`) from '{name}'.",
+                        confidence=0.85,
+                    )
+                )
+
+        for sig in self._signatures(code):
+            if not (sig["public"] and self._FLASH_NAME.search(sig["name"])):
+                continue
+            if "&mut" not in sig["params"] or not sig["ret"]:
+                continue  # not a lender entry point
+            returned = set(re.findall(r"\b([A-Z]\w*)\b", sig["ret"]))
+            if returned & hot_potatoes:
+                continue
+            droppable_receipts = {
+                n for n, ab in structs.items() if "drop" in ab and self._RECEIPT_NAME.search(n)
+            }
+            if returned & droppable_receipts:
+                continue  # already reported as droppable_flash_receipt
+            findings.append(
+                self.normalize_finding(
+                    vuln_type=MoveVulnerability.FLASH_LOAN_ATTACK.value,
+                    severity="High",
+                    message=f"Public flash loan '{sig['name']}' returns no hot-potato receipt",
+                    location=Location(file=contract.source_path, line=line_of(sig["offset"])),
+                    description=(
+                        "Pattern: public_flash_loan_without_receipt\n"
+                        f"Returns: {sig['ret']}\n"
+                        "The function is callable from any package and nothing it returns forces "
+                        "the borrowed value back within the transaction. In the Nemo exploit "
+                        "(Sui, Sep 2025) an internal flash-loan function deployed as public was "
+                        "one of the two root causes."
+                    ),
+                    recommendation=(
+                        "Make it `public(package)` if internal, or return a receipt struct with no "
+                        "abilities that only the repay function can unpack."
+                    ),
+                    confidence=0.8,
+                )
+            )
+        return findings
+
+    def _check_mutating_queries(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Getter/query-named functions that write state through a `&mut` parameter."""
+        findings: List[Dict[str, Any]] = []
+        code = self._strip_comments(contract.source_code or "")
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        bodies = {start: body for _, start, body in self._function_bodies(code)}
+        for sig in self._signatures(code):
+            if not (sig["public"] and self._QUERY_NAME.match(sig["name"])):
+                continue
+            body = bodies.get(sig["body_start"], "")
+            for pm in re.finditer(r"(\w+)\s*:\s*&mut\s+(\w+)", sig["params"]):
+                param, ptype = pm.groups()
+                if ptype in ("TxContext", "Random", "Clock"):
+                    continue
+                write = re.search(rf"\b{re.escape(param)}\.\w+(?:\.\w+)*\s*=(?!=)", body)
+                if not write:
+                    continue
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.ORACLE_MANIPULATION.value,
+                        severity="Medium",
+                        message=f"Query '{sig['name']}' writes state through '&mut {ptype}'",
+                        location=Location(
+                            file=contract.source_path,
+                            line=line_of(sig["body_start"] + write.start()),
+                        ),
+                        description=(
+                            "Pattern: mutating_query\n"
+                            f"Code: {write.group(0).strip()}\n"
+                            "A function named as a query takes the object mutably and writes to it. "
+                            "Callers and integrators treat queries as side-effect free; in the Nemo "
+                            "exploit such a query let the attacker refresh cached pricing state "
+                            "after manipulating reserves."
+                        ),
+                        recommendation=(
+                            f"Take '&{ptype}' and compute the value without caching it, or rename "
+                            "and restrict the function if the write is intended."
+                        ),
+                        confidence=0.7,
                     )
                 )
         return findings

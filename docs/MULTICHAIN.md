@@ -272,6 +272,23 @@ miesc scan module.move --chain sui
 miesc scan module.move --chain aptos
 ```
 
+### Incident-derived Sui detectors (smoke-tier validated)
+
+Each detector is checked against a vulnerable and a patched Sui Move package in
+`benchmarks/datasets/sui-move-poc/` (Move tests run with `sui move test` in the
+optional `sui-move.yml` workflow). Counts only; no recall is claimed from this tier.
+
+| Pattern | Severity | Incident | What it flags |
+|---|---|---|---|
+| `shift_overflow_guard_mask` | High | Cetus, May 2025 | Shift guard bounded by `0xff..ff << k` instead of `2^(bits-k)`; Move does not abort on `<<` overflow |
+| `unchecked_left_shift` | Medium | — | `x << k` with no preceding bound on `x` |
+| `public_flash_loan_without_receipt` | High | Nemo, Sep 2025 | Plain-`public` flash/borrow function returning no hot-potato receipt |
+| `droppable_flash_receipt` | High | — | Receipt/loan struct with the `drop` ability |
+| `mutating_query` | Medium | Nemo, Sep 2025 | `get_*`/`query_*`/`preview_*` function writing through a `&mut` parameter |
+
+`+`, `-` and `*` are no longer reported as unchecked on Move, since Move aborts on
+their overflow. Reproduce the counts with `python benchmarks/sui_move_poc_eval.py`.
+
 ---
 
 ## Stellar/Soroban (Roadmap)
