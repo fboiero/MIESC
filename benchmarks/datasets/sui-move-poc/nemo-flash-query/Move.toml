@@ -1,0 +1,6 @@
+[package]
+name = "nemo_flash_query"
+edition = "2024"
+
+[addresses]
+nemo_flash_query = "0x0"

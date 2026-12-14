@@ -13,11 +13,26 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   overflow guards built from an all-ones mask shifted left (High; the integer-mate
   `checked_shlw` bug behind the May 2025 Cetus exploit) and left shifts with no preceding
   bound on the operand (Medium). Move does not abort when `<<` overflows.
+- **Move: Sui flash-loan and query detectors (Nemo root causes).** `public_flash_loan_without_receipt`
+  (High: plain-`public` flash/borrow function that returns no hot-potato receipt),
+  `droppable_flash_receipt` (High: receipt/loan struct with `drop`) and `mutating_query`
+  (Medium: query-named function writing through `&mut`).
+- **Sui Move smoke-tier evaluation** `benchmarks/sui_move_poc_eval.py` (counts only, per the
+  benchmark honesty rules) and optional workflow `.github/workflows/sui-move.yml` that runs
+  `sui move test` on every PoC package plus the detector tests.
 - **Sui Move PoC corpus** (`benchmarks/datasets/sui-move-poc/`), seed for SuiMoveBench:
   `cetus-checked-shlw` package with vulnerable and patched `checked_shlw`, a `get_delta_a`
   model and Move tests showing the economic effect; smoke-tier labels in
   `benchmarks/ground_truth/sui_move_poc_labels.json`; tests in
-  `tests/test_move_shift_overflow.py`.
+  `tests/test_move_shift_overflow.py`. Also `nemo-flash-query` (Nemo, Sep 2025) and
+  `flash-receipt-drop` packages, with tests in `tests/test_sui_move_detectors.py`.
+
+### Changed
+
+- **Move: fewer false positives.** `+`/`-`/`*` matches are no longer reported as
+  `unchecked_add` (Move aborts on their overflow), and name-only `flash_*` matches are no
+  longer reported as High findings (they fired on correct receipt-based loans); the
+  semantic flash-loan checks replace them.
 
 ### Security
 
