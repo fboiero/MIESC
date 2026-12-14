@@ -1,0 +1,33 @@
+{
+  "dataset": "benchmarks/datasets/sui-move-poc",
+  "tier_note": "smoke: written by MIESC authors to exhibit a class; counts only, no recall published",
+  "entries": [
+    {
+      "id": "cetus-checked-shlw/vulnerable",
+      "path": "cetus-checked-shlw/sources/math_u256_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "arithmetic_overflow",
+      "subclass": "shift_overflow_guard_mask",
+      "function": "checked_shlw",
+      "line": 14,
+      "incident": {"name": "Cetus CLMM", "chain": "sui", "date": "2025-05-22", "loss_usd_approx": 223000000}
+    },
+    {
+      "id": "cetus-checked-shlw/fixed",
+      "path": "cetus-checked-shlw/sources/math_u256_fixed.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "arithmetic_overflow",
+      "function": "checked_shlw"
+    },
+    {
+      "id": "cetus-checked-shlw/clmm-math",
+      "path": "cetus-checked-shlw/sources/clmm_math.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "arithmetic_overflow",
+      "function": "get_delta_a"
+    }
+  ]
+}

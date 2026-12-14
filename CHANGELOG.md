@@ -7,6 +7,18 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Move: left-shift overflow detector (Cetus root cause).** `MoveAnalyzer` now flags shift
+  overflow guards built from an all-ones mask shifted left (High; the integer-mate
+  `checked_shlw` bug behind the May 2025 Cetus exploit) and left shifts with no preceding
+  bound on the operand (Medium). Move does not abort when `<<` overflows.
+- **Sui Move PoC corpus** (`benchmarks/datasets/sui-move-poc/`), seed for SuiMoveBench:
+  `cetus-checked-shlw` package with vulnerable and patched `checked_shlw`, a `get_delta_a`
+  model and Move tests showing the economic effect; smoke-tier labels in
+  `benchmarks/ground_truth/sui_move_poc_labels.json`; tests in
+  `tests/test_move_shift_overflow.py`.
+
 ### Security
 
 - **Dependency CVE remediation.** Pinned `filelock>=4.2.1` (core dependency) to exclude the
