@@ -1,0 +1,6 @@
+[package]
+name = "cetus_checked_shlw"
+edition = "2024"
+
+[addresses]
+cetus_checked_shlw = "0x0"

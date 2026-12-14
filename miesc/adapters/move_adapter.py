@@ -555,6 +555,9 @@ class MoveAnalyzer(AbstractChainAnalyzer):
         if SecurityProperty.STATE_HANDLING in properties:
             findings.extend(self._check_object_safety(contract))
 
+        if SecurityProperty.ARITHMETIC in properties:
+            findings.extend(self._check_shift_overflow(contract))
+
         return findings
 
     def _pattern_to_finding(
@@ -610,6 +613,114 @@ class MoveAnalyzer(AbstractChainAnalyzer):
             recommendation=recommendation,
             confidence=0.7,
         )
+
+    # ------------------------------------------------------------------
+    # Left-shift overflow (Cetus / integer-mate `checked_shlw`, May 2025)
+    # ------------------------------------------------------------------
+    # Move aborts on +, - and * overflow but NOT on `<<`: bits shifted past the
+    # integer width are silently dropped. Overflow guards for shifts are
+    # therefore hand-written, and the Cetus exploit (~US$223M) came from one
+    # whose bound was an all-ones mask shifted left (0xff..ff << 192 ==
+    # 2^256 - 2^192) instead of 2^192.
+    _FUN_HEADER = re.compile(r"\bfun\s+(\w+)\s*(?:<[^>]*>)?\s*\(")
+    _ALL_ONES_SHL = re.compile(r"\b0x[fF]{2,}\s*<<\s*\d+")
+    _VAR_SHL = re.compile(r"(?<![\w)])([A-Za-z_]\w*)\s*<<\s*(?:\d+|[A-Za-z_]\w*)")
+
+    @staticmethod
+    def _function_bodies(source: str):
+        """Yield (name, body_start_offset, body_text) for each `fun` with a body."""
+        for m in MoveAnalyzer._FUN_HEADER.finditer(source):
+            brace = source.find("{", m.end())
+            semi = source.find(";", m.end())
+            if brace == -1 or (semi != -1 and semi < brace):
+                continue  # native / declaration without body
+            depth, i = 0, brace
+            while i < len(source):
+                if source[i] == "{":
+                    depth += 1
+                elif source[i] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                i += 1
+            yield m.group(1), brace, source[brace : i + 1]
+
+    def _check_shift_overflow(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Flag left shifts whose overflow guard is wrong or missing."""
+        findings: List[Dict[str, Any]] = []
+        source = contract.source_code or ""
+        # Strip line comments so documentation does not trigger findings.
+        code = re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), source)
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        for name, start, body in self._function_bodies(code):
+            shifts = list(self._VAR_SHL.finditer(body))
+            if not shifts:
+                continue
+
+            mask = self._ALL_ONES_SHL.search(body)
+            if mask:
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.ARITHMETIC_OVERFLOW.value,
+                        severity="High",
+                        message=(
+                            f"Shift overflow guard in '{name}' uses an all-ones mask shifted left"
+                        ),
+                        location=Location(
+                            file=contract.source_path, line=line_of(start + mask.start())
+                        ),
+                        description=(
+                            "Pattern: shift_overflow_guard_mask\n"
+                            f"Code: {mask.group(0)}\n"
+                            "Move does not abort when `<<` overflows. The guard compares the "
+                            "operand against `0xff..ff << k`, which equals 2^bits - 2^k, so values "
+                            "in [2^k, 2^bits - 2^k] pass the check and the shift silently drops "
+                            "their high bits. This is the root cause of the Cetus exploit "
+                            "(integer-mate checked_shlw, May 2025)."
+                        ),
+                        recommendation=(
+                            "Bound the operand by 2^(bits - shift): e.g. for `n << 64` on u256 "
+                            "use `if (n >= 1 << 192) { overflow }`."
+                        ),
+                        confidence=0.9,
+                    )
+                )
+                continue
+
+            for sh in shifts:
+                operand = sh.group(1)
+                before = body[: sh.start()]
+                guarded = re.search(
+                    rf"\b{re.escape(operand)}\b\s*(?:>=|<=|>|<)|(?:>=|<=|>|<)\s*\b{re.escape(operand)}\b",
+                    before,
+                )
+                if guarded:
+                    continue
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.ARITHMETIC_OVERFLOW.value,
+                        severity="Medium",
+                        message=f"Unchecked left shift of '{operand}' in '{name}'",
+                        location=Location(
+                            file=contract.source_path, line=line_of(start + sh.start())
+                        ),
+                        description=(
+                            "Pattern: unchecked_left_shift\n"
+                            f"Code: {sh.group(0)}\n"
+                            "Move does not abort when `<<` overflows; high bits are silently "
+                            "dropped. No bound on the shifted operand precedes this shift."
+                        ),
+                        recommendation=(
+                            "Check the operand against 2^(bits - shift) before shifting, or "
+                            "document why it cannot exceed that bound."
+                        ),
+                        confidence=0.5,
+                    )
+                )
+        return findings
 
     def _check_capability_handling(self, contract: AbstractContract) -> List[Dict[str, Any]]:
         """Check for capability handling issues."""
