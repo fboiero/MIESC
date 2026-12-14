@@ -65,7 +65,7 @@ jobs:
 
       - name: Cache the pinned Caracal binary
         id: caracal-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/caracal
           key: caracal-${{ env.CARACAL_FORK_REV }}-rust${{ env.RUST_VERSION }}
