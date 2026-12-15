@@ -27,8 +27,23 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `tests/test_move_shift_overflow.py`. Also `nemo-flash-query` (Nemo, Sep 2025) and
   `flash-receipt-drop` packages, with tests in `tests/test_sui_move_detectors.py`.
 
+- **Real-world Sui evaluation** `benchmarks/sui_move_realworld_eval.py` with pinned commits in
+  `benchmarks/ground_truth/sui_move_realworld.json`: integer-mate (deployed version and first
+  patch detected, later versions clean); 0 findings / 300 files on tuning repos (Sui framework,
+  DeepBook v3, Walrus, Suilend); 1 finding / 602 files on a held-out set scanned once after
+  tuning (frozen in `benchmarks/results/sui-move-realworld/2026-12-14_heldout-frozen.json`).
+- **Move detectors** `shift_overflow_guard_off_by_one` (integer-mate first patch) and
+  `capability_minted_publicly`.
+- **Sui-framework PoCs** (Nemo and receipt-drop rewritten with shared objects, `Coin`,
+  `Balance`, `test_scenario`), new `admin-cap-leak` package, property-based tests and Sui
+  Prover specifications for `checked_shlw`; all run by `sui-move.yml`.
+
 ### Changed
 
+- **Move: retired rules that fired only on intended code** in the real-world run:
+  `unchecked_left_shift`, `abort_code`, `public_cap_param`, `mutable_cap_ref` (taking `&Cap`
+  is Sui access control). Flash-loan rule limited to flash-named functions and resolves
+  receipts across the package; receipt rule skips events and witnesses.
 - **Move: fewer false positives.** `+`/`-`/`*` matches are no longer reported as
   `unchecked_add` (Move aborts on their overflow), and name-only `flash_*` matches are no
   longer reported as High findings (they fired on correct receipt-based loans); the

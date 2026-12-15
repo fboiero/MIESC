@@ -97,7 +97,7 @@ fun fixed_flash_loan_rejects_short_repayment() {
 // cached, and the loan must be repaid before the transaction can finish.
 #[test]
 fun fixed_query_is_read_only() {
-    let mut sc = setup_fixed();
+    let sc = setup_fixed();
     let m = ts::take_shared<market_fixed::Market>(&sc);
     assert!(market_fixed::get_sy_amount_in_for_exact_py_out(&m, 100_000) == 100_000);
     assert!(market_fixed::get_sy_amount_in_for_exact_py_out(&m, 100_000) == 100_000);

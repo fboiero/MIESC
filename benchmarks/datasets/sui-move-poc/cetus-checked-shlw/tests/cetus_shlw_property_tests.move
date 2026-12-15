@@ -55,7 +55,7 @@ fun fixed_satisfies_properties_on_all_samples() {
 #[test]
 fun vulnerable_violates_properties_on_some_sample() {
     let mut state: u256 = 0x9e3779b97f4a7c15f39cc0605cedc834;
-    let mut violations = 0;
+    let mut violations: u64 = 0;
     let mut i = 0;
     while (i < SAMPLES) {
         state = xorshift(state);

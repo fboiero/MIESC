@@ -250,9 +250,9 @@ miesc scan contract.rs --chain near
 
 ---
 
-## Move (Sui/Aptos) (Roadmap)
+## Move (Sui/Aptos)
 
-**Status:** 🛣️ Roadmap - Experimental (pattern detection only)
+**Status:** Sui: Experimental (incident-derived detectors, real-world evaluated). Aptos: 🛣️ Roadmap (pattern detection only)
 
 ### Languages
 - Move language
@@ -272,14 +272,30 @@ miesc scan module.move --chain sui
 miesc scan module.move --chain aptos
 ```
 
-### Incident-derived Sui detectors (smoke-tier validated)
+### Incident-derived Sui detectors
 
-Each detector is checked against a vulnerable and a patched Sui Move package in
-`benchmarks/datasets/sui-move-poc/` (Move tests run with `sui move test` in the
-optional `sui-move.yml` workflow). Counts only; no recall is claimed from this tier.
+Checked on vulnerable/patched Sui-framework PoCs in `benchmarks/datasets/sui-move-poc/`
+(Move tests run with `sui move test` in the optional `sui-move.yml` workflow) and on real
+code pinned in `benchmarks/ground_truth/sui_move_realworld.json`.
 
 | Pattern | Severity | Incident | What it flags |
 |---|---|---|---|
+| `shift_overflow_guard_mask` | High | Cetus, May 2025 | Shift guard bounded by `0xff..ff << k` instead of `2^(bits-k)`; Move does not abort on `<<` overflow |
+| `shift_overflow_guard_off_by_one` | High | Cetus first patch | Guard `n > 2^k` where `n >= 2^k` is needed before `n << (bits-k)` |
+| `public_flash_loan_without_receipt` | High | Nemo, Sep 2025 | Plain-`public` flash function returning no hot-potato receipt (receipts resolved across the package) |
+| `droppable_flash_receipt` | High | — | Receipt/loan struct with `drop` (events with `copy` and field-less witnesses excluded) |
+| `mutating_query` | Medium | Nemo, Sep 2025 | `get_*`/`query_*`/`preview_*` function writing through a `&mut` parameter |
+| `capability_minted_publicly` | High | — | Public function packing a privileged `*Cap` without holding a capability or witness (skips `init`, `#[test_only]`, owner caps for a new object) |
+
+Retired after the real-world run, because every hit on audited code was intended behaviour:
+`unchecked_left_shift`, `abort_code`, `public_cap_param`, `mutable_cap_ref` (taking `&Cap`
+is Sui access control), and the Move `unchecked_add` report (Move aborts on `+ - *` overflow).
+
+Real-world results: integer-mate deployed version and first patch detected, later versions
+clean; 0 findings / 300 files on the tuning repos; 1 finding / 602 files on the held-out set
+scanned once after tuning (`benchmarks/results/sui-move-realworld/2026-12-14_heldout-frozen.json`).
+
+---|---|---|---|
 | `shift_overflow_guard_mask` | High | Cetus, May 2025 | Shift guard bounded by `0xff..ff << k` instead of `2^(bits-k)`; Move does not abort on `<<` overflow |
 | `unchecked_left_shift` | Medium | — | `x << k` with no preceding bound on `x` |
 | `public_flash_loan_without_receipt` | High | Nemo, Sep 2025 | Plain-`public` flash/borrow function returning no hot-potato receipt |
