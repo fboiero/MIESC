@@ -1,0 +1,38 @@
+{
+  "bip360_commit": "c1adae92e056679a24d0849d46a9909e5f3cbf93",
+  "spending_vectors": {
+    "inputs": 12,
+    "passed": 12,
+    "failures": []
+  },
+  "invalid_spend_vectors": {
+    "vectors": 11,
+    "passed": 11,
+    "failures": []
+  },
+  "construction_vectors": {
+    "leaves": 16,
+    "passed": 16,
+    "failures": []
+  },
+  "differential_vs_reference": {
+    "trees": 300,
+    "leaves": 566,
+    "agree": 566,
+    "disagree": [],
+    "reference_refused_trees": 171,
+    "reference_refusal_reasons": [
+      "tapleaf_hash: script is required"
+    ]
+  },
+  "witness_bit_flip_mutations": {
+    "mutations": 44232,
+    "rejected": 44232,
+    "accepted_as_consensus_allows": 0,
+    "accepted_unexpectedly": []
+  },
+  "control_block_boundaries": {
+    "cases": 133,
+    "failures": []
+  }
+}

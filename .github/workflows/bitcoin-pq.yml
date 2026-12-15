@@ -1,0 +1,44 @@
+# Optional, non-required workflow for bitcoin-pq (QR-Verify and QR-Audit).
+name: bitcoin-pq (BIP-360 conformance) — optional
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feat/bitcoin-pq-**"
+  pull_request:
+    paths:
+      - "bitcoin-pq/**"
+      - ".github/workflows/bitcoin-pq.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    name: BIP-360 conformance and QR-Audit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: bitcoin-pq
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Unit tests
+        run: python -m pytest -q tests
+
+      - name: Full conformance run
+        run: python -m qrverify.conformance --trees 300
+
+      - name: QR-Audit example
+        run: python -m qraudit examples/utxos.csv --revealed examples/revealed.txt
