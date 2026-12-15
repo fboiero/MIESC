@@ -1,0 +1,47 @@
+{
+  "description": "Real-world Sui Move code for MIESC's Move detectors. Positives are the public integer-mate commits around the Cetus exploit; negatives are audited production repositories pinned to a commit. 'dev' corpora were used while tuning the detectors; 'heldout' corpora were scanned once, after tuning, and that run is kept unedited in benchmarks/results/sui-move-realworld/.",
+  "positives": [
+    {
+      "id": "integer-mate@4029e47 (pre-exploit, deployed)",
+      "repo": "https://github.com/CetusProtocol/integer-mate",
+      "commit": "4029e47",
+      "file": "sui/sources/math_u256.move",
+      "label": "vulnerable",
+      "expected_pattern": "shift_overflow_guard_mask",
+      "note": "checked_shlw bound 0xffffffffffffffff << 192 (Cetus, 22 May 2025)"
+    },
+    {
+      "id": "integer-mate@ffb2292 (first patch)",
+      "repo": "https://github.com/CetusProtocol/integer-mate",
+      "commit": "ffb2292",
+      "file": "sui/sources/math_u256.move",
+      "label": "vulnerable",
+      "expected_pattern": "shift_overflow_guard_off_by_one",
+      "note": "bound fixed to 1 << 192 but compared with '>' so n = 2^192 still wraps to 0"
+    },
+    {
+      "id": "integer-mate@970667a (second patch)",
+      "repo": "https://github.com/CetusProtocol/integer-mate",
+      "commit": "970667a",
+      "file": "sui/sources/math_u256.move",
+      "label": "clean"
+    },
+    {
+      "id": "integer-mate@1fc772f (current)",
+      "repo": "https://github.com/CetusProtocol/integer-mate",
+      "commit": "1fc772f",
+      "file": "sources/math_u256.move",
+      "label": "clean"
+    }
+  ],
+  "corpora": [
+    {"id": "sui-framework", "split": "dev", "repo": "https://github.com/MystenLabs/sui", "commit": "d5d2969ac166b5053d64c45cdcf3e7389331473e", "paths": ["crates/sui-framework/packages"]},
+    {"id": "deepbookv3", "split": "dev", "repo": "https://github.com/MystenLabs/deepbookv3", "commit": "8ae660eefe24a83176a4dd3d1eb32b5d52942f18", "paths": ["."]},
+    {"id": "walrus-contracts", "split": "dev", "repo": "https://github.com/MystenLabs/walrus", "commit": "d5dcc057bedbb7d805b7d41c2bbc68d0c8582008", "paths": ["contracts"]},
+    {"id": "suilend", "split": "dev", "repo": "https://github.com/suilend/suilend", "commit": "d5ba83a617bb0778b48b0c3b1e77a87be81258ca", "paths": ["."]},
+    {"id": "scallop-lending", "split": "heldout", "repo": "https://github.com/scallop-io/sui-lending-protocol", "commit": "334e93a1232a1d9417466080ae24491be3f7b27c", "paths": ["."]},
+    {"id": "cetus-clmm-interface", "split": "heldout", "repo": "https://github.com/CetusProtocol/cetus-clmm-interface", "commit": "cdc396e86b6a5a36e3961facf27e33d192a318cb", "paths": ["."]},
+    {"id": "mysten-apps", "split": "heldout", "repo": "https://github.com/MystenLabs/apps", "commit": "7a07937149c0af057be8f6747e60d0f1acd88fde", "paths": ["."]},
+    {"id": "kai-sui-smart-contracts", "split": "heldout", "repo": "https://github.com/kunalabs-io/sui-smart-contracts", "commit": "1bba034a6152bdb91ed10262a5082721583c24e8", "paths": ["."]}
+  ]
+}
