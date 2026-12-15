@@ -1,0 +1,1974 @@
+{
+  "cap": "CAP-0087",
+  "wycheproof_commit": "cb2308fa39a7451e03405ef4796d62dc9924d82d",
+  "seed": 87,
+  "quick": false,
+  "backends": [
+    "dilithium_py",
+    "pqcrypto"
+  ],
+  "platform": {
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "system": "Linux"
+  },
+  "wycheproof": {
+    "ML-DSA-44": {
+      "vectors": 180,
+      "valid": 77,
+      "by_flag": {
+        "(none)": {
+          "pass": 1
+        },
+        "BoundaryCondition": {
+          "pass": 61
+        },
+        "IncorrectPublicKeyLength": {
+          "pass": 4
+        },
+        "IncorrectSignatureLength": {
+          "pass": 3
+        },
+        "InfinityNormViolation": {
+          "pass": 42
+        },
+        "InvalidContext": {
+          "pass": 5
+        },
+        "InvalidHintsEncoding": {
+          "pass": 8
+        },
+        "InvalidPrivateKey": {
+          "pass": 2
+        },
+        "InvalidSignature": {
+          "pass": 33
+        },
+        "ManySteps": {
+          "pass": 44
+        },
+        "ModifiedSignature": {
+          "pass": 7
+        },
+        "ValidSignature": {
+          "pass": 63,
+          "fail": 1
+        },
+        "ZeroPublicKey": {
+          "pass": 35
+        }
+      }
+    },
+    "ML-DSA-65": {
+      "vectors": 210,
+      "valid": 79,
+      "by_flag": {
+        "(none)": {
+          "pass": 1
+        },
+        "BoundaryCondition": {
+          "pass": 75
+        },
+        "IncorrectPublicKeyLength": {
+          "pass": 4
+        },
+        "IncorrectSignatureLength": {
+          "pass": 3
+        },
+        "InfinityNormViolation": {
+          "pass": 52
+        },
+        "InvalidContext": {
+          "pass": 5
+        },
+        "InvalidHintsEncoding": {
+          "pass": 9
+        },
+        "InvalidPrivateKey": {
+          "pass": 2
+        },
+        "InvalidSignature": {
+          "pass": 49
+        },
+        "ManySteps": {
+          "pass": 48
+        },
+        "ModifiedSignature": {
+          "pass": 8
+        },
+        "ValidSignature": {
+          "pass": 65,
+          "fail": 1
+        },
+        "ZeroPublicKey": {
+          "pass": 51
+        }
+      }
+    },
+    "ML-DSA-87": {
+      "vectors": 241,
+      "valid": 71,
+      "by_flag": {
+        "(none)": {
+          "pass": 1
+        },
+        "BoundaryCondition": {
+          "pass": 91
+        },
+        "IncorrectPublicKeyLength": {
+          "pass": 4
+        },
+        "IncorrectSignatureLength": {
+          "pass": 3
+        },
+        "InfinityNormViolation": {
+          "pass": 72
+        },
+        "InvalidContext": {
+          "pass": 5
+        },
+        "InvalidHintsEncoding": {
+          "pass": 9
+        },
+        "InvalidPrivateKey": {
+          "pass": 2
+        },
+        "InvalidSignature": {
+          "pass": 65
+        },
+        "ManySteps": {
+          "pass": 39
+        },
+        "MissingReduction": {
+          "pass": 2
+        },
+        "ModifiedSignature": {
+          "pass": 10
+        },
+        "ValidSignature": {
+          "pass": 56,
+          "fail": 1
+        },
+        "ZeroPublicKey": {
+          "pass": 67
+        }
+      }
+    }
+  },
+  "differential": {
+    "ML-DSA-44": {
+      "signatures": 100,
+      "by_signer": {
+        "pqcrypto": 37,
+        "dilithium_py": 63
+      },
+      "signer_refusals": {
+        "pqcrypto": 13
+      }
+    },
+    "ML-DSA-65": {
+      "signatures": 100,
+      "by_signer": {
+        "pqcrypto": 40,
+        "dilithium_py": 60
+      },
+      "signer_refusals": {
+        "pqcrypto": 10
+      }
+    },
+    "ML-DSA-87": {
+      "signatures": 100,
+      "by_signer": {
+        "pqcrypto": 42,
+        "dilithium_py": 58
+      },
+      "signer_refusals": {
+        "pqcrypto": 8
+      }
+    }
+  },
+  "boundaries": {
+    "ML-DSA-44": 15,
+    "ML-DSA-65": 15,
+    "ML-DSA-87": 15
+  },
+  "mutations": {
+    "ML-DSA-44": {
+      "signature": 2420,
+      "public_key": 256,
+      "message": 100
+    },
+    "ML-DSA-65": {
+      "signature": 3309,
+      "public_key": 256,
+      "message": 100
+    },
+    "ML-DSA-87": {
+      "signature": 4627,
+      "public_key": 256,
+      "message": 100
+    }
+  },
+  "context_sweep": {
+    "ML-DSA-44": {
+      "dilithium_py": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "pqcrypto": {
+        "accepted": 254,
+        "max_context": 253
+      }
+    },
+    "ML-DSA-65": {
+      "dilithium_py": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "pqcrypto": {
+        "accepted": 254,
+        "max_context": 253
+      }
+    },
+    "ML-DSA-87": {
+      "dilithium_py": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "pqcrypto": {
+        "accepted": 254,
+        "max_context": 253
+      }
+    }
+  },
+  "message_size": {
+    "ML-DSA-44": {
+      "1048576": {
+        "pqcrypto": true,
+        "dilithium_py": true
+      },
+      "1048577": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    }
+  },
+  "checks": 13464,
+  "disagreements": [
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#5",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#6",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#7",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#16",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#19",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#21",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#25",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#38",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#50",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#55",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#58",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#66",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#74",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#76",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#82",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#88",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#92",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#96",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#8",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#14",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#20",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#30",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#33",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#39",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#44",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#48",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#49",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#68",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#69",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#72",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#73",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#78",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#80",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#91",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#10",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#18",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#27",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#52",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#59",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#60",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#61",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#79",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#90",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#94",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#98",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    },
+    {
+      "section": "message_size",
+      "case": "msg1048577",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true
+      }
+    }
+  ],
+  "wrong_verdicts": [
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 11
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 11
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 11
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#5",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#6",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2853
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#7",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 5
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#16",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3680
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#19",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2321
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#21",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#25",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#38",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2109
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#50",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#55",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#58",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#66",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#74",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#76",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#82",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3818
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#88",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#92",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2388
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#96",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#8",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#14",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3699
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#20",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1412
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#30",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#33",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#39",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#44",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#48",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#49",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#68",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 975
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#69",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#72",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3072
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#73",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#78",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#80",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#91",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#10",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#18",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#27",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#52",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#59",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#60",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3426
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#61",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2835
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#79",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2237
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#90",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#94",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1907
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#98",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2178
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 64
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 64
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 64
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 64
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 64
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 64
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 7
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 7
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 7
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 7
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 7
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 7
+    },
+    {
+      "section": "message_size",
+      "case": "msg1048577",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 0,
+      "msg_len": 1048577
+    }
+  ],
+  "digest": "f8db593d63b83c4118833743b9daabe8999fa56d05f7937864e48f06bd79f100",
+  "seconds": 166.5,
+  "findings": {
+    "F1": {
+      "summary": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses contexts of 254 and 255 bytes: it checks the 2-byte domain prefix plus context against 255",
+      "cases": 88,
+      "levels": [
+        44,
+        65,
+        87
+      ]
+    },
+    "F2": {
+      "summary": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses messages over 1 MiB, a limit FIPS 204 does not set",
+      "cases": 1,
+      "levels": [
+        44
+      ]
+    }
+  },
+  "unexplained": [],
+  "ok": true
+}

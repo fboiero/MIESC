@@ -1,0 +1,74 @@
+# Optional, non-required workflow for stellar-pq (CAP-0087 ML-DSA conformance).
+name: stellar-pq (CAP-0087 conformance) — optional
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feat/stellar-pq-**"
+  pull_request:
+    paths:
+      - "stellar-pq/**"
+      - ".github/workflows/stellar-pq.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    name: CAP-0087 conformance (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: stellar-pq
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Unit tests
+        run: python -m pytest -q tests
+
+      - name: Full conformance run
+        run: python -m cap87.conformance --out out/conformance-${{ matrix.arch }}.json
+
+      - name: Cost shape
+        run: python -m cap87.costs --out out/costs-${{ matrix.arch }}.json
+
+      - name: Upload results
+        uses: actions/upload-artifact@v7
+        with:
+          name: stellar-pq-${{ matrix.arch }}
+          path: stellar-pq/out/
+
+  determinism:
+    name: Same verdicts on x86_64 and arm64
+    needs: conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stellar-pq-*
+          merge-multiple: true
+      - name: Compare verdict digests
+        run: |
+          a=$(python3 -c "import json;print(json.load(open('conformance-x86_64.json'))['digest'])")
+          b=$(python3 -c "import json;print(json.load(open('conformance-arm64.json'))['digest'])")
+          echo "x86_64: $a"; echo "arm64:  $b"
+          test "$a" = "$b"

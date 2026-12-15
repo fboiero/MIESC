@@ -7,6 +7,16 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`stellar-pq/`: CAP-0087 ML-DSA conformance suite.** Models the Soroban host functions
+  `verify_sig_ml_dsa_{44,65,87}` and runs every input through two independent ML-DSA
+  implementations (`pqcrypto`, Rust; `dilithium-py`, pure Python): pinned Wycheproof vectors
+  (631), cross-implementation signatures, every context length 0–255, single-bit corruption of
+  every signature byte, and a verification cost-shape fit. CI runs on x86_64 and arm64 and
+  compares verdict digests. Found that `backbone-ml-dsa` 0.2.0 (behind `pqcrypto` 1.0.0) refuses
+  254- and 255-byte contexts and messages over 1 MiB.
+
 ### Security
 
 - **Dependency CVE remediation.** Pinned `filelock>=4.2.1` (core dependency) to exclude the
