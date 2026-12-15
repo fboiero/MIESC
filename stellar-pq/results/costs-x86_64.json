@@ -1,0 +1,127 @@
+{
+  "backend": "pqcrypto",
+  "machine": "x86_64",
+  "reps": 200,
+  "levels": {
+    "ML-DSA-44": {
+      "fixed_us": 102.45,
+      "per_kib_us": 2.867,
+      "r2": 0.9753,
+      "points": [
+        {
+          "bytes": 0,
+          "median_us": 88.39
+        },
+        {
+          "bytes": 256,
+          "median_us": 89.01
+        },
+        {
+          "bytes": 1024,
+          "median_us": 116.87
+        },
+        {
+          "bytes": 4096,
+          "median_us": 125.94
+        },
+        {
+          "bytes": 8192,
+          "median_us": 129.65
+        },
+        {
+          "bytes": 16384,
+          "median_us": 147.67
+        },
+        {
+          "bytes": 32768,
+          "median_us": 198.67
+        },
+        {
+          "bytes": 65536,
+          "median_us": 282.42
+        }
+      ],
+      "fixed_vs_44": 1.0
+    },
+    "ML-DSA-65": {
+      "fixed_us": 144.64,
+      "per_kib_us": 2.102,
+      "r2": 0.99,
+      "points": [
+        {
+          "bytes": 0,
+          "median_us": 148.78
+        },
+        {
+          "bytes": 256,
+          "median_us": 150.3
+        },
+        {
+          "bytes": 1024,
+          "median_us": 150.51
+        },
+        {
+          "bytes": 4096,
+          "median_us": 149.66
+        },
+        {
+          "bytes": 8192,
+          "median_us": 157.42
+        },
+        {
+          "bytes": 16384,
+          "median_us": 173.41
+        },
+        {
+          "bytes": 32768,
+          "median_us": 206.69
+        },
+        {
+          "bytes": 65536,
+          "median_us": 283.61
+        }
+      ],
+      "fixed_vs_44": 1.41
+    },
+    "ML-DSA-87": {
+      "fixed_us": 224.71,
+      "per_kib_us": 2.035,
+      "r2": 0.9991,
+      "points": [
+        {
+          "bytes": 0,
+          "median_us": 226.96
+        },
+        {
+          "bytes": 256,
+          "median_us": 224.67
+        },
+        {
+          "bytes": 1024,
+          "median_us": 227.8
+        },
+        {
+          "bytes": 4096,
+          "median_us": 232.21
+        },
+        {
+          "bytes": 8192,
+          "median_us": 240.41
+        },
+        {
+          "bytes": 16384,
+          "median_us": 256.22
+        },
+        {
+          "bytes": 32768,
+          "median_us": 288.15
+        },
+        {
+          "bytes": 65536,
+          "median_us": 356.15
+        }
+      ],
+      "fixed_vs_44": 2.19
+    }
+  }
+}

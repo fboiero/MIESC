@@ -1,0 +1,2 @@
+dilithium-py==1.5.1
+pqcrypto==1.0.0
