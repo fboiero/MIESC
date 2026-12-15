@@ -404,3 +404,6 @@ _archive/
 # Thesis delivery PDF build artifacts
 docs/tesis/build/
 benchmarks/datasets/defihacklabs/
+
+# Real-world Sui Move sources fetched at pinned commits
+benchmarks/datasets/sui-move-realworld/.fetch-cache/

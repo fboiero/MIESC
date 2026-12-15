@@ -86,6 +86,22 @@
       "tier": "smoke",
       "label": "clean",
       "class": "hot_potato_abuse"
+    },
+    {
+      "id": "admin-cap/vulnerable",
+      "path": "admin-cap-leak/sources/treasury_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "capability_leak",
+      "expected_pattern": "capability_minted_publicly",
+      "function": "new_admin_cap"
+    },
+    {
+      "id": "admin-cap/fixed",
+      "path": "admin-cap-leak/sources/treasury_fixed.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "capability_leak"
     }
   ]
 }

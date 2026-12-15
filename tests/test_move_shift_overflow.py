@@ -51,15 +51,38 @@ def test_no_finding_on_patched_or_unrelated_code(name):
     assert _shift_findings(POC / name) == []
 
 
-def test_unguarded_shift_is_medium():
+def test_unguarded_shift_is_not_reported():
+    # Retired rule: on the Sui framework and DeepBook every unguarded shift was intentional
+    # (bit packing, widening casts, round-trip checks). See sui_move_realworld_eval.py.
     src = """module a::m;
 public fun scale(x: u256): u256 {
     x << 64
 }
 """
+    assert _shift_findings(src) == []
+
+
+def test_off_by_one_guard_is_high():
+    # integer-mate after the first Cetus patch (commit ffb2292).
+    src = """module a::m;
+public fun checked_shlw(n: u256): (u256, bool) {
+    let mask = 1 << 192;
+    if (n > mask) { (0, true) } else { ((n << 64), false) }
+}
+"""
     findings = _shift_findings(src)
-    assert [f["severity"] for f in findings] == ["Medium"]
-    assert "unchecked_left_shift" in findings[0]["description"]
+    assert [f["severity"] for f in findings] == ["High"]
+    assert "shift_overflow_guard_off_by_one" in findings[0]["description"]
+
+
+def test_correct_guard_is_clean():
+    src = """module a::m;
+public fun checked_shlw(n: u256): (u256, bool) {
+    let bound = 1 << 192;
+    if (n >= bound) { (0, true) } else { ((n << 64), false) }
+}
+"""
+    assert _shift_findings(src) == []
 
 
 def test_guarded_shift_and_literal_shift_are_clean():

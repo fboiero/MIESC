@@ -2,10 +2,10 @@
   "tier": "smoke",
   "note": "smoke: written by MIESC authors to exhibit a class, then scanned. Detection counts only; no recall or precision rate is published from this tier.",
   "analyzer": "move-analyzer-sui 1.0.0",
-  "vulnerable_entries": 4,
-  "detected": 4,
+  "vulnerable_entries": 5,
+  "detected": 5,
   "missed": 0,
-  "clean_entries": 4,
+  "clean_entries": 5,
   "clean_with_findings": 0,
   "findings_in_unlabelled_files": {},
   "entries": [
@@ -70,6 +70,22 @@
     },
     {
       "id": "receipt-drop/fixed",
+      "label": "clean",
+      "expected_pattern": null,
+      "outcome": "clean",
+      "patterns": []
+    },
+    {
+      "id": "admin-cap/vulnerable",
+      "label": "vulnerable",
+      "expected_pattern": "capability_minted_publicly",
+      "outcome": "detected",
+      "patterns": [
+        "capability_minted_publicly"
+      ]
+    },
+    {
+      "id": "admin-cap/fixed",
       "label": "clean",
       "expected_pattern": null,
       "outcome": "clean",
