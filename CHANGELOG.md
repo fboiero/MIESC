@@ -7,6 +7,19 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **bitcoin-pq (MIT): QR-Verify and QR-Audit.** `bitcoin-pq/qrverify` is an independent
+  executable specification of BIP-360 (P2MR) spend validation with BIP-341/342 signature
+  messages and BIP-340 verification; `python -m qrverify.conformance` checks it against the
+  pinned official vectors (12/12 valid inputs with matching intermediates, 11/11 invalid spends
+  with the vector's error, 16/16 construction leaves), differentially against the reference
+  implementation (566/566 leaves over 300 random trees), with 44,232/44,232 witness bit-flip
+  mutations rejected and 133/133 control-block boundaries. It surfaces one spec/reference
+  divergence: the reference refuses empty leaf scripts that the validation rules accept.
+  `bitcoin-pq/qraudit` classifies UTXOs by quantum exposure (structural, reuse, hidden) and
+  orders migration, locally. Optional workflow `bitcoin-pq.yml`.
+
 ### Security
 
 - **Dependency CVE remediation.** Pinned `filelock>=4.2.1` (core dependency) to exclude the

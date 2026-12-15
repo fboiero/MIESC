@@ -1,0 +1,62 @@
+{
+  "summary": {
+    "by_exposure": {
+      "structural": {
+        "coins": 2,
+        "value_sats": 5250000000
+      },
+      "reuse": {
+        "coins": 1,
+        "value_sats": 80000000
+      },
+      "hidden": {
+        "coins": 2,
+        "value_sats": 150000000
+      }
+    },
+    "exposed_value_sats": 5330000000,
+    "exposed_share": 0.9726277372262774
+  },
+  "coins": [
+    {
+      "priority": 1,
+      "outpoint": "genesis:0",
+      "exposure": "structural",
+      "script_type": "p2pk",
+      "value_sats": 5000000000,
+      "label": "early P2PK"
+    },
+    {
+      "priority": 2,
+      "outpoint": "cold-1:0",
+      "exposure": "structural",
+      "script_type": "p2tr",
+      "value_sats": 250000000,
+      "label": "Taproot cold wallet"
+    },
+    {
+      "priority": 3,
+      "outpoint": "hot-1:1",
+      "exposure": "reuse",
+      "script_type": "p2wpkh",
+      "value_sats": 80000000,
+      "label": "hot wallet (address reused)"
+    },
+    {
+      "priority": 4,
+      "outpoint": "vault-1:0",
+      "exposure": "hidden",
+      "script_type": "p2sh",
+      "value_sats": 120000000,
+      "label": "P2SH never spent from"
+    },
+    {
+      "priority": 5,
+      "outpoint": "new-1:0",
+      "exposure": "hidden",
+      "script_type": "p2mr",
+      "value_sats": 30000000,
+      "label": "already on P2MR"
+    }
+  ]
+}

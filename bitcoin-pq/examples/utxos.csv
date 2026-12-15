@@ -1,0 +1,7 @@
+outpoint,value_sats,address_or_script,label
+# Illustrative values; the first script is the public genesis-block P2PK key.
+genesis:0,5000000000,4104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac,early P2PK
+cold-1:0,250000000,bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0,Taproot cold wallet
+hot-1:1,80000000,BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4,hot wallet (address reused)
+vault-1:0,120000000,3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy,P2SH never spent from
+new-1:0,30000000,bc1zdskuzp4ts94h87ws0c7drmev3sf9dagewj8qsylyahfyqhf800hsam4d6e,already on P2MR
