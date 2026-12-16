@@ -188,9 +188,9 @@
     }
   },
   "boundaries": {
-    "ML-DSA-44": 15,
-    "ML-DSA-65": 15,
-    "ML-DSA-87": 15
+    "ML-DSA-44": 13,
+    "ML-DSA-65": 13,
+    "ML-DSA-87": 13
   },
   "mutations": {
     "ML-DSA-44": {
@@ -1950,7 +1950,7 @@
     }
   ],
   "digest": "f8db593d63b83c4118833743b9daabe8999fa56d05f7937864e48f06bd79f100",
-  "seconds": 166.5,
+  "seconds": 177.6,
   "findings": {
     "F1": {
       "summary": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses contexts of 254 and 255 bytes: it checks the 2-byte domain prefix plus context against 255",

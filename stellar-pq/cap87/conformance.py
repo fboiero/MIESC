@@ -143,7 +143,7 @@ def boundaries(ledger: Ledger, rng: random.Random) -> dict:
         ledger.run("boundaries", "sig+1", level, pk, b"", sig + b"\x00", b"", False)
         ledger.run("boundaries", "zero-pk", level, bytes(p.pk_len), b"", sig, b"", False)
         ledger.run("boundaries", "zero-sig", level, pk, b"", bytes(p.sig_len), b"", False)
-        cases += 8 + 2
+        cases += 8
         out[f"ML-DSA-{level}"] = cases
     return out
 
@@ -152,7 +152,6 @@ def context_sweep(ledger: Ledger, rng: random.Random) -> dict:
     """Every context length 0..255 per level; reports the largest each backend accepts."""
     out = {}
     for level in PARAMS:
-        pk, _ = keygen_and_sign(level, b"", b"", "dilithium_py", seed=rng.randbytes(48))
         accepted: dict[str, list[int]] = defaultdict(list)
         for n in range(MAX_CONTEXT + 1):
             ctx = rng.randbytes(n)

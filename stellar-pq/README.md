@@ -1,5 +1,7 @@
 # stellar-pq: CAP-0087 ML-DSA conformance suite
 
+First version of `soroban-pq-conformance`. It checks the CAP-0087 rules across independent ML-DSA libraries; it does not yet drive the Soroban host itself.
+
 Independent checks for [CAP-0087](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md),
 the Soroban host functions `verify_sig_ml_dsa_{44,65,87}`. This is the start of
 work package 1 of the UTN-FRVM proposal *Post-Quantum Account Security for Stellar*.
@@ -22,7 +24,7 @@ Full run, seed 87, x86_64 (`results/conformance-x86_64.json`), 13,464 checks per
 | Every context length 0–255 | 256 | 256 | 256 | `pqcrypto` accepts up to 253 bytes (F1) |
 | Single-bit corruption of every signature byte | 2,420 | 3,309 | 4,627 | all trap on both |
 | Corrupted public key / message | 256 / 100 | 256 / 100 | 256 / 100 | all trap on both |
-| Length and boundary cases | 15 | 15 | 15 | as specified, except F1 |
+| Length and boundary cases | 13 | 13 | 13 | as specified, except F1 |
 
 Apart from F1 and F2 the two backends agree on every input. CI runs the full suite on
 x86_64 and arm64 and requires the same verdict digest on both.
@@ -38,7 +40,7 @@ invalid, including Wycheproof's "longest context" vector at all three levels.
 For a Soroban host built on this library, a valid call with a 254- or 255-byte
 context would trap, against CAP-0087 and FIPS 204. For HashML-DSA the same check
 also counts the OID and hash, so the usable context is shorter still.
-Tests: `test_finding_f1_*`.
+Tests: `test_finding_f1_*`. Reported upstream as [backbone-hq/pqcrypto#24](https://github.com/backbone-hq/pqcrypto/issues/24).
 
 **F2. Messages over 1 MiB are refused** by the same library, in signing and in
 verification. FIPS 204 sets no such limit. Soroban's object size limits make this
@@ -78,4 +80,4 @@ python -m cap87.costs
 - `cap87/costs.py` — verification cost shape.
 - `third_party/wycheproof/` — pinned Wycheproof vectors (Apache-2.0).
 
-MIT licensed. Part of [MIESC](https://github.com/fboiero/MIESC).
+Licensed under Apache-2.0 (this folder only; the rest of [MIESC](https://github.com/fboiero/MIESC) is AGPL-3.0).
