@@ -10,7 +10,6 @@ that the rules modelled in `spec.py` are being applied, not one library's quirks
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable
 
 from .spec import Backend
 
@@ -51,14 +50,3 @@ def keygen_and_sign(level: int, msg: bytes, ctx: bytes, signer: str = "pqcrypto"
         sig = impl.sign(sk, msg, ctx=ctx, deterministic=True)
         return pk, sig
     raise ValueError(signer)
-
-
-def available() -> dict[str, Callable]:
-    out = {}
-    for name, fn in BACKENDS.items():
-        try:
-            fn(44, b"\0" * 1312, b"", b"\0" * 2420, b"")
-        except Exception:  # noqa: BLE001
-            pass
-        out[name] = fn
-    return out
