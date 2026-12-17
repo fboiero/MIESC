@@ -1,0 +1,6 @@
+{
+  "name": "cap87-noble-verify",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@noble/post-quantum": "0.8.0" }
+}
