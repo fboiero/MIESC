@@ -33,7 +33,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .backends import BACKENDS, keygen_and_sign
+from .backends import BACKENDS, keygen_and_sign, select
 from .spec import MAX_CONTEXT, PARAMS, accepts
 
 HERE = Path(__file__).resolve().parent.parent
@@ -49,21 +49,29 @@ class Ledger:
         self.checks = 0
         self.disagreements: list[dict] = []
         self.wrong: list[dict] = []
+        self.unsupported: Counter = Counter()
 
     def run(self, section: str, label: str, level: int, pk: bytes, msg: bytes,
-            sig: bytes, ctx: bytes, expect: bool) -> dict[str, bool]:
+            sig: bytes, ctx: bytes, expect: bool,
+            flags: tuple[str, ...] = ()) -> dict[str, bool | None]:
+        # None means the backend's API cannot express this input; it is not a verdict.
         verdicts = {n: accepts(level, pk, msg, sig, ctx, f) for n, f in BACKENDS.items()}
         self.checks += 1
         self.h.update(f"{section}|{label}|{level}|".encode())
-        self.h.update("".join("1" if verdicts[n] else "0" for n in sorted(verdicts)).encode())
-        if len(set(verdicts.values())) > 1:
+        self.h.update("".join("-" if verdicts[n] is None else "1" if verdicts[n] else "0"
+                              for n in sorted(verdicts)).encode())
+        given = {n: v for n, v in verdicts.items() if v is not None}
+        for n in verdicts.keys() - given.keys():
+            self.unsupported[n] += 1
+        if len(set(given.values())) > 1:
             self.disagreements.append({"section": section, "case": label, "level": level,
                                        "verdicts": verdicts})
-        for n, v in verdicts.items():
+        for n, v in given.items():
             if v != expect:
                 self.wrong.append({"section": section, "case": label, "level": level,
                                    "backend": n, "expected_accept": expect, "accepted": v,
-                                   "ctx_len": len(ctx), "msg_len": len(msg)})
+                                   "ctx_len": len(ctx), "msg_len": len(msg),
+                                   "flags": list(flags)})
         return verdicts
 
 
@@ -81,7 +89,8 @@ def wycheproof(ledger: Ledger) -> dict:
                 ctx = bytes.fromhex(t.get("ctx", ""))
                 expect = t["result"] == "valid"
                 before = len(ledger.wrong)
-                ledger.run("wycheproof", f"tc{t['tcId']}", level, pk, msg, sig, ctx, expect)
+                ledger.run("wycheproof", f"tc{t['tcId']}", level, pk, msg, sig, ctx, expect,
+                           tuple(t["flags"]))
                 ok = len(ledger.wrong) == before
                 for flag in t["flags"] or ["(none)"]:
                     by_flag[flag]["pass" if ok else "fail"] += 1
@@ -121,6 +130,25 @@ def differential(ledger: Ledger, rng: random.Random, per_level: int) -> dict:
             made[signer] += 1
         out[f"ML-DSA-{level}"] = {"signatures": sum(made.values()), "by_signer": dict(made),
                                   "signer_refusals": dict(refusals)}
+    return out
+
+
+def cross_sign(ledger: Ledger, rng: random.Random, per_level: int) -> dict:
+    """Signatures made by the optional libraries that can sign, checked by every backend."""
+    signers = [s for s in ("openssl", "liboqs") if s in BACKENDS]
+    out = {}
+    for level in PARAMS:
+        made = Counter()
+        for signer in signers:
+            for i in range(per_level):
+                msg = rng.randbytes(rng.choice([0, 1, 32, rng.randrange(0, 4097)]))
+                ctx = rng.randbytes(_ctx_len(rng))
+                pk, sig = keygen_and_sign(level, msg, ctx, signer)
+                ledger.run("cross_sign", f"{signer}#{i}", level, pk, msg, sig, ctx, True)
+                other = ctx + b"\x00" if len(ctx) < MAX_CONTEXT else ctx[:-1]
+                ledger.run("cross_sign", f"{signer}#{i}/ctx", level, pk, msg, sig, other, False)
+                made[signer] += 1
+        out[f"ML-DSA-{level}"] = dict(made)
     return out
 
 
@@ -210,10 +238,23 @@ KNOWN_FINDINGS = {
           "it checks the 2-byte domain prefix plus context against 255",
     "F2": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses messages over 1 MiB, "
           "a limit FIPS 204 does not set",
+    "F3": "PQClean's AVX2 ML-DSA verifier (as shipped in quantcrypt 1.0.1) accepts signatures "
+          "whose z reaches the infinity-norm bound of FIPS 204 Algorithm 8 (127 of the 166 "
+          "Wycheproof InfinityNormViolation vectors). The same defect was "
+          "fixed in pq-crystals/dilithium on 2026-06-03 (issue #113); the fix is not in PQClean",
+    "F4": "PQClean's AVX2 ML-DSA verifier (as shipped in quantcrypt 1.0.1) rejects the valid "
+          "Wycheproof boundary vector flagged ZeroPublicKey (use_hint(1, 0)), which the "
+          "portable build and every other backend accept",
 }
 
 
 def _finding(w: dict) -> str | None:
+    if w["backend"] == "pqclean_avx2":
+        if not w["expected_accept"] and "InfinityNormViolation" in w.get("flags", ()):
+            return "F3"
+        if w["expected_accept"] and "ZeroPublicKey" in w.get("flags", ()):
+            return "F4"
+        return None
     if w["backend"] != "pqcrypto" or not w["expected_accept"]:
         return None
     if w["ctx_len"] in (MAX_CONTEXT - 1, MAX_CONTEXT):
@@ -231,7 +272,8 @@ def classify(wrong: list[dict]) -> tuple[dict, list[dict]]:
         if f is None:
             unexplained.append(w)
             continue
-        e = explained.setdefault(f, {"summary": KNOWN_FINDINGS[f], "cases": 0, "levels": set()})
+        e = explained.setdefault(f, {"summary": KNOWN_FINDINGS[f], "backend": w["backend"],
+                                     "cases": 0, "levels": set()})
         e["cases"] += 1
         e["levels"].add(w["level"])
     for e in explained.values():
@@ -239,7 +281,8 @@ def classify(wrong: list[dict]) -> tuple[dict, list[dict]]:
     return explained, unexplained
 
 
-def run(quick: bool = False, seed: int = 87) -> dict:
+def run(quick: bool = False, seed: int = 87, backends: str = "core") -> dict:
+    versions = select(backends)
     rng = random.Random(seed)
     ledger = Ledger()
     t0 = time.time()
@@ -249,6 +292,7 @@ def run(quick: bool = False, seed: int = 87) -> dict:
         "seed": seed,
         "quick": quick,
         "backends": sorted(BACKENDS),
+        "backend_versions": versions,
         "platform": {"machine": platform.machine(), "python": platform.python_version(),
                      "system": platform.system()},
         "wycheproof": wycheproof(ledger),
@@ -258,7 +302,12 @@ def run(quick: bool = False, seed: int = 87) -> dict:
         "context_sweep": context_sweep(ledger, rng),
         "message_size": message_size(ledger, rng),
     }
+    if any(s in BACKENDS for s in ("openssl", "liboqs")):
+        # Runs last, so the verdict order of the sections above does not depend on it.
+        report["cross_sign"] = cross_sign(ledger, rng, 5 if quick else 50)
     report["checks"] = ledger.checks
+    report["verdicts"] = ledger.checks * len(BACKENDS) - sum(ledger.unsupported.values())
+    report["unsupported"] = dict(sorted(ledger.unsupported.items()))
     report["disagreements"] = ledger.disagreements
     report["wrong_verdicts"] = ledger.wrong
     report["digest"] = ledger.h.hexdigest()
@@ -274,14 +323,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seed", type=int, default=87)
+    ap.add_argument("--backends", default="core",
+                    help='"core" (default), "all", or a comma-separated list of extra backends')
     ap.add_argument("--out")
     a = ap.parse_args(argv)
-    rep = run(a.quick, a.seed)
+    rep = run(a.quick, a.seed, a.backends)
     text = json.dumps(rep, indent=2)
     if a.out:
         os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
         Path(a.out).write_text(text + "\n")
-    summary = {k: rep[k] for k in ("checks", "seconds", "ok", "digest")}
+    summary = {k: rep[k] for k in ("backends", "checks", "verdicts", "seconds", "ok", "digest")}
+    summary["unsupported"] = rep["unsupported"]
     summary["disagreements"] = len(rep["disagreements"])
     summary["wrong_verdicts"] = len(rep["wrong_verdicts"])
     summary["findings"] = {k: v["cases"] for k, v in rep["findings"].items()}

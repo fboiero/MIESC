@@ -101,3 +101,59 @@ def test_finding_f2_message_over_1mib_refused_by_pqcrypto():
     pk, sig = keygen_and_sign(44, msg, b"", "dilithium_py", seed=bytes(48))
     assert accepts(44, pk, msg, sig, b"", BACKENDS["dilithium_py"])
     assert not accepts(44, pk, msg, sig, b"", BACKENDS["pqcrypto"])
+
+
+# --- optional backends -------------------------------------------------------
+
+def test_unsupported_is_not_a_verdict():
+    from cap87.spec import PARAMS, Unsupported, accepts
+
+    def cannot(level, pk, msg, sig, ctx):
+        raise Unsupported("no context in this API")
+
+    p = PARAMS[44]
+    assert accepts(44, bytes(p.pk_len), b"m", bytes(p.sig_len), b"x", cannot) is None
+    # Length rules still come first: they are the host function's, not the backend's.
+    assert accepts(44, bytes(p.pk_len - 1), b"m", bytes(p.sig_len), b"x", cannot) is False
+
+
+def test_ledger_ignores_unsupported_backends(monkeypatch):
+    from cap87 import conformance
+    from cap87.spec import PARAMS, Unsupported
+
+    def yes(level, pk, msg, sig, ctx):
+        return True
+
+    def cannot(level, pk, msg, sig, ctx):
+        raise Unsupported("n/a")
+
+    monkeypatch.setattr(conformance, "BACKENDS", {"a": yes, "b": cannot})
+    ledger = conformance.Ledger()
+    p = PARAMS[44]
+    v = ledger.run("t", "c", 44, bytes(p.pk_len), b"m", bytes(p.sig_len), b"", True)
+    assert v == {"a": True, "b": None}
+    assert not ledger.disagreements and not ledger.wrong
+    assert ledger.unsupported == {"b": 1}
+
+
+def test_core_selection_is_the_default():
+    from cap87.backends import BACKENDS, select
+
+    versions = select("core")
+    assert sorted(BACKENDS) == ["dilithium_py", "pqcrypto"] == sorted(versions)
+
+
+def test_extra_findings_are_classified():
+    from cap87.conformance import classify
+
+    wrong = [
+        {"backend": "pqclean_avx2", "expected_accept": False, "accepted": True, "level": 44,
+         "ctx_len": 0, "msg_len": 47, "flags": ["InfinityNormViolation"]},
+        {"backend": "pqclean_avx2", "expected_accept": True, "accepted": False, "level": 44,
+         "ctx_len": 0, "msg_len": 11, "flags": ["ValidSignature", "ZeroPublicKey"]},
+        {"backend": "openssl", "expected_accept": True, "accepted": False, "level": 44,
+         "ctx_len": 0, "msg_len": 1, "flags": []},
+    ]
+    explained, unexplained = classify(wrong)
+    assert set(explained) == {"F3", "F4"}
+    assert [w["backend"] for w in unexplained] == ["openssl"]

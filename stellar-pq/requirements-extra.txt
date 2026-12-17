@@ -1,0 +1,5 @@
+# Optional backends for `python -m cap87.conformance --backends all`.
+# liboqs-python builds liboqs from source on first import (needs cmake and git).
+cryptography==50.0.1
+liboqs-python==0.17.0
+quantcrypt==1.0.1
