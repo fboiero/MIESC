@@ -47,6 +47,56 @@ verification. FIPS 204 sets no such limit. Soroban's object size limits make thi
 unreachable on-chain today, so it matters for off-chain tooling more than for the host.
 Test: `test_finding_f2_*`.
 
+## Six libraries, seven builds
+
+The CAP-0087 results above use the two core backends. With `--backends all` the
+same suite also runs OpenSSL, liboqs, Cloudflare CIRCL and both PQClean builds
+(`results/multibackend-x86_64.json`, seed 87, x86_64): 14,064 checks, 71,984
+verdicts.
+
+| Backend | Version under test | Language | Wrong verdicts |
+| --- | --- | --- | --- |
+| `openssl` | OpenSSL 4.0.2 via `cryptography` 50.0.1 | C | 0 |
+| `liboqs` | liboqs 0.17.0 via `liboqs-python` 0.17.0 | C | 0 |
+| `circl` | Cloudflare CIRCL v1.6.1 | Go | 0 |
+| `dilithium_py` | dilithium-py 1.5.1 | Python | 0 |
+| `pqclean` | PQClean portable build via `quantcrypt` 1.0.1 | C | 0 |
+| `pqclean_avx2` | PQClean AVX2 build via `quantcrypt` 1.0.1 | C, AVX2 | 130 (F3, F4) |
+| `pqcrypto` | pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) | Rust | 155 (F1, F2) |
+
+Signatures made by OpenSSL and liboqs (50 per level each) are accepted by every
+backend that can express the input, and trap under a different context.
+
+The `quantcrypt` binding exposes only the empty context and refuses empty
+messages. Those inputs are recorded as *unsupported* for the two PQClean builds
+(13,232 checks each) and are never counted as rejections, so PQClean is judged
+on the 832 checks its binding can express.
+
+**F3. PQClean's AVX2 verifier accepts signatures with an oversized `z`.** FIPS 204
+Algorithm 8 rejects a signature when the infinity norm of `z` reaches γ1 − β. The
+AVX2 `crypto_sign_verify_ctx` in PQClean skips that check ("shortness follows from
+unpacking"), which only bounds `z` by γ1. Of the 166 Wycheproof
+`InfinityNormViolation` vectors, 127 are accepted, at all three levels; the portable
+build of the same library rejects all 166. pq-crystals/dilithium fixed this on
+2026-06-03 ([issue #113](https://github.com/pq-crystals/dilithium/issues/113),
+commit `d35ba3f`); PQClean at `0586a82` (2026-08-04) and `quantcrypt` 1.0.1 still
+carry the old code. No forgery follows from it that we know of, but two verifiers
+that disagree on the same signature is exactly what a ledger cannot have.
+
+**F4. PQClean's AVX2 verifier rejects one valid boundary vector.** The Wycheproof
+vector flagged `ZeroPublicKey` ("signature that calls use_hint(1, 0)") is valid
+and is accepted by every other backend, including PQClean's portable build. The
+AVX2 build rejects it at all three levels. Cause not yet isolated.
+
+F3 and F4 show up only on x86_64 with AVX2: on other machines `quantcrypt` falls
+back to the portable build and the `pqclean_avx2` backend is not registered.
+
+```bash
+pip install -r requirements-extra.txt
+(cd backends/circl && go mod tidy && go build -o circl-verify .)
+python -m cap87.conformance --backends all --out results/multibackend-x86_64.json
+```
+
 ## Cost shape
 
 `python -m cap87.costs` times verification over messages of 0–64 KiB and fits

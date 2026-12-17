@@ -1,17 +1,35 @@
-"""Independent ML-DSA implementations used as backends.
+"""ML-DSA implementations used as backends.
 
-- `pqcrypto`: compiled Rust extension (PyPI `pqcrypto`).
-- `dilithium_py`: pure-Python FIPS 204 implementation (PyPI `dilithium-py`).
+Core backends (always required; the CAP-0087 results are computed on these):
 
-They share no code, so agreement between them on every input is evidence
-that the rules modelled in `spec.py` are being applied, not one library's quirks.
+- `pqcrypto`      compiled Rust extension (PyPI `pqcrypto`, backbone-ml-dsa).
+- `dilithium_py`  pure-Python FIPS 204 implementation (PyPI `dilithium-py`).
+
+Extra backends (optional; used when installed, selected with `--backends all`):
+
+- `openssl`  OpenSSL's ML-DSA through pyca/cryptography.
+- `liboqs`   Open Quantum Safe liboqs through liboqs-python.
+- `circl`    Cloudflare CIRCL (Go) through the helper in `backends/circl`.
+- `pqclean`       PQClean's portable ("clean") ML-DSA through quantcrypt.
+- `pqclean_avx2`  PQClean's AVX2 ML-DSA through quantcrypt (x86_64 only).
+                  The quantcrypt binding exposes only the empty context and
+                  refuses empty messages, so those inputs are Unsupported.
+
+Agreement between unrelated code bases on every input is evidence that the
+rules modelled in `spec.py` are being applied, not one library's quirks.
 """
 
 from __future__ import annotations
 
 import importlib
+import os
+import shutil
+import subprocess
+from pathlib import Path
 
-from .spec import Backend
+from .spec import Backend, Unsupported
+
+HERE = Path(__file__).resolve().parent.parent
 
 
 def _pqcrypto(level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> bool:
@@ -27,10 +45,131 @@ def _dilithium_py(level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> 
     return bool(impl.verify(pk, msg, sig, ctx=ctx))
 
 
-BACKENDS: dict[str, Backend] = {
+def _openssl(level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> bool:
+    mod = importlib.import_module("cryptography.hazmat.primitives.asymmetric.mldsa")
+    key = getattr(mod, f"MLDSA{level}PublicKey").from_public_bytes(pk)
+    key.verify(sig, msg, ctx)  # raises InvalidSignature on failure
+    return True
+
+
+def _liboqs(level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> bool:
+    oqs = importlib.import_module("oqs")
+    with oqs.Signature(f"ML-DSA-{level}") as v:
+        return bool(v.verify_with_ctx_str(msg, sig, ctx, pk))
+
+
+def _pqclean_variant(variant: str) -> Backend:
+    def verify(level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> bool:
+        if ctx:
+            raise Unsupported("quantcrypt exposes only the empty context")
+        if not msg:
+            raise Unsupported("quantcrypt refuses empty messages")
+        dss = importlib.import_module("quantcrypt.dss")
+        impl = getattr(dss, f"MLDSA_{level}")(getattr(dss.PQAVariant, variant))
+        return bool(impl.verify(pk, msg, sig, raises=False))
+    return verify
+
+
+class _Circl:
+    """Long-lived helper process; see backends/circl/main.go for the protocol."""
+
+    def __init__(self, binary: str) -> None:
+        self.binary = binary
+        self.proc: subprocess.Popen | None = None
+
+    def __call__(self, level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> bool:
+        if self.proc is None or self.proc.poll() is not None:
+            self.proc = subprocess.Popen([self.binary], stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE)
+        line = " ".join([str(level)] + [b.hex() or "-" for b in (pk, msg, sig, ctx)])
+        self.proc.stdin.write(line.encode() + b"\n")
+        self.proc.stdin.flush()
+        return self.proc.stdout.readline().strip() == b"1"
+
+
+def _circl_binary() -> str | None:
+    for cand in (os.environ.get("CAP87_CIRCL_VERIFY"), HERE / "backends" / "circl" / "circl-verify",
+                 shutil.which("circl-verify")):
+        if cand and Path(cand).is_file():
+            return str(cand)
+    return None
+
+
+CORE: dict[str, Backend] = {
     "pqcrypto": _pqcrypto,
     "dilithium_py": _dilithium_py,
 }
+
+# The suite reads this mapping. `select()` replaces its contents.
+BACKENDS: dict[str, Backend] = dict(CORE)
+
+
+def _version(dist: str) -> str:
+    from importlib import metadata
+    try:
+        return metadata.version(dist)
+    except metadata.PackageNotFoundError:
+        return "unknown"
+
+
+def extras() -> tuple[dict[str, Backend], dict[str, str]]:
+    """Optional backends that are importable here, with the versions under test."""
+    found: dict[str, Backend] = {}
+    versions: dict[str, str] = {}
+    try:
+        importlib.import_module("cryptography.hazmat.primitives.asymmetric.mldsa")
+        from cryptography.hazmat.backends.openssl import backend as ossl
+        found["openssl"] = _openssl
+        versions["openssl"] = f"{ossl.openssl_version_text()} via cryptography {_version('cryptography')}"
+    except Exception:  # noqa: BLE001 - absent or too old
+        pass
+    try:
+        oqs = importlib.import_module("oqs")
+        if "ML-DSA-44" in oqs.get_enabled_sig_mechanisms():
+            found["liboqs"] = _liboqs
+            versions["liboqs"] = f"liboqs {oqs.oqs_version()} via liboqs-python {oqs.oqs_python_version()}"
+    except BaseException:  # noqa: BLE001 - liboqs-python exits when the library is missing
+        pass
+    try:
+        dss = importlib.import_module("quantcrypt.dss")
+        found["pqclean"] = _pqclean_variant("REF")
+        versions["pqclean"] = f"PQClean clean via quantcrypt {_version('quantcrypt')}"
+        # quantcrypt silently falls back to the clean build when AVX2 is unavailable.
+        if dss.MLDSA_44(dss.PQAVariant.OPT_AMD).variant == dss.PQAVariant.OPT_AMD:
+            found["pqclean_avx2"] = _pqclean_variant("OPT_AMD")
+            versions["pqclean_avx2"] = f"PQClean avx2 via quantcrypt {_version('quantcrypt')}"
+    except Exception:  # noqa: BLE001
+        pass
+    binary = _circl_binary()
+    if binary:
+        found["circl"] = _Circl(binary)
+        versions["circl"] = "Cloudflare CIRCL v1.6.1 (backends/circl)"
+    return found, versions
+
+
+def select(names: str) -> dict[str, str]:
+    """Set the active backends: "core", "all", or a comma-separated list.
+
+    Returns the version string of every active backend.
+    """
+    versions = {"pqcrypto": f"pqcrypto {_version('pqcrypto')}",
+                "dilithium_py": f"dilithium-py {_version('dilithium-py')}"}
+    chosen = dict(CORE)
+    if names != "core":
+        found, extra_versions = extras()
+        versions.update(extra_versions)
+        if names == "all":
+            chosen.update(found)
+        else:
+            for n in names.split(","):
+                if n in CORE:
+                    continue
+                if n not in found:
+                    raise SystemExit(f"backend not available here: {n}")
+                chosen[n] = found[n]
+    BACKENDS.clear()
+    BACKENDS.update(chosen)
+    return {n: versions[n] for n in sorted(chosen)}
 
 
 def keygen_and_sign(level: int, msg: bytes, ctx: bytes, signer: str = "pqcrypto",
@@ -49,4 +188,13 @@ def keygen_and_sign(level: int, msg: bytes, ctx: bytes, signer: str = "pqcrypto"
         pk, sk = impl.keygen()
         sig = impl.sign(sk, msg, ctx=ctx, deterministic=True)
         return pk, sig
+    if signer == "openssl":
+        mod = importlib.import_module("cryptography.hazmat.primitives.asymmetric.mldsa")
+        sk = getattr(mod, f"MLDSA{level}PrivateKey").generate()
+        return sk.public_key().public_bytes_raw(), sk.sign(msg, ctx)
+    if signer == "liboqs":
+        oqs = importlib.import_module("oqs")
+        with oqs.Signature(f"ML-DSA-{level}") as s:
+            pk = s.generate_keypair()
+            return bytes(pk), bytes(s.sign_with_ctx_str(msg, ctx))
     raise ValueError(signer)

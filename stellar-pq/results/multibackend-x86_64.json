@@ -1,0 +1,7819 @@
+{
+  "cap": "CAP-0087",
+  "wycheproof_commit": "cb2308fa39a7451e03405ef4796d62dc9924d82d",
+  "seed": 87,
+  "quick": false,
+  "backends": [
+    "circl",
+    "dilithium_py",
+    "liboqs",
+    "openssl",
+    "pqclean",
+    "pqclean_avx2",
+    "pqcrypto"
+  ],
+  "backend_versions": {
+    "circl": "Cloudflare CIRCL v1.6.1 (backends/circl)",
+    "dilithium_py": "dilithium-py 1.5.1",
+    "liboqs": "liboqs 0.17.0 via liboqs-python 0.17.0",
+    "openssl": "OpenSSL 4.0.2 25 Aug 2026 via cryptography 50.0.1",
+    "pqclean": "PQClean clean via quantcrypt 1.0.1",
+    "pqclean_avx2": "PQClean avx2 via quantcrypt 1.0.1",
+    "pqcrypto": "pqcrypto 1.0.0"
+  },
+  "platform": {
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "system": "Linux"
+  },
+  "wycheproof": {
+    "ML-DSA-44": {
+      "vectors": 180,
+      "valid": 77,
+      "by_flag": {
+        "(none)": {
+          "pass": 1
+        },
+        "BoundaryCondition": {
+          "pass": 58,
+          "fail": 3
+        },
+        "IncorrectPublicKeyLength": {
+          "pass": 4
+        },
+        "IncorrectSignatureLength": {
+          "pass": 3
+        },
+        "InfinityNormViolation": {
+          "fail": 37,
+          "pass": 5
+        },
+        "InvalidContext": {
+          "pass": 5
+        },
+        "InvalidHintsEncoding": {
+          "pass": 8
+        },
+        "InvalidPrivateKey": {
+          "pass": 2
+        },
+        "InvalidSignature": {
+          "pass": 33
+        },
+        "ManySteps": {
+          "pass": 44
+        },
+        "ModifiedSignature": {
+          "pass": 7
+        },
+        "ValidSignature": {
+          "pass": 62,
+          "fail": 2
+        },
+        "ZeroPublicKey": {
+          "pass": 34,
+          "fail": 1
+        }
+      }
+    },
+    "ML-DSA-65": {
+      "vectors": 210,
+      "valid": 79,
+      "by_flag": {
+        "(none)": {
+          "pass": 1
+        },
+        "BoundaryCondition": {
+          "pass": 73,
+          "fail": 2
+        },
+        "IncorrectPublicKeyLength": {
+          "pass": 4
+        },
+        "IncorrectSignatureLength": {
+          "pass": 3
+        },
+        "InfinityNormViolation": {
+          "fail": 41,
+          "pass": 11
+        },
+        "InvalidContext": {
+          "pass": 5
+        },
+        "InvalidHintsEncoding": {
+          "pass": 9
+        },
+        "InvalidPrivateKey": {
+          "pass": 2
+        },
+        "InvalidSignature": {
+          "pass": 49
+        },
+        "ManySteps": {
+          "pass": 48
+        },
+        "ModifiedSignature": {
+          "pass": 8
+        },
+        "ValidSignature": {
+          "pass": 64,
+          "fail": 2
+        },
+        "ZeroPublicKey": {
+          "pass": 50,
+          "fail": 1
+        }
+      }
+    },
+    "ML-DSA-87": {
+      "vectors": 241,
+      "valid": 71,
+      "by_flag": {
+        "(none)": {
+          "pass": 1
+        },
+        "BoundaryCondition": {
+          "pass": 88,
+          "fail": 3
+        },
+        "IncorrectPublicKeyLength": {
+          "pass": 4
+        },
+        "IncorrectSignatureLength": {
+          "pass": 3
+        },
+        "InfinityNormViolation": {
+          "pass": 23,
+          "fail": 49
+        },
+        "InvalidContext": {
+          "pass": 5
+        },
+        "InvalidHintsEncoding": {
+          "pass": 9
+        },
+        "InvalidPrivateKey": {
+          "pass": 2
+        },
+        "InvalidSignature": {
+          "pass": 65
+        },
+        "ManySteps": {
+          "pass": 39
+        },
+        "MissingReduction": {
+          "pass": 2
+        },
+        "ModifiedSignature": {
+          "pass": 10
+        },
+        "ValidSignature": {
+          "pass": 55,
+          "fail": 2
+        },
+        "ZeroPublicKey": {
+          "pass": 66,
+          "fail": 1
+        }
+      }
+    }
+  },
+  "differential": {
+    "ML-DSA-44": {
+      "signatures": 100,
+      "by_signer": {
+        "pqcrypto": 37,
+        "dilithium_py": 63
+      },
+      "signer_refusals": {
+        "pqcrypto": 13
+      }
+    },
+    "ML-DSA-65": {
+      "signatures": 100,
+      "by_signer": {
+        "pqcrypto": 40,
+        "dilithium_py": 60
+      },
+      "signer_refusals": {
+        "pqcrypto": 10
+      }
+    },
+    "ML-DSA-87": {
+      "signatures": 100,
+      "by_signer": {
+        "pqcrypto": 42,
+        "dilithium_py": 58
+      },
+      "signer_refusals": {
+        "pqcrypto": 8
+      }
+    }
+  },
+  "boundaries": {
+    "ML-DSA-44": 13,
+    "ML-DSA-65": 13,
+    "ML-DSA-87": 13
+  },
+  "mutations": {
+    "ML-DSA-44": {
+      "signature": 2420,
+      "public_key": 256,
+      "message": 100
+    },
+    "ML-DSA-65": {
+      "signature": 3309,
+      "public_key": 256,
+      "message": 100
+    },
+    "ML-DSA-87": {
+      "signature": 4627,
+      "public_key": 256,
+      "message": 100
+    }
+  },
+  "context_sweep": {
+    "ML-DSA-44": {
+      "circl": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "dilithium_py": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "liboqs": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "openssl": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "pqclean": {
+        "accepted": 1,
+        "max_context": 0
+      },
+      "pqclean_avx2": {
+        "accepted": 1,
+        "max_context": 0
+      },
+      "pqcrypto": {
+        "accepted": 254,
+        "max_context": 253
+      }
+    },
+    "ML-DSA-65": {
+      "circl": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "dilithium_py": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "liboqs": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "openssl": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "pqclean": {
+        "accepted": 1,
+        "max_context": 0
+      },
+      "pqclean_avx2": {
+        "accepted": 1,
+        "max_context": 0
+      },
+      "pqcrypto": {
+        "accepted": 254,
+        "max_context": 253
+      }
+    },
+    "ML-DSA-87": {
+      "circl": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "dilithium_py": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "liboqs": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "openssl": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "pqclean": {
+        "accepted": 1,
+        "max_context": 0
+      },
+      "pqclean_avx2": {
+        "accepted": 1,
+        "max_context": 0
+      },
+      "pqcrypto": {
+        "accepted": 254,
+        "max_context": 253
+      }
+    }
+  },
+  "message_size": {
+    "ML-DSA-44": {
+      "1048576": {
+        "pqcrypto": true,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": true,
+        "pqclean_avx2": true,
+        "circl": true
+      },
+      "1048577": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": true,
+        "pqclean_avx2": true,
+        "circl": true
+      }
+    }
+  },
+  "cross_sign": {
+    "ML-DSA-44": {
+      "openssl": 50,
+      "liboqs": 50
+    },
+    "ML-DSA-65": {
+      "openssl": 50,
+      "liboqs": 50
+    },
+    "ML-DSA-87": {
+      "openssl": 50,
+      "liboqs": 50
+    }
+  },
+  "checks": 14064,
+  "verdicts": 71984,
+  "unsupported": {
+    "pqclean": 13232,
+    "pqclean_avx2": 13232
+  },
+  "disagreements": [
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc81",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc82",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc83",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc84",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc85",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc86",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc87",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc88",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc89",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc90",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc91",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc92",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc94",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc96",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc97",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc98",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc99",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc101",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc102",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc103",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc104",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc105",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc106",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc108",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc109",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc110",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc111",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc112",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc113",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc114",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc115",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc116",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc117",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc118",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc120",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc125",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc126",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc147",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": true,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": true,
+        "pqclean_avx2": false,
+        "circl": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc84",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc85",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc86",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc87",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc88",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc90",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc91",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc92",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc93",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc94",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc95",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc97",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc98",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc99",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc102",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc103",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc104",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc106",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc109",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc110",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc111",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc112",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc113",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc114",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc115",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc116",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc117",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc118",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc120",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc121",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc122",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc124",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc125",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc126",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc127",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc128",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc129",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc130",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc131",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc132",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc139",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc161",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": true,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": true,
+        "pqclean_avx2": false,
+        "circl": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc79",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc80",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc81",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc82",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc83",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc84",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc85",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc86",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc87",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc88",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc89",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc90",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc91",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc92",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc93",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc94",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc95",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc96",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc98",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc99",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc101",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc102",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc105",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc106",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc108",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc109",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc110",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc117",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc118",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc119",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc121",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc123",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc125",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc126",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc127",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc130",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc131",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc132",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc134",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc138",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc140",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc141",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc142",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc143",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc144",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc145",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc146",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc151",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc152",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": false,
+        "openssl": false,
+        "liboqs": false,
+        "pqclean": false,
+        "pqclean_avx2": true,
+        "circl": false
+      }
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc174",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": true,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": true,
+        "pqclean_avx2": false,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#5",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#6",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#7",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#16",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#19",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#21",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#25",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#38",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#50",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#55",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#58",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#66",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#74",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#76",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#82",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#88",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#92",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#96",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#8",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#14",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#20",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#30",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#33",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#39",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#44",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#48",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#49",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#68",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#69",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#72",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#73",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#78",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#80",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#91",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#10",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#18",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#27",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#52",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#59",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#60",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#61",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#79",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#90",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#94",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#98",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "message_size",
+      "case": "msg1048577",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": true,
+        "pqclean_avx2": true,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#0",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#8",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#10",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#37",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#38",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#40",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#44",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#47",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#4",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#5",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#6",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#10",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#11",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#13",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#20",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#22",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#23",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#48",
+      "level": 44,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#1",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#16",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#22",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#23",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#24",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#26",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#29",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#33",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#39",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#43",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#44",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#1",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#4",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#7",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#17",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#19",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#26",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#27",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#37",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#47",
+      "level": 65,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#0",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#1",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#5",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#6",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#7",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#14",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#16",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#23",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#36",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#39",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#44",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#45",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#48",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#0",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#2",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#7",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#11",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#15",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#21",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#23",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#25",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#26",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#30",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#32",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#33",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#35",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#46",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#48",
+      "level": 87,
+      "verdicts": {
+        "pqcrypto": false,
+        "dilithium_py": true,
+        "openssl": true,
+        "liboqs": true,
+        "pqclean": null,
+        "pqclean_avx2": null,
+        "circl": true
+      }
+    }
+  ],
+  "wrong_verdicts": [
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 11,
+      "flags": [
+        "ValidSignature"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc81",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc82",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc83",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc84",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc85",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc86",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc87",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc88",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc89",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc90",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc91",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc92",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc94",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc96",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc97",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc98",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc99",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc101",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc102",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc103",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc104",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc105",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc106",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc108",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc109",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc110",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc111",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc112",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc113",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc114",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc115",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc116",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc117",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc118",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc120",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc125",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation",
+        "BoundaryCondition"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc126",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation",
+        "BoundaryCondition"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc147",
+      "level": 44,
+      "backend": "pqclean_avx2",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 0,
+      "msg_len": 11,
+      "flags": [
+        "ValidSignature",
+        "BoundaryCondition",
+        "ZeroPublicKey"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 11,
+      "flags": [
+        "ValidSignature"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc84",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc85",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc86",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc87",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc88",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc90",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc91",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc92",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc93",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc94",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc95",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc97",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc98",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc99",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc102",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc103",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc104",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc106",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc109",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc110",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc111",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc112",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc113",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc114",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc115",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc116",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc117",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc118",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc120",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc121",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc122",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc124",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc125",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc126",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc127",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc128",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc129",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc130",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc131",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc132",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc139",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation",
+        "BoundaryCondition"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc161",
+      "level": 65,
+      "backend": "pqclean_avx2",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 0,
+      "msg_len": 11,
+      "flags": [
+        "ValidSignature",
+        "BoundaryCondition",
+        "ZeroPublicKey"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc4",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 11,
+      "flags": [
+        "ValidSignature"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc79",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc80",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc81",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc82",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc83",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc84",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc85",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc86",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc87",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc88",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc89",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc90",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc91",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc92",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc93",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc94",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc95",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc96",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc98",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc99",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc101",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc102",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc105",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc106",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc108",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc109",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc110",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc117",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc118",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc119",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc121",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc123",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc125",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc126",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc127",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc130",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc131",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc132",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc134",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc138",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc140",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc141",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc142",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc143",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc144",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc145",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc146",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc151",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation",
+        "BoundaryCondition"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc152",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": false,
+      "accepted": true,
+      "ctx_len": 0,
+      "msg_len": 47,
+      "flags": [
+        "InfinityNormViolation",
+        "BoundaryCondition"
+      ]
+    },
+    {
+      "section": "wycheproof",
+      "case": "tc174",
+      "level": 87,
+      "backend": "pqclean_avx2",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 0,
+      "msg_len": 11,
+      "flags": [
+        "ValidSignature",
+        "BoundaryCondition",
+        "ZeroPublicKey"
+      ]
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#5",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#6",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2853,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#7",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 5,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#16",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3680,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#19",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2321,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#21",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#25",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#38",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2109,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#50",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#55",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#58",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#66",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#74",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#76",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#82",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3818,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#88",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#92",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2388,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#96",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#8",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#14",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3699,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#20",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#23",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1412,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#30",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#33",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#39",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#44",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#48",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#49",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#68",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 975,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#69",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#72",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3072,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#73",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#78",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#80",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#83",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#91",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#95",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#10",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#13",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#18",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#27",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#29",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#37",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#47",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#52",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#53",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#59",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#60",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 3426,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#61",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2835,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#63",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#67",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#70",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#71",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#79",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#89",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2237,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#90",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#94",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1907,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#97",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "differential",
+      "case": "dilithium_py#98",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2178,
+      "flags": []
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 64,
+      "flags": []
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 64,
+      "flags": []
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 64,
+      "flags": []
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 64,
+      "flags": []
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx254",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 64,
+      "flags": []
+    },
+    {
+      "section": "boundaries",
+      "case": "ctx255",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 64,
+      "flags": []
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 7,
+      "flags": []
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 7,
+      "flags": []
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 7,
+      "flags": []
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 7,
+      "flags": []
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx254",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 254,
+      "msg_len": 7,
+      "flags": []
+    },
+    {
+      "section": "context_sweep",
+      "case": "ctx255",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 7,
+      "flags": []
+    },
+    {
+      "section": "message_size",
+      "case": "msg1048577",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 0,
+      "msg_len": 1048577,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#0",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#8",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#10",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#37",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2400,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#38",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2524,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#40",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1312,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#44",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#47",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1669,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#4",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#5",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#6",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#10",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#11",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#13",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#20",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#22",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#23",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#48",
+      "level": 44,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 230,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#1",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#16",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#22",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2439,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#23",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#24",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2846,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#26",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#29",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#33",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#39",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#43",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#44",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#1",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 144,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#4",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 781,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#7",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#17",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 9,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#19",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#26",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 975,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#27",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 4028,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#37",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#47",
+      "level": 65,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#0",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#1",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#5",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#6",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1413,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#7",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#14",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#16",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#23",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 43,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#36",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#39",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2171,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#44",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#45",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "openssl#48",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#0",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#2",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 2987,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#7",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1029,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#11",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#15",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#21",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#23",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#25",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#26",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#30",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#32",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 32,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#33",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#35",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 1,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#46",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    },
+    {
+      "section": "cross_sign",
+      "case": "liboqs#48",
+      "level": 87,
+      "backend": "pqcrypto",
+      "expected_accept": true,
+      "accepted": false,
+      "ctx_len": 255,
+      "msg_len": 0,
+      "flags": []
+    }
+  ],
+  "digest": "bff248fb9bb286fd87632e8dbf17c1352b2b6f5f59432d448fdd15a7a55b4391",
+  "seconds": 168.1,
+  "findings": {
+    "F1": {
+      "summary": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses contexts of 254 and 255 bytes: it checks the 2-byte domain prefix plus context against 255",
+      "backend": "pqcrypto",
+      "cases": 154,
+      "levels": [
+        44,
+        65,
+        87
+      ]
+    },
+    "F3": {
+      "summary": "PQClean's AVX2 ML-DSA verifier (as shipped in quantcrypt 1.0.1) accepts signatures whose z reaches the infinity-norm bound of FIPS 204 Algorithm 8 (127 of the 166 Wycheproof InfinityNormViolation vectors). The same defect was fixed in pq-crystals/dilithium on 2026-06-03 (issue #113); the fix is not in PQClean",
+      "backend": "pqclean_avx2",
+      "cases": 127,
+      "levels": [
+        44,
+        65,
+        87
+      ]
+    },
+    "F4": {
+      "summary": "PQClean's AVX2 ML-DSA verifier (as shipped in quantcrypt 1.0.1) rejects the valid Wycheproof boundary vector flagged ZeroPublicKey (use_hint(1, 0)), which the portable build and every other backend accept",
+      "backend": "pqclean_avx2",
+      "cases": 3,
+      "levels": [
+        44,
+        65,
+        87
+      ]
+    },
+    "F2": {
+      "summary": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses messages over 1 MiB, a limit FIPS 204 does not set",
+      "backend": "pqcrypto",
+      "cases": 1,
+      "levels": [
+        44
+      ]
+    }
+  },
+  "unexplained": [],
+  "ok": true
+}

@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`stellar-pq/`: optional backends.** `--backends all` adds OpenSSL, liboqs, Cloudflare CIRCL
+  and both PQClean builds to the ML-DSA suite (14,064 checks, 71,984 verdicts). Inputs a binding
+  cannot express are recorded as unsupported, not as rejections. New findings F3 and F4 in
+  PQClean's AVX2 verifier. The default two-backend run and its digest are unchanged.
 - **`stellar-pq/`: CAP-0087 ML-DSA conformance suite.** Models the Soroban host functions
   `verify_sig_ml_dsa_{44,65,87}` and runs every input through two independent ML-DSA
   implementations (`pqcrypto`, Rust; `dilithium-py`, pure Python): pinned Wycheproof vectors

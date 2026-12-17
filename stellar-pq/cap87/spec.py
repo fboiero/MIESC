@@ -48,8 +48,18 @@ class InvalidInput(Exception):
         self.reason = reason
 
 
+class Unsupported(Exception):
+    """A backend cannot express this input through its public API.
+
+    Example: a binding that exposes only the empty context string. This is not
+    a verdict: the suite records it as "not run" for that backend, never as a
+    rejection.
+    """
+
+
 # A backend returns True when the signature verifies and False otherwise.
-# It may also raise; any exception is treated as a verification failure.
+# It may also raise; any exception other than Unsupported is treated as a
+# verification failure.
 Backend = Callable[[int, bytes, bytes, bytes, bytes], bool]
 
 
@@ -67,6 +77,8 @@ def host_verify(level: int, public_key: bytes, msg: bytes, signature: bytes,
         raise InvalidInput("context_length")
     try:
         ok = backend(level, public_key, msg, signature, context)
+    except Unsupported:
+        raise
     except Exception:  # noqa: BLE001 - every backend failure is a trap
         ok = False
     if not ok:
@@ -74,9 +86,12 @@ def host_verify(level: int, public_key: bytes, msg: bytes, signature: bytes,
 
 
 def accepts(level: int, public_key: bytes, msg: bytes, signature: bytes,
-            context: bytes, backend: Backend) -> bool:
+            context: bytes, backend: Backend) -> bool | None:
+    """True = accepted, False = trapped, None = the backend cannot express the input."""
     try:
         host_verify(level, public_key, msg, signature, context, backend)
         return True
     except InvalidInput:
         return False
+    except Unsupported:
+        return None
