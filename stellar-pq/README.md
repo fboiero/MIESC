@@ -67,9 +67,9 @@ same suite also runs eight more builds (`results/multibackend-x86_64.json`, seed
 | `pqclean_avx2` | PQClean AVX2 build via `quantcrypt` 1.0.1 | C, AVX2 | 130 (F3, F4) |
 | `pqcrypto` | pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) | Rust | 155 (F1, F2) |
 
-**What this shows.** The eight maintained libraries agree with each other and with
-FIPS 204 on every verification input. The wrong verdicts are in one wrapper layer
-(F1, F2) and in one archived code base that still installs (F3, F4).
+**What this shows.** Eight libraries agree with each other and with
+FIPS 204 on every verification input. The wrong verdicts are in one maintained wrapper
+(F1, F2, reported upstream) and in one archived code base that still installs (F3, F4).
 
 Signatures made by OpenSSL and liboqs (50 per level each) are accepted by every
 backend that can express the input, and trap under a different context.
