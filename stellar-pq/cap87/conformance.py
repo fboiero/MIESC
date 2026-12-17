@@ -241,7 +241,8 @@ KNOWN_FINDINGS = {
     "F3": "PQClean's AVX2 ML-DSA verifier (as shipped in quantcrypt 1.0.1) accepts signatures "
           "whose z reaches the infinity-norm bound of FIPS 204 Algorithm 8 (127 of the 166 "
           "Wycheproof InfinityNormViolation vectors). The same defect was "
-          "fixed in pq-crystals/dilithium on 2026-06-03 (issue #113); the fix is not in PQClean",
+          "fixed in pq-crystals/dilithium on 2026-06-03 (issue #113); PQClean was archived "
+          "on 2026-08-04 without it",
     "F4": "PQClean's AVX2 ML-DSA verifier (as shipped in quantcrypt 1.0.1) rejects the valid "
           "Wycheproof boundary vector flagged ZeroPublicKey (use_hint(1, 0)), which the "
           "portable build and every other backend accept",

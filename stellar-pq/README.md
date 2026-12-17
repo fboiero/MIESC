@@ -79,8 +79,10 @@ unpacking"), which only bounds `z` by γ1. Of the 166 Wycheproof
 `InfinityNormViolation` vectors, 127 are accepted, at all three levels; the portable
 build of the same library rejects all 166. pq-crystals/dilithium fixed this on
 2026-06-03 ([issue #113](https://github.com/pq-crystals/dilithium/issues/113),
-commit `d35ba3f`); PQClean at `0586a82` (2026-08-04) and `quantcrypt` 1.0.1 still
-carry the old code. No forgery follows from it that we know of, but two verifiers
+commit `d35ba3f`). PQClean was archived on 2026-08-04 at `0586a82` without that
+fix, and `quantcrypt` 1.0.1, also archived, still installs from PyPI with the old
+code. Neither project accepts issues any more, so there is no upstream to report
+this to; it is recorded here. No forgery follows from it that we know of, but two verifiers
 that disagree on the same signature is exactly what a ledger cannot have.
 
 **F4. PQClean's AVX2 verifier rejects one valid boundary vector.** The Wycheproof
