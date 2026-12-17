@@ -59,7 +59,7 @@ jobs:
           path: stellar-pq/out/
 
   multibackend:
-    name: Six libraries (x86_64)
+    name: Ten libraries (x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -86,8 +86,27 @@ jobs:
         working-directory: stellar-pq/backends/circl
         run: go mod tidy && go build -o circl-verify .
 
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Install the noble helper
+        working-directory: stellar-pq/backends/noble
+        run: npm ci
+
+      - name: Build the Rust helper
+        working-directory: stellar-pq/backends/rust
+        run: cargo build --release --locked
+
       - name: Full run on every available backend
         run: python -m cap87.conformance --backends all --out out/multibackend-x86_64.json
+
+      - name: Signing vectors on every backend that signs
+        run: python -m cap87.signing --backends all --out out/signing-x86_64.json
+
+      - name: SLH-DSA pilot
+        run: python -m cap87.slh_pilot --out out/slh-pilot-x86_64.json
 
       - name: Upload results
         uses: actions/upload-artifact@v7

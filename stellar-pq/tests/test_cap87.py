@@ -157,3 +157,47 @@ def test_extra_findings_are_classified():
     explained, unexplained = classify(wrong)
     assert set(explained) == {"F3", "F4"}
     assert [w["backend"] for w in unexplained] == ["openssl"]
+
+
+def test_signing_vectors_are_pinned():
+    import hashlib
+
+    from cap87.signing import VECTORS
+
+    for level in (44, 65, 87):
+        for kind in ("seed", "noseed"):
+            data = (VECTORS / f"mldsa_{level}_sign_{kind}_test.json").read_bytes()
+            assert hashlib.sha256(data).hexdigest() == SIGN_VECTOR_SHA256[(level, kind)]
+
+
+def test_core_signer_reproduces_wycheproof_signatures():
+    import json
+
+    from cap87.backends import select, signers
+    from cap87.signing import VECTORS
+
+    select("core")
+    sign, deterministic = signers()["dilithium_py"]
+    assert deterministic
+    doc = json.loads((VECTORS / "mldsa_44_sign_seed_test.json").read_text())
+    done = 0
+    for g in doc["testGroups"]:
+        for t in g["tests"]:
+            if t["result"] != "valid" or {"Internal", "Randomized"} & set(t["flags"]):
+                continue
+            got = sign(44, "seed", bytes.fromhex(g["privateSeed"]), bytes.fromhex(t["msg"]),
+                       bytes.fromhex(t.get("ctx", "")))
+            assert got == bytes.fromhex(t["sig"])
+            done += 1
+            if done == 5:
+                return
+
+
+SIGN_VECTOR_SHA256 = {
+    (44, "seed"): "cc12df1c6c7dd5591195151ed2ae98708bf5de2df24bb06dc00b031f7c60b8cd",
+    (44, "noseed"): "82191a3caf22c00a2c0686ca7e29dbf45b91b6d1c361bdd5687fb228d423d442",
+    (65, "seed"): "e26b2bb9ab8d45ed570ba6828c7e40b6fa3e1545bb8bc2c449c77531760133e0",
+    (65, "noseed"): "a83aa58a50bad259d34e0ad626e7eacd095ee7ae80d9717c4cbe1c765edd7223",
+    (87, "seed"): "6e801c2916fee64e71cd845928513726cdbfe688ef41be4544e472e4d8742c8e",
+    (87, "noseed"): "911e90bfc5a40e1ebed21580c079bb5e7233e6bd87a35fa285af5870ecfb79ad",
+}

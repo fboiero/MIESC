@@ -10,6 +10,9 @@ Extra backends (optional; used when installed, selected with `--backends all`):
 - `openssl`  OpenSSL's ML-DSA through pyca/cryptography.
 - `liboqs`   Open Quantum Safe liboqs through liboqs-python.
 - `circl`    Cloudflare CIRCL (Go) through the helper in `backends/circl`.
+- `noble`    @noble/post-quantum (JavaScript) through `backends/noble`.
+- `rustcrypto`, `fips204`, `libcrux`  the RustCrypto `ml-dsa`, integritychain
+             `fips204` and Cryspen `libcrux-ml-dsa` crates through `backends/rust`.
 - `pqclean`       PQClean's portable ("clean") ML-DSA through quantcrypt.
 - `pqclean_avx2`  PQClean's AVX2 ML-DSA through quantcrypt (x86_64 only).
                   The quantcrypt binding exposes only the empty context and
@@ -70,21 +73,32 @@ def _pqclean_variant(variant: str) -> Backend:
     return verify
 
 
-class _Circl:
+class _Helper:
     """Long-lived helper process; see backends/circl/main.go for the protocol."""
 
-    def __init__(self, binary: str) -> None:
-        self.binary = binary
+    def __init__(self, *cmd: str) -> None:
+        self.cmd = list(cmd)
         self.proc: subprocess.Popen | None = None
 
     def __call__(self, level: int, pk: bytes, msg: bytes, sig: bytes, ctx: bytes) -> bool:
         if self.proc is None or self.proc.poll() is not None:
-            self.proc = subprocess.Popen([self.binary], stdin=subprocess.PIPE,
-                                         stdout=subprocess.PIPE)
+            self.proc = subprocess.Popen(self.cmd, stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         line = " ".join([str(level)] + [b.hex() or "-" for b in (pk, msg, sig, ctx)])
         self.proc.stdin.write(line.encode() + b"\n")
         self.proc.stdin.flush()
         return self.proc.stdout.readline().strip() == b"1"
+
+    def sign(self, level: int, kind: str, key: bytes, msg: bytes, ctx: bytes) -> bytes | None:
+        """Deterministic signature from a seed or an expanded key; None when refused."""
+        if self.proc is None or self.proc.poll() is not None:
+            self.proc = subprocess.Popen(self.cmd, stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        line = " ".join(["sign", str(level), kind] + [b.hex() or "-" for b in (key, msg, ctx)])
+        self.proc.stdin.write(line.encode() + b"\n")
+        self.proc.stdin.flush()
+        answer = self.proc.stdout.readline().strip()
+        return None if answer == b"ERR" else bytes.fromhex(answer.decode())
 
 
 def _circl_binary() -> str | None:
@@ -142,8 +156,19 @@ def extras() -> tuple[dict[str, Backend], dict[str, str]]:
         pass
     binary = _circl_binary()
     if binary:
-        found["circl"] = _Circl(binary)
+        found["circl"] = _Helper(binary)
         versions["circl"] = "Cloudflare CIRCL v1.6.1 (backends/circl)"
+    noble = HERE / "backends" / "noble"
+    if (noble / "node_modules" / "@noble" / "post-quantum").is_dir() and shutil.which("node"):
+        found["noble"] = _Helper("node", str(noble / "verify.mjs"))
+        versions["noble"] = "@noble/post-quantum 0.8.0 (backends/noble)"
+    rust = HERE / "backends" / "rust" / "target" / "release" / "cap87-rust-verify"
+    if rust.is_file():
+        for name, version in (("rustcrypto", "RustCrypto ml-dsa 0.1.3"),
+                              ("fips204", "integritychain fips204 0.5.1"),
+                              ("libcrux", "Cryspen libcrux-ml-dsa 0.0.13")):
+            found[name] = _Helper(str(rust), name)
+            versions[name] = f"{version} (backends/rust)"
     return found, versions
 
 
@@ -198,3 +223,62 @@ def keygen_and_sign(level: int, msg: bytes, ctx: bytes, signer: str = "pqcrypto"
             pk = s.generate_keypair()
             return bytes(pk), bytes(s.sign_with_ctx_str(msg, ctx))
     raise ValueError(signer)
+
+
+# --- signing -----------------------------------------------------------------
+#
+# A signer takes (level, kind, key, msg, ctx) with kind "seed" (the 32-byte
+# FIPS 204 seed) or "sk" (the expanded private key) and returns the signature,
+# or None when the library refuses the input. It raises Unsupported when its
+# API has no way to take that kind of key.
+
+def _sign_dilithium_py(level: int, kind: str, key: bytes, msg: bytes, ctx: bytes) -> bytes | None:
+    impl = getattr(importlib.import_module("dilithium_py.ml_dsa"), f"ML_DSA_{level}")
+    try:
+        sk = impl.key_derive(key)[1] if kind == "seed" else key
+        return impl.sign(sk, msg, ctx=ctx, deterministic=True)
+    except Exception:  # noqa: BLE001 - any refusal
+        return None
+
+
+def _sign_openssl(level: int, kind: str, key: bytes, msg: bytes, ctx: bytes) -> bytes | None:
+    if kind != "seed":
+        raise Unsupported("cryptography imports ML-DSA private keys from the seed only")
+    mod = importlib.import_module("cryptography.hazmat.primitives.asymmetric.mldsa")
+    try:
+        return getattr(mod, f"MLDSA{level}PrivateKey").from_seed_bytes(key).sign(msg, ctx)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _sign_liboqs(level: int, kind: str, key: bytes, msg: bytes, ctx: bytes) -> bytes | None:
+    if kind != "sk":
+        raise Unsupported("liboqs-python has no seed import")
+    oqs = importlib.import_module("oqs")
+    try:
+        with oqs.Signature(f"ML-DSA-{level}", secret_key=key) as s:
+            return bytes(s.sign_with_ctx_str(msg, ctx))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _sign_pqcrypto(level: int, kind: str, key: bytes, msg: bytes, ctx: bytes) -> bytes | None:
+    if kind != "sk":
+        raise Unsupported("pqcrypto has no seed import")
+    mod = importlib.import_module(f"pqcrypto.sign.ml_dsa_{level}")
+    try:
+        return bytes(mod.sign(key, msg, ctx if ctx else None))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def signers() -> dict[str, tuple[object, bool]]:
+    """Active backends that can sign: name -> (signer, deterministic)."""
+    out: dict[str, tuple[object, bool]] = {}
+    for name, backend in BACKENDS.items():
+        if isinstance(backend, _Helper):
+            out[name] = (backend.sign, True)
+    table = {"dilithium_py": (_sign_dilithium_py, True), "openssl": (_sign_openssl, False),
+             "liboqs": (_sign_liboqs, False), "pqcrypto": (_sign_pqcrypto, False)}
+    out.update({n: v for n, v in table.items() if n in BACKENDS})
+    return dict(sorted(out.items()))

@@ -3,3 +3,4 @@
 cryptography==50.0.1
 liboqs-python==0.17.0
 quantcrypt==1.0.1
+slh-dsa==0.2.5

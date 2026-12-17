@@ -6,20 +6,28 @@
   "backends": [
     "circl",
     "dilithium_py",
+    "fips204",
+    "libcrux",
     "liboqs",
+    "noble",
     "openssl",
     "pqclean",
     "pqclean_avx2",
-    "pqcrypto"
+    "pqcrypto",
+    "rustcrypto"
   ],
   "backend_versions": {
     "circl": "Cloudflare CIRCL v1.6.1 (backends/circl)",
     "dilithium_py": "dilithium-py 1.5.1",
+    "fips204": "integritychain fips204 0.5.1 (backends/rust)",
+    "libcrux": "Cryspen libcrux-ml-dsa 0.0.13 (backends/rust)",
     "liboqs": "liboqs 0.17.0 via liboqs-python 0.17.0",
+    "noble": "@noble/post-quantum 0.8.0 (backends/noble)",
     "openssl": "OpenSSL 4.0.2 25 Aug 2026 via cryptography 50.0.1",
     "pqclean": "PQClean clean via quantcrypt 1.0.1",
     "pqclean_avx2": "PQClean avx2 via quantcrypt 1.0.1",
-    "pqcrypto": "pqcrypto 1.0.0"
+    "pqcrypto": "pqcrypto 1.0.0",
+    "rustcrypto": "RustCrypto ml-dsa 0.1.3 (backends/rust)"
   },
   "platform": {
     "machine": "x86_64",
@@ -242,7 +250,19 @@
         "accepted": 256,
         "max_context": 255
       },
+      "fips204": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "libcrux": {
+        "accepted": 256,
+        "max_context": 255
+      },
       "liboqs": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "noble": {
         "accepted": 256,
         "max_context": 255
       },
@@ -261,6 +281,10 @@
       "pqcrypto": {
         "accepted": 254,
         "max_context": 253
+      },
+      "rustcrypto": {
+        "accepted": 256,
+        "max_context": 255
       }
     },
     "ML-DSA-65": {
@@ -272,7 +296,19 @@
         "accepted": 256,
         "max_context": 255
       },
+      "fips204": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "libcrux": {
+        "accepted": 256,
+        "max_context": 255
+      },
       "liboqs": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "noble": {
         "accepted": 256,
         "max_context": 255
       },
@@ -291,6 +327,10 @@
       "pqcrypto": {
         "accepted": 254,
         "max_context": 253
+      },
+      "rustcrypto": {
+        "accepted": 256,
+        "max_context": 255
       }
     },
     "ML-DSA-87": {
@@ -302,7 +342,19 @@
         "accepted": 256,
         "max_context": 255
       },
+      "fips204": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "libcrux": {
+        "accepted": 256,
+        "max_context": 255
+      },
       "liboqs": {
+        "accepted": 256,
+        "max_context": 255
+      },
+      "noble": {
         "accepted": 256,
         "max_context": 255
       },
@@ -321,6 +373,10 @@
       "pqcrypto": {
         "accepted": 254,
         "max_context": 253
+      },
+      "rustcrypto": {
+        "accepted": 256,
+        "max_context": 255
       }
     }
   },
@@ -333,7 +389,11 @@
         "liboqs": true,
         "pqclean": true,
         "pqclean_avx2": true,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       },
       "1048577": {
         "pqcrypto": false,
@@ -342,7 +402,11 @@
         "liboqs": true,
         "pqclean": true,
         "pqclean_avx2": true,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     }
   },
@@ -361,7 +425,7 @@
     }
   },
   "checks": 14064,
-  "verdicts": 71984,
+  "verdicts": 128240,
   "unsupported": {
     "pqclean": 13232,
     "pqclean_avx2": 13232
@@ -378,7 +442,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -392,7 +460,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -406,7 +478,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -420,7 +496,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -434,7 +514,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -448,7 +532,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -462,7 +550,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -476,7 +568,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -490,7 +586,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -504,7 +604,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -518,7 +622,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -532,7 +640,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -546,7 +658,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -560,7 +676,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -574,7 +694,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -588,7 +712,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -602,7 +730,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -616,7 +748,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -630,7 +766,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -644,7 +784,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -658,7 +802,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -672,7 +820,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -686,7 +838,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -700,7 +856,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -714,7 +874,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -728,7 +892,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -742,7 +910,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -756,7 +928,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -770,7 +946,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -784,7 +964,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -798,7 +982,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -812,7 +1000,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -826,7 +1018,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -840,7 +1036,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -854,7 +1054,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -868,7 +1072,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -882,7 +1090,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -896,7 +1108,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -910,7 +1126,11 @@
         "liboqs": true,
         "pqclean": true,
         "pqclean_avx2": false,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -924,7 +1144,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -938,7 +1162,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -952,7 +1180,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -966,7 +1198,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -980,7 +1216,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -994,7 +1234,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1008,7 +1252,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1022,7 +1270,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1036,7 +1288,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1050,7 +1306,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1064,7 +1324,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1078,7 +1342,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1092,7 +1360,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1106,7 +1378,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1120,7 +1396,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1134,7 +1414,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1148,7 +1432,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1162,7 +1450,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1176,7 +1468,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1190,7 +1486,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1204,7 +1504,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1218,7 +1522,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1232,7 +1540,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1246,7 +1558,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1260,7 +1576,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1274,7 +1594,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1288,7 +1612,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1302,7 +1630,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1316,7 +1648,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1330,7 +1666,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1344,7 +1684,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1358,7 +1702,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1372,7 +1720,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1386,7 +1738,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1400,7 +1756,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1414,7 +1774,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1428,7 +1792,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1442,7 +1810,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1456,7 +1828,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1470,7 +1846,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1484,7 +1864,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1498,7 +1882,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1512,7 +1900,11 @@
         "liboqs": true,
         "pqclean": true,
         "pqclean_avx2": false,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -1526,7 +1918,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -1540,7 +1936,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1554,7 +1954,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1568,7 +1972,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1582,7 +1990,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1596,7 +2008,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1610,7 +2026,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1624,7 +2044,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1638,7 +2062,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1652,7 +2080,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1666,7 +2098,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1680,7 +2116,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1694,7 +2134,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1708,7 +2152,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1722,7 +2170,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1736,7 +2188,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1750,7 +2206,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1764,7 +2224,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1778,7 +2242,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1792,7 +2260,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1806,7 +2278,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1820,7 +2296,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1834,7 +2314,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1848,7 +2332,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1862,7 +2350,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1876,7 +2368,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1890,7 +2386,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1904,7 +2404,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1918,7 +2422,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1932,7 +2440,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1946,7 +2458,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1960,7 +2476,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1974,7 +2494,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -1988,7 +2512,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2002,7 +2530,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2016,7 +2548,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2030,7 +2566,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2044,7 +2584,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2058,7 +2602,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2072,7 +2620,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2086,7 +2638,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2100,7 +2656,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2114,7 +2674,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2128,7 +2692,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2142,7 +2710,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2156,7 +2728,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2170,7 +2746,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2184,7 +2764,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2198,7 +2782,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2212,7 +2800,11 @@
         "liboqs": false,
         "pqclean": false,
         "pqclean_avx2": true,
-        "circl": false
+        "circl": false,
+        "noble": false,
+        "rustcrypto": false,
+        "fips204": false,
+        "libcrux": false
       }
     },
     {
@@ -2226,7 +2818,11 @@
         "liboqs": true,
         "pqclean": true,
         "pqclean_avx2": false,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2240,7 +2836,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2254,7 +2854,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2268,7 +2872,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2282,7 +2890,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2296,7 +2908,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2310,7 +2926,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2324,7 +2944,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2338,7 +2962,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2352,7 +2980,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2366,7 +2998,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2380,7 +3016,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2394,7 +3034,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2408,7 +3052,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2422,7 +3070,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2436,7 +3088,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2450,7 +3106,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2464,7 +3124,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2478,7 +3142,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2492,7 +3160,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2506,7 +3178,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2520,7 +3196,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2534,7 +3214,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2548,7 +3232,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2562,7 +3250,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2576,7 +3268,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2590,7 +3286,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2604,7 +3304,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2618,7 +3322,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2632,7 +3340,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2646,7 +3358,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2660,7 +3376,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2674,7 +3394,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2688,7 +3412,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2702,7 +3430,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2716,7 +3448,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2730,7 +3466,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2744,7 +3484,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2758,7 +3502,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2772,7 +3520,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2786,7 +3538,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2800,7 +3556,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2814,7 +3574,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2828,7 +3592,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2842,7 +3610,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2856,7 +3628,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2870,7 +3646,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2884,7 +3664,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2898,7 +3682,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2912,7 +3700,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2926,7 +3718,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2940,7 +3736,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2954,7 +3754,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2968,7 +3772,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2982,7 +3790,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -2996,7 +3808,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3010,7 +3826,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3024,7 +3844,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3038,7 +3862,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3052,7 +3880,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3066,7 +3898,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3080,7 +3916,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3094,7 +3934,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3108,7 +3952,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3122,7 +3970,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3136,7 +3988,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3150,7 +4006,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3164,7 +4024,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3178,7 +4042,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3192,7 +4060,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3206,7 +4078,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3220,7 +4096,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3234,7 +4114,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3248,7 +4132,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3262,7 +4150,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3276,7 +4168,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3290,7 +4186,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3304,7 +4204,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3318,7 +4222,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3332,7 +4240,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3346,7 +4258,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3360,7 +4276,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3374,7 +4294,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3388,7 +4312,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3402,7 +4330,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3416,7 +4348,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3430,7 +4366,11 @@
         "liboqs": true,
         "pqclean": true,
         "pqclean_avx2": true,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3444,7 +4384,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3458,7 +4402,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3472,7 +4420,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3486,7 +4438,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3500,7 +4456,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3514,7 +4474,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3528,7 +4492,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3542,7 +4510,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3556,7 +4528,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3570,7 +4546,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3584,7 +4564,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3598,7 +4582,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3612,7 +4600,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3626,7 +4618,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3640,7 +4636,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3654,7 +4654,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3668,7 +4672,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3682,7 +4690,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3696,7 +4708,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3710,7 +4726,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3724,7 +4744,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3738,7 +4762,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3752,7 +4780,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3766,7 +4798,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3780,7 +4816,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3794,7 +4834,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3808,7 +4852,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3822,7 +4870,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3836,7 +4888,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3850,7 +4906,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3864,7 +4924,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3878,7 +4942,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3892,7 +4960,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3906,7 +4978,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3920,7 +4996,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3934,7 +5014,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3948,7 +5032,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3962,7 +5050,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3976,7 +5068,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -3990,7 +5086,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4004,7 +5104,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4018,7 +5122,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4032,7 +5140,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4046,7 +5158,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4060,7 +5176,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4074,7 +5194,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4088,7 +5212,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4102,7 +5230,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4116,7 +5248,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4130,7 +5266,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4144,7 +5284,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4158,7 +5302,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4172,7 +5320,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4186,7 +5338,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4200,7 +5356,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4214,7 +5374,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4228,7 +5392,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4242,7 +5410,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4256,7 +5428,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4270,7 +5446,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4284,7 +5464,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4298,7 +5482,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4312,7 +5500,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4326,7 +5518,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4340,7 +5536,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     },
     {
@@ -4354,7 +5554,11 @@
         "liboqs": true,
         "pqclean": null,
         "pqclean_avx2": null,
-        "circl": true
+        "circl": true,
+        "noble": true,
+        "rustcrypto": true,
+        "fips204": true,
+        "libcrux": true
       }
     }
   ],
@@ -7772,8 +8976,8 @@
       "flags": []
     }
   ],
-  "digest": "bff248fb9bb286fd87632e8dbf17c1352b2b6f5f59432d448fdd15a7a55b4391",
-  "seconds": 168.1,
+  "digest": "a882925b7e62011b26dc4da5b5f0d8d643485fa56380cda77dfd7d542d86f5f9",
+  "seconds": 184.5,
   "findings": {
     "F1": {
       "summary": "pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) refuses contexts of 254 and 255 bytes: it checks the 2-byte domain prefix plus context against 255",

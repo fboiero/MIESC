@@ -1,0 +1,66 @@
+{
+  "suite": "slh-dsa-pilot",
+  "seed": 205,
+  "machine": "x86_64",
+  "backends": [
+    "liboqs",
+    "noble",
+    "slhdsa_py"
+  ],
+  "sets": {
+    "sha2_128f": {
+      "signatures": {
+        "liboqs": 3,
+        "noble": 3,
+        "slhdsa_py": 3
+      },
+      "deterministic_match": true
+    },
+    "shake_128f": {
+      "signatures": {
+        "liboqs": 3,
+        "noble": 3,
+        "slhdsa_py": 3
+      },
+      "deterministic_match": true
+    },
+    "sha2_192f": {
+      "signatures": {
+        "liboqs": 3,
+        "noble": 3,
+        "slhdsa_py": 3
+      },
+      "deterministic_match": true
+    },
+    "shake_192f": {
+      "signatures": {
+        "liboqs": 3,
+        "noble": 3,
+        "slhdsa_py": 3
+      },
+      "deterministic_match": true
+    },
+    "sha2_256f": {
+      "signatures": {
+        "liboqs": 3,
+        "noble": 3,
+        "slhdsa_py": 3
+      },
+      "deterministic_match": true
+    },
+    "shake_256f": {
+      "signatures": {
+        "liboqs": 3,
+        "noble": 3,
+        "slhdsa_py": 3
+      },
+      "deterministic_match": true
+    }
+  },
+  "checks": 648,
+  "verdicts": 1944,
+  "wrong": [],
+  "notes": [],
+  "digest": "a8352e83286c3ddcdc1a6e7a24f08bedfa89e9794f6c3b007a03dbda97122a39",
+  "seconds": 16.0
+}

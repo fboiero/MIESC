@@ -47,22 +47,29 @@ verification. FIPS 204 sets no such limit. Soroban's object size limits make thi
 unreachable on-chain today, so it matters for off-chain tooling more than for the host.
 Test: `test_finding_f2_*`.
 
-## Six libraries, seven builds
+## Ten libraries, eleven builds
 
 The CAP-0087 results above use the two core backends. With `--backends all` the
-same suite also runs OpenSSL, liboqs, Cloudflare CIRCL and both PQClean builds
-(`results/multibackend-x86_64.json`, seed 87, x86_64): 14,064 checks, 71,984
-verdicts.
+same suite also runs eight more builds (`results/multibackend-x86_64.json`, seed
+87, x86_64): 14,064 checks, 128,240 verdicts.
 
 | Backend | Version under test | Language | Wrong verdicts |
 | --- | --- | --- | --- |
 | `openssl` | OpenSSL 4.0.2 via `cryptography` 50.0.1 | C | 0 |
 | `liboqs` | liboqs 0.17.0 via `liboqs-python` 0.17.0 | C | 0 |
 | `circl` | Cloudflare CIRCL v1.6.1 | Go | 0 |
+| `noble` | @noble/post-quantum 0.8.0 | JavaScript | 0 |
+| `rustcrypto` | RustCrypto `ml-dsa` 0.1.3 | Rust | 0 |
+| `fips204` | integritychain `fips204` 0.5.1 | Rust | 0 |
+| `libcrux` | Cryspen `libcrux-ml-dsa` 0.0.13 | Rust | 0 |
 | `dilithium_py` | dilithium-py 1.5.1 | Python | 0 |
 | `pqclean` | PQClean portable build via `quantcrypt` 1.0.1 | C | 0 |
 | `pqclean_avx2` | PQClean AVX2 build via `quantcrypt` 1.0.1 | C, AVX2 | 130 (F3, F4) |
 | `pqcrypto` | pqcrypto 1.0.0 (backbone-ml-dsa 0.2.0) | Rust | 155 (F1, F2) |
+
+**What this shows.** The eight maintained libraries agree with each other and with
+FIPS 204 on every verification input. The wrong verdicts are in one wrapper layer
+(F1, F2) and in one archived code base that still installs (F3, F4).
 
 Signatures made by OpenSSL and liboqs (50 per level each) are accepted by every
 backend that can express the input, and trap under a different context.
@@ -82,8 +89,7 @@ build of the same library rejects all 166. pq-crystals/dilithium fixed this on
 commit `d35ba3f`). PQClean was archived on 2026-08-04 at `0586a82` without that
 fix, and `quantcrypt` 1.0.1, also archived, still installs from PyPI with the old
 code. Neither project accepts issues any more, so there is no upstream to report
-this to; it is recorded here. No forgery follows from it that we know of, but two verifiers
-that disagree on the same signature is exactly what a ledger cannot have.
+this to; it is recorded here.
 
 **F4. PQClean's AVX2 verifier rejects one valid boundary vector.** The Wycheproof
 vector flagged `ZeroPublicKey` ("signature that calls use_hint(1, 0)") is valid
@@ -96,8 +102,55 @@ back to the portable build and the `pqclean_avx2` backend is not registered.
 ```bash
 pip install -r requirements-extra.txt
 (cd backends/circl && go mod tidy && go build -o circl-verify .)
+(cd backends/noble && npm ci)
+(cd backends/rust && cargo build --release)
 python -m cap87.conformance --backends all --out results/multibackend-x86_64.json
 ```
+
+## Signing
+
+`python -m cap87.signing` runs the Wycheproof ML-DSA sign vectors (432 cases with
+a message, C2SP `cb2308fa`) through the nine backends that sign
+(`results/signing-x86_64.json`). A deterministic signer must reproduce the
+expected signature byte for byte; a hedged signer must produce one the reference
+verifier accepts; an invalid input must be refused.
+
+| Backend | Signing mode | Key import | Result |
+| --- | --- | --- | --- |
+| `noble`, `rustcrypto`, `fips204` | deterministic | seed and expanded key | 432/432 |
+| `circl`, `libcrux`, `dilithium_py` | deterministic | seed and expanded key | 426/432 (D1) |
+| `openssl` | hedged | seed only | 242/242 |
+| `liboqs` | hedged | expanded key only | 184/190 (D1) |
+| `pqcrypto` | hedged | expanded key only | 181/190 (D1, F1) |
+
+All six deterministic signers produce byte-identical signatures on every valid
+vector, including the rejection-loop boundary cases.
+
+**D1. Out-of-range private keys: a deliberate difference, not a defect.** The six
+vectors flagged `InvalidPrivateKey` carry an expanded key whose `s1` or `s2` is
+out of range. `noble` and `fips204` refuse them; `rustcrypto` panics in a
+deprecated import function that documents this; `circl`, `libcrux`, `liboqs`,
+`dilithium_py` and `pqcrypto` sign. FIPS 204 Algorithm 25 leaves the check to the
+caller, and CIRCL's maintainers have described their behaviour as a deliberate
+choice ([cloudflare/circl#691](https://github.com/cloudflare/circl/issues/691)).
+It is listed so that someone moving keys between libraries knows which ones check.
+
+The three other `pqcrypto` misses are F1 again: it refuses to sign with a 255-byte
+context.
+
+## SLH-DSA pilot
+
+`python -m cap87.slh_pilot` is a first cross-library run for FIPS 205
+(`results/slh-pilot-x86_64.json`, seed 205): liboqs, @noble/post-quantum and the
+pure-Python `slh-dsa` 0.2.5 on the six "f" parameter sets. Each library signs
+under contexts of 0, 1 and 255 bytes and all three verify the signature and
+twelve corrupted variants of it (context, message, single bits, lengths, public
+key): 648 checks, 1,944 verdicts, no disagreement. The two deterministic signers
+produce byte-identical signatures on all six sets, and all three refuse a
+256-byte context.
+
+Wycheproof at `cb2308fa` has no SLH-DSA vectors and no HashML-DSA (pre-hash)
+vectors, so for those two areas there is no shared adversarial corpus to run yet.
 
 ## Cost shape
 

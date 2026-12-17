@@ -1,0 +1,531 @@
+{
+  "suite": "cap87-signing",
+  "machine": "x86_64",
+  "vectors": "C2SP/wycheproof cb2308fa39a7451e03405ef4796d62dc9924d82d",
+  "backend_versions": {
+    "circl": "Cloudflare CIRCL v1.6.1 (backends/circl)",
+    "dilithium_py": "dilithium-py 1.5.1",
+    "fips204": "integritychain fips204 0.5.1 (backends/rust)",
+    "libcrux": "Cryspen libcrux-ml-dsa 0.0.13 (backends/rust)",
+    "liboqs": "liboqs 0.17.0 via liboqs-python 0.17.0",
+    "noble": "@noble/post-quantum 0.8.0 (backends/noble)",
+    "openssl": "OpenSSL 4.0.2 25 Aug 2026 via cryptography 50.0.1",
+    "pqcrypto": "pqcrypto 1.0.0",
+    "rustcrypto": "RustCrypto ml-dsa 0.1.3 (backends/rust)"
+  },
+  "deterministic": {
+    "circl": true,
+    "dilithium_py": true,
+    "fips204": true,
+    "libcrux": true,
+    "liboqs": false,
+    "noble": true,
+    "openssl": false,
+    "pqcrypto": false,
+    "rustcrypto": true
+  },
+  "cases": 432,
+  "stats": {
+    "circl": {
+      "ok": 426,
+      "wrong": 6
+    },
+    "dilithium_py": {
+      "ok": 426,
+      "wrong": 6
+    },
+    "fips204": {
+      "ok": 432
+    },
+    "libcrux": {
+      "ok": 426,
+      "wrong": 6
+    },
+    "liboqs": {
+      "unsupported": 242,
+      "ok": 184,
+      "wrong": 6
+    },
+    "noble": {
+      "ok": 432
+    },
+    "openssl": {
+      "ok": 242,
+      "unsupported": 190
+    },
+    "pqcrypto": {
+      "unsupported": 242,
+      "ok": 181,
+      "wrong": 9
+    },
+    "rustcrypto": {
+      "ok": 432
+    }
+  },
+  "wrong": [
+    {
+      "backend": "pqcrypto",
+      "level": 44,
+      "key": "sk",
+      "case": "tc4",
+      "flags": [
+        "ValidSignature"
+      ],
+      "comment": "longest context",
+      "expected": "signature",
+      "got": "refusal",
+      "ctx_len": 255,
+      "msg_len": 11
+    },
+    {
+      "backend": "circl",
+      "level": 44,
+      "key": "sk",
+      "case": "tc52",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "dilithium_py",
+      "level": 44,
+      "key": "sk",
+      "case": "tc52",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "libcrux",
+      "level": 44,
+      "key": "sk",
+      "case": "tc52",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "liboqs",
+      "level": 44,
+      "key": "sk",
+      "case": "tc52",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 44,
+      "key": "sk",
+      "case": "tc52",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "circl",
+      "level": 44,
+      "key": "sk",
+      "case": "tc53",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "dilithium_py",
+      "level": 44,
+      "key": "sk",
+      "case": "tc53",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "libcrux",
+      "level": 44,
+      "key": "sk",
+      "case": "tc53",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "liboqs",
+      "level": 44,
+      "key": "sk",
+      "case": "tc53",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 44,
+      "key": "sk",
+      "case": "tc53",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 65,
+      "key": "sk",
+      "case": "tc4",
+      "flags": [
+        "ValidSignature"
+      ],
+      "comment": "longest context",
+      "expected": "signature",
+      "got": "refusal",
+      "ctx_len": 255,
+      "msg_len": 11
+    },
+    {
+      "backend": "circl",
+      "level": 65,
+      "key": "sk",
+      "case": "tc56",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "dilithium_py",
+      "level": 65,
+      "key": "sk",
+      "case": "tc56",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "libcrux",
+      "level": 65,
+      "key": "sk",
+      "case": "tc56",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "liboqs",
+      "level": 65,
+      "key": "sk",
+      "case": "tc56",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 65,
+      "key": "sk",
+      "case": "tc56",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "circl",
+      "level": 65,
+      "key": "sk",
+      "case": "tc57",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "dilithium_py",
+      "level": 65,
+      "key": "sk",
+      "case": "tc57",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "libcrux",
+      "level": 65,
+      "key": "sk",
+      "case": "tc57",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "liboqs",
+      "level": 65,
+      "key": "sk",
+      "case": "tc57",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 65,
+      "key": "sk",
+      "case": "tc57",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 87,
+      "key": "sk",
+      "case": "tc4",
+      "flags": [
+        "ValidSignature"
+      ],
+      "comment": "longest context",
+      "expected": "signature",
+      "got": "refusal",
+      "ctx_len": 255,
+      "msg_len": 11
+    },
+    {
+      "backend": "circl",
+      "level": 87,
+      "key": "sk",
+      "case": "tc47",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "dilithium_py",
+      "level": 87,
+      "key": "sk",
+      "case": "tc47",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "libcrux",
+      "level": 87,
+      "key": "sk",
+      "case": "tc47",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "liboqs",
+      "level": 87,
+      "key": "sk",
+      "case": "tc47",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 87,
+      "key": "sk",
+      "case": "tc47",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s1 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "circl",
+      "level": 87,
+      "key": "sk",
+      "case": "tc48",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "dilithium_py",
+      "level": 87,
+      "key": "sk",
+      "case": "tc48",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "libcrux",
+      "level": 87,
+      "key": "sk",
+      "case": "tc48",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "liboqs",
+      "level": 87,
+      "key": "sk",
+      "case": "tc48",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    },
+    {
+      "backend": "pqcrypto",
+      "level": 87,
+      "key": "sk",
+      "case": "tc48",
+      "flags": [
+        "InvalidPrivateKey"
+      ],
+      "comment": "private key with s2 vector out of range",
+      "expected": "refusal",
+      "got": "signature",
+      "ctx_len": 0,
+      "msg_len": 11
+    }
+  ],
+  "digest": "2b8dba89b36f4c4bbde127a721fed8393f4d68a8129d369cac03fc2635a91405",
+  "seconds": 41.2
+}
