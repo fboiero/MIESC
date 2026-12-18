@@ -12,18 +12,20 @@ The earlier arena (`benchmarks/results/v6.0.0_arena_defihacklabs_20260811.md`) s
 
 ## Labels
 
-51 labels in `benchmarks/ground_truth/defihacklabs_victim_labels.json`, six root-cause classes:
+58 labels in `benchmarks/ground_truth/defihacklabs_victim_labels.json`, six root-cause classes:
 
 | Class | Labels |
 |---|---|
-| access_control | 7 |
+| access_control | 8 |
 | reentrancy | 10 |
 | price_oracle_manipulation | 10 |
-| input_validation | 9 |
+| input_validation | 12 |
 | arithmetic_rounding | 6 |
-| business_logic | 9 |
+| business_logic | 12 |
 
 Confidence: `high` means the PoC source itself states the root cause; `medium` means the class was recalled from public post-mortems and is consistent with the PoC mechanics, but was not re-derived from the victim source.
+
+DHL-052 to DHL-058 (2025-04 to 2025-07 incidents) were added from PoCs whose header states the root cause, so all seven are `high` confidence. The matrix was not regenerated: it still needs `ETHERSCAN_API_KEY` for victim source.
 
 ## Scoring
 
@@ -41,7 +43,7 @@ Not yet run. Source download requires an Etherscan API key that was not availabl
 - Labels were assigned by a single annotator, so there is no inter-rater agreement.
 - Most labels are medium confidence and were not re-derived from victim source.
 - The sample is a convenience sample of the 225 PoCs that expose a victim address, not a random draw.
-- Roughly half of attacked addresses are unverified or EOAs (see the repaired arena), so evaluable n will be below 51.
+- Roughly half of attacked addresses are unverified or EOAs (see the repaired arena), so evaluable n will be below 58.
 - Proxies are resolved to the implementation at download time, which may differ from the code live at the fork block.
 - `CLASS_MATCH` rests on a coarse keyword classifier and can inflate or deflate recall.
 - Per-class n is 6 to 10, so Wilson intervals are wide.
