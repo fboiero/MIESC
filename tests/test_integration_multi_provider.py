@@ -83,6 +83,22 @@ def access_control_finding():
     }
 
 
+@pytest.fixture(autouse=True)
+def _isolate_provider_api_keys(monkeypatch):
+    """Keep these tests hermetic against a developer's local .env.
+
+    ensemble_detector.py calls load_dotenv() at import, so a real .env can
+    inject OPENAI_API_KEY / ANTHROPIC_API_KEY / DEEPSEEK_API_KEY into
+    os.environ. LLMEnsembleDetector._normalize_api_key() falls back to
+    os.environ when a key is passed as None, which makes the "without key"
+    tests see a real key and fail locally (CI has no .env, so it stayed green).
+    Clear the three keys before each test; tests that need a key set it
+    explicitly (constructor argument or their own patch.dict).
+    """
+    for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+
+
 @pytest.fixture
 def multi_provider_detector():
     """Create detector with multiple providers configured."""
