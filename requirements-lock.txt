@@ -71,7 +71,7 @@ hexbytes==2.0.0
     #   eth-account
     #   eth-rlp
     #   web3
-idna==3.21
+idna==3.22
     # via
     #   requests
     #   yarl
@@ -120,7 +120,7 @@ pyunormalize==18.0.0
     # via web3
 pyyaml==6.0.4
     # via miesc (pyproject.toml)
-regex==2026.12.2
+regex==2026.12.10
     # via parsimonious
 requests==2.34.2
     # via
