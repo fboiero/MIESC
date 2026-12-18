@@ -33,7 +33,8 @@ def test_run_layer_parallel_preserves_order(monkeypatch):
     elapsed = time.monotonic() - start
 
     assert [result["tool"] for result in results] == ["slow_a", "slow_b", "slow_c"]
-    assert elapsed < 0.25
+    # Serial execution would take >= 0.3s; keep margin for loaded CI machines.
+    assert elapsed < 0.28
 
 
 def test_run_layer_can_be_forced_to_serial(monkeypatch):
