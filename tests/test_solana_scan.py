@@ -181,3 +181,9 @@ def test_corroboration_confidence_capped() -> None:
     ]
     _solana_corroborate(results)
     assert results[0]["findings"][0]["confidence"] == 0.99
+
+
+def test_adapter_reports_beta_maturity(adapter: SolanaPatternAdapter) -> None:
+    result = adapter.analyze(str(_SOLANA / "vulnerable" / "missing_signer.rs"))
+    assert result["metadata"]["maturity"] == "beta"
+    assert result["findings"]

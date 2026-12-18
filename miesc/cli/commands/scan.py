@@ -445,7 +445,7 @@ def scan(
         return
 
     # -------------------------------------------------------------------------
-    # Solana / Anchor routing (Experimental): an Anchor/Solana .rs file or
+    # Solana / Anchor routing (Beta): an Anchor/Solana .rs file or
     # project goes to the Radar + pattern adapters. Detected before the EVM
     # branches; a mixed tree with .sol sources stays on the EVM path.
     # -------------------------------------------------------------------------
@@ -1445,7 +1445,7 @@ def _run_solana_scan(
     slack_url: str | None,
     notify_min_severity: str,
 ) -> None:
-    """Scan a Solana/Anchor target with the Radar + pattern adapters (Experimental).
+    """Scan a Solana/Anchor target with the Radar + pattern adapters (Beta).
 
     Both tools take the whole target (a file or a project directory) in one run.
     Findings are reconciled through the shared intelligence engine and the
@@ -1453,7 +1453,7 @@ def _run_solana_scan(
     """
     if not quiet:
         print_banner()
-        info(f"Scanning Solana/Anchor target (Experimental): {contract}")
+        info(f"Scanning Solana/Anchor target (Beta): {contract}")
         info(f"Tools: {', '.join(SOLANA_TOOLS)}")
 
     all_results: list[dict[str, Any]] = []

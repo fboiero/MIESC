@@ -2,12 +2,12 @@
 Solana/Anchor Adapter
 =====================
 
-⚠️  EXPERIMENTAL / ROADMAP — NOT production-validated.
+⚠️  BETA — promoted from experimental; NOT production-validated.
 This non-EVM adapter uses pattern-based (regex/heuristic) detection only. Its
 ``SolanaPatternAdapter`` is registered as the ``solana`` tool and is the
 low-confidence correlation pair for the Radar adapter (``radar``) on
 ``miesc scan`` of an Anchor/Solana target. EVM analysis is the production-ready
-surface; Solana support is experimental. See docs/MULTICHAIN.md.
+surface; Solana support is beta (fixture-validated on sealevel-attacks classes). See docs/MULTICHAIN.md.
 
 Adapter for analyzing Solana programs written with the Anchor framework.
 
@@ -971,6 +971,9 @@ def is_solana_target(path: Path) -> bool:
     return False
 
 
+SOLANA_MATURITY = "beta"
+
+
 class SolanaPatternAdapter(ToolAdapter):
     """ToolAdapter wrapper around :class:`SolanaAnalyzer` (tool name ``solana``).
 
@@ -1056,6 +1059,7 @@ class SolanaPatternAdapter(ToolAdapter):
             execution_time=time.time() - start_time,
             metadata={
                 "contract_analyzed": contract_path,
+                "maturity": SOLANA_MATURITY,
                 "files_scanned": len(targets),
                 "raw_findings_count": len(raw),
                 "normalized_findings_count": len(findings),
