@@ -5,16 +5,18 @@ Tests the full flow: contract → analysis → findings → report
 using only Slither + Aderyn (fast, always available).
 """
 
+import os
 import shutil
 
 import pytest
 
-# These tests drive the real Slither pipeline. CI installs slither-analyzer
-# explicitly; hermetic/offline verify sandboxes do not, and without it the
-# pipeline returns zero findings (not an error). Skip instead of failing.
+# These tests drive the real Slither pipeline. tests/conftest.py disables tool
+# version probes suite-wide (they hang in offline sandboxes), so the Slither
+# adapter always reports "not installed" and the pipeline returns zero findings.
+# They are therefore opt-in: set MIESC_E2E_REAL_TOOLS=1 with slither installed.
 requires_slither = pytest.mark.skipif(
-    shutil.which("slither") is None,
-    reason="slither not installed (real-tool e2e test)",
+    not (os.environ.get("MIESC_E2E_REAL_TOOLS") and shutil.which("slither")),
+    reason="real-tool e2e: set MIESC_E2E_REAL_TOOLS=1 and install slither",
 )
 
 REENTRANCY_CONTRACT = """
