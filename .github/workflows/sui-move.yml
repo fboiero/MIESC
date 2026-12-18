@@ -1,0 +1,130 @@
+# Optional, non-required workflow for the experimental Sui Move path.
+#
+# Runs `sui move test` on every package in benchmarks/datasets/sui-move-poc/
+# (vulnerable and patched versions of the Cetus, Nemo, receipt-drop and
+# admin-cap PoCs, including property-based tests), the Sui Prover on the
+# checked_shlw specifications, the binary-free Python checks, and the
+# real-world evaluation on pinned audited repositories.
+# Not a required check; a failure never blocks a merge.
+name: Sui Move PoCs — optional
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feat/sui-move-**"
+  pull_request:
+    paths:
+      - "miesc/adapters/move_adapter.py"
+      - "benchmarks/datasets/sui-move-poc/**"
+      - "benchmarks/ground_truth/sui_move_poc_labels.json"
+      - "benchmarks/sui_move_poc_eval.py"
+      - "benchmarks/sui_move_realworld_eval.py"
+      - "benchmarks/ground_truth/sui_move_realworld.json"
+      - "benchmarks/datasets/sui-move-specs/**"
+      - "tests/test_move_shift_overflow.py"
+      - "tests/test_sui_move_detectors.py"
+      - ".github/workflows/sui-move.yml"
+
+permissions:
+  contents: read
+
+env:
+  SUI_VERSION: "mainnet-v1.85.3"
+
+jobs:
+  move-tests:
+    name: sui move test (PoC packages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Sui CLI (${{ env.SUI_VERSION }})
+        run: |
+          curl -fsSL -o /tmp/sui.tgz \
+            "https://github.com/MystenLabs/sui/releases/download/${SUI_VERSION}/sui-${SUI_VERSION}-ubuntu-x86_64.tgz"
+          mkdir -p /tmp/sui && tar -xzf /tmp/sui.tgz -C /tmp/sui
+          SUI_BIN="$(find /tmp/sui -type f -name sui | head -1)"
+          chmod +x "$SUI_BIN" && sudo cp "$SUI_BIN" /usr/local/bin/sui
+          sui --version
+
+      - name: Run Move tests for each PoC package
+        run: |
+          set -e
+          for pkg in benchmarks/datasets/sui-move-poc/*/; do
+            echo "::group::$pkg"
+            (cd "$pkg" && sui move test)
+            echo "::endgroup::"
+          done
+
+  python-checks:
+    name: Detectors and smoke-tier counts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install project (dev extras for pytest)
+        run: pip install -e ".[dev]"
+
+      - name: Detector tests
+        run: pytest -q tests/test_move_shift_overflow.py tests/test_sui_move_detectors.py tests/test_multichain_system.py
+
+      - name: Smoke-tier detection counts
+        run: python benchmarks/sui_move_poc_eval.py
+
+  prover:
+    name: Sui Prover (checked_shlw specifications)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Sui Prover (Homebrew)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install asymptotic-code/sui-prover/sui-prover
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+
+      - name: Patched checked_shlw must be proved
+        working-directory: benchmarks/datasets/sui-move-specs/cetus-checked-shlw-specs
+        run: sui-prover
+
+      - name: Vulnerable checked_shlw must NOT be proved
+        working-directory: benchmarks/datasets/sui-move-specs/cetus-checked-shlw-specs-vulnerable
+        run: |
+          if sui-prover > prover.log 2>&1; then
+            cat prover.log
+            echo "::error::the prover accepted the vulnerable checked_shlw"
+            exit 1
+          fi
+          cat prover.log
+          echo "Counterexample found for the vulnerable version, as expected."
+
+  realworld:
+    name: Real-world Sui code (pinned audited repos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install project
+        run: pip install -e ".[dev]"
+
+      - name: Positives (integer-mate) and noise on audited repos
+        run: python benchmarks/sui_move_realworld_eval.py

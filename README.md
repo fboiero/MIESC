@@ -325,7 +325,9 @@ See [Researcher Packaging Guide](./docs/guides/RESEARCHER_PACKAGING.md) for the 
 miesc analyze Token.sol           # EVM (Solidity/Vyper) — production
 # Polkadot/PolkaVM and Cairo/Starknet are EXPERIMENTAL: a real analyzer is
 # integrated (not just patterns), but recall/precision are not benchmark-validated.
-# Solana/Move/NEAR/Stellar/Algorand/Cardano are ROADMAP: pattern-based adapter
+# Sui Move is EXPERIMENTAL: incident-derived detectors checked on PoCs and on
+# pinned audited Sui repositories (see "Sui Move (experimental)" below).
+# Solana/Aptos/NEAR/Stellar/Algorand/Cardano are ROADMAP: pattern-based adapter
 # code exists but is not production-validated yet.
 ```
 
@@ -626,7 +628,8 @@ clients now live in the platform layer.
 | Starknet/Cairo | Experimental | Cairo |
 | Solana | Roadmap | Rust/Anchor |
 | NEAR | Roadmap | Rust |
-| Move (Sui, Aptos) | Roadmap | Move |
+| Move — Sui | Experimental (incident-derived detectors, see below) | Move |
+| Move — Aptos | Roadmap | Move |
 | Stellar/Soroban | Roadmap | Rust |
 | Algorand | Roadmap | TEAL, PyTeal |
 | Cardano | Roadmap | Plutus, Aiken |
@@ -636,6 +639,37 @@ clients now live in the platform layer.
 > recall/precision are not yet benchmark-validated. The remaining non-EVM chains are on
 > the **roadmap**: pattern-based adapter code exists but is not production-validated. See
 > [docs/MULTICHAIN.md](./docs/MULTICHAIN.md) for the per-chain status legend.
+
+### Sui Move (experimental)
+
+[![Sui Move PoCs](https://github.com/fboiero/MIESC/actions/workflows/sui-move.yml/badge.svg)](https://github.com/fboiero/MIESC/actions/workflows/sui-move.yml)
+
+Static detectors derived from real Sui incidents, each checked three ways:
+
+| Detector | Severity | Incident | PoC (vulnerable + patched, `sui move test`) |
+|---|---|---|---|
+| `shift_overflow_guard_mask` | High | Cetus, May 2025 (~US$223M) | `cetus-checked-shlw` |
+| `shift_overflow_guard_off_by_one` | High | Cetus first patch (integer-mate `ffb2292`) | — (real commit) |
+| `public_flash_loan_without_receipt` | High | Nemo, Sep 2025 (~US$2.6M) | `nemo-flash-query` |
+| `mutating_query` | Medium | Nemo, Sep 2025 | `nemo-flash-query` |
+| `droppable_flash_receipt` | High | hot-potato class | `flash-receipt-drop` |
+| `capability_minted_publicly` | High | admin-capability leak class | `admin-cap-leak` |
+
+- **PoCs** (`benchmarks/datasets/sui-move-poc/`): Sui-framework packages (shared objects,
+  `Coin`, `Balance`, `test_scenario`) whose Move tests reproduce each exploit and show the
+  patch blocks it; `checked_shlw` also has property-based tests and
+  [Sui Prover](https://github.com/asymptotic-code/sui-prover) specifications
+  (`benchmarks/datasets/sui-move-specs/`): the patched version is proved and, for the
+  vulnerable one, the prover returns the counterexample n = 2^192. Detection counts (smoke tier, counts only):
+  `python benchmarks/sui_move_poc_eval.py`.
+- **Real code** (`python benchmarks/sui_move_realworld_eval.py`, pinned commits): the deployed
+  integer-mate and its incomplete first patch are detected, both later versions are clean.
+  On audited repositories the detectors raised 0 findings in 300 files used during tuning
+  (Sui framework, DeepBook v3, Walrus, Suilend) and 1 finding in 602 files of a held-out set
+  scanned once afterwards (Scallop, Cetus CLMM interface, Mysten apps, Kai); that run is kept
+  unedited in `benchmarks/results/sui-move-realworld/`.
+- **Limits**: pattern-based and narrow by design (few, high-precision rules); no recall
+  claim beyond these cases. Building a labelled benchmark (SuiMoveBench) is the next step.
 
 ---
 

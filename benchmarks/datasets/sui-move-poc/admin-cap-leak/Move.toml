@@ -1,0 +1,6 @@
+[package]
+name = "admin_cap_leak"
+edition = "2024"
+
+[addresses]
+admin_cap_leak = "0x0"

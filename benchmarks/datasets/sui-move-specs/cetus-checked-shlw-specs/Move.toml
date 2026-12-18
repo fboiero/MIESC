@@ -1,0 +1,12 @@
+# Sui Prover specifications for the Cetus checked_shlw PoC.
+# Run with: sui-prover   (from this directory; needs the asymptotic-code sui-prover)
+# The Sui Prover relies on implicit dependencies, so only the code under test is listed.
+[package]
+name = "cetus_checked_shlw_specs"
+edition = "2024"
+
+[dependencies]
+cetus_checked_shlw = { local = "../../sui-move-poc/cetus-checked-shlw" }
+
+[addresses]
+cetus_checked_shlw_specs = "0x0"

@@ -1838,9 +1838,13 @@ module example::vulnerable {
         value: u64,
     }
 
-    // Capability leak - public function with mutable cap
+    // Taking `&mut AdminCap` is access control (only the holder can call), not a leak.
     public fun modify_cap(cap: &mut AdminCap) {
-        // This allows anyone to modify the cap
+    }
+
+    // Capability leak - any caller can mint the admin capability
+    public fun get_admin_cap(ctx: &mut TxContext): AdminCap {
+        AdminCap { id: object::new(ctx) }
     }
 
     // Flash loan pattern

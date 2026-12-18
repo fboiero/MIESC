@@ -270,7 +270,10 @@ class MovePatternDetector:
             (self.DANGEROUS_PATTERNS, "error_handling", "Medium"),
             (self.ARITHMETIC_PATTERNS, "arithmetic", "Medium"),
             (self.WITNESS_PATTERNS, "access_control", "info"),
-            (self.FLASH_LOAN_PATTERNS, "flash_loan", "High"),
+            # Name-only flash matches are leads, not findings: they fire on correct
+            # receipt-based loans too. The semantic checks in MoveAnalyzer
+            # (_check_flash_loans) report the actual flaws.
+            (self.FLASH_LOAN_PATTERNS, "flash_loan", "info"),
         ]
 
         for patterns, category, severity in all_patterns:
@@ -550,10 +553,19 @@ class MoveAnalyzer(AbstractChainAnalyzer):
 
         # Semantic checks
         if SecurityProperty.ACCESS_CONTROL in properties:
-            findings.extend(self._check_capability_handling(contract))
+            findings.extend(self._check_capability_minting(contract))
 
         if SecurityProperty.STATE_HANDLING in properties:
             findings.extend(self._check_object_safety(contract))
+
+        if SecurityProperty.ARITHMETIC in properties:
+            findings.extend(self._check_shift_overflow(contract))
+
+        if SecurityProperty.FLASH_LOAN in properties:
+            findings.extend(self._check_flash_loans(contract))
+
+        if SecurityProperty.STATE_HANDLING in properties:
+            findings.extend(self._check_mutating_queries(contract))
 
         return findings
 
@@ -570,18 +582,12 @@ class MoveAnalyzer(AbstractChainAnalyzer):
             return None
 
         messages = {
-            "public_cap_param": (
-                "Capability passed to public function",
-                "Consider using friend functions or capability guards",
-            ),
-            "mutable_cap_ref": (
-                "Mutable reference to capability",
-                "Capabilities should typically be immutable references",
-            ),
-            "abort_code": (
-                "Explicit abort in code",
-                "Ensure abort conditions are well documented",
-            ),
+            # `public_cap_param` / `mutable_cap_ref` are not reported: taking `&Cap` or
+            # `&mut Cap` is how Sui code enforces access control (only the owner can pass it).
+            # On the Sui framework and DeepBook they produced 79 findings, none a flaw. The
+            # actual leak, a capability created without authority, is _check_capability_minting.
+            # `abort_code` is not reported: aborting is Move's standard error mechanism, and
+            # on the Sui framework and DeepBook it produced 30 findings with no flaw behind them.
             "flash_function": (
                 "Flash loan pattern detected",
                 "Ensure proper validation before and after flash operations",
@@ -590,10 +596,9 @@ class MoveAnalyzer(AbstractChainAnalyzer):
                 "Hot potato pattern detected",
                 "Verify the struct cannot be stored to prevent abuse",
             ),
-            "unchecked_add": (
-                "Potentially unchecked arithmetic",
-                "Use checked arithmetic or verify bounds",
-            ),
+            # `unchecked_add` is intentionally not reported: Move aborts on +, - and *
+            # overflow, so these matches are false positives by language semantics.
+            # The unchecked case in Move is `<<`; see _check_shift_overflow.
         }
 
         if pattern not in messages:
@@ -610,6 +615,407 @@ class MoveAnalyzer(AbstractChainAnalyzer):
             recommendation=recommendation,
             confidence=0.7,
         )
+
+    # ------------------------------------------------------------------
+    # Left-shift overflow (Cetus / integer-mate `checked_shlw`, May 2025)
+    # ------------------------------------------------------------------
+    # Move aborts on +, - and * overflow but NOT on `<<`: bits shifted past the
+    # integer width are silently dropped. Overflow guards for shifts are
+    # therefore hand-written, and the Cetus exploit (~US$223M) came from one
+    # whose bound was an all-ones mask shifted left (0xff..ff << 192 ==
+    # 2^256 - 2^192) instead of 2^192.
+    _FUN_HEADER = re.compile(r"\bfun\s+(\w+)\s*(?:<[^>]*>)?\s*\(")
+    _ALL_ONES_SHL = re.compile(r"\b0x[fF]{2,}\s*<<\s*\d+")
+    _POW2_BOUND = re.compile(r"\blet\s+(?:mut\s+)?(\w+)\s*(?::\s*\w+)?\s*=\s*1\s*<<\s*\d+\s*;")
+    _POW2_CONST = re.compile(r"\bconst\s+(\w+)\s*:\s*\w+\s*=\s*1\s*<<\s*\d+\s*;")
+    _STRICT_GT = re.compile(r"\b(\w+)\s*>(?![=>])\s*(\(?\s*1\s*<<\s*\d+\s*\)?|\w+)")
+    _VAR_SHL = re.compile(r"(?<![\w)])([A-Za-z_]\w*)\s*<<\s*(?:\d+|[A-Za-z_]\w*)")
+
+    @classmethod
+    def _module_pow2_consts(cls, code: str) -> set:
+        return {m.group(1) for m in cls._POW2_CONST.finditer(code)}
+
+    @staticmethod
+    def _function_bodies(source: str):
+        """Yield (name, body_start_offset, body_text) for each `fun` with a body."""
+        for m in MoveAnalyzer._FUN_HEADER.finditer(source):
+            brace = source.find("{", m.end())
+            semi = source.find(";", m.end())
+            if brace == -1 or (semi != -1 and semi < brace):
+                continue  # native / declaration without body
+            depth, i = 0, brace
+            while i < len(source):
+                if source[i] == "{":
+                    depth += 1
+                elif source[i] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                i += 1
+            yield m.group(1), brace, source[brace : i + 1]
+
+    def _check_shift_overflow(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Flag left shifts whose overflow guard is wrong or missing."""
+        findings: List[Dict[str, Any]] = []
+        source = contract.source_code or ""
+        # Strip line comments so documentation does not trigger findings.
+        code = self._strip_comments(source)
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        for name, start, body in self._function_bodies(code):
+            shifts = list(self._VAR_SHL.finditer(body))
+            if not shifts:
+                continue
+
+            mask = self._ALL_ONES_SHL.search(body)
+            if mask:
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.ARITHMETIC_OVERFLOW.value,
+                        severity="High",
+                        message=(
+                            f"Shift overflow guard in '{name}' uses an all-ones mask shifted left"
+                        ),
+                        location=Location(
+                            file=contract.source_path, line=line_of(start + mask.start())
+                        ),
+                        description=(
+                            "Pattern: shift_overflow_guard_mask\n"
+                            f"Code: {mask.group(0)}\n"
+                            "Move does not abort when `<<` overflows. The guard compares the "
+                            "operand against `0xff..ff << k`, which equals 2^bits - 2^k, so values "
+                            "in [2^k, 2^bits - 2^k] pass the check and the shift silently drops "
+                            "their high bits. This is the root cause of the Cetus exploit "
+                            "(integer-mate checked_shlw, May 2025)."
+                        ),
+                        recommendation=(
+                            "Bound the operand by 2^(bits - shift): e.g. for `n << 64` on u256 "
+                            "use `if (n >= 1 << 192) { overflow }`."
+                        ),
+                        confidence=0.9,
+                    )
+                )
+                continue
+
+            # Off-by-one: operand compared with `> 2^k` (strict) instead of `>= 2^k`,
+            # so the boundary value 2^k passes and `x << (bits - k)` wraps to 0. This was
+            # the state of integer-mate after the first Cetus patch (commit ffb2292).
+            bounds = {m.group(1) for m in self._POW2_BOUND.finditer(body)}
+            bounds |= self._module_pow2_consts(code)
+            shifted = {sh.group(1) for sh in shifts}
+            for cmp in self._STRICT_GT.finditer(body):
+                lhs, rhs = cmp.group(1), cmp.group(2).strip()
+                is_bound = rhs in bounds or re.fullmatch(r"\(?\s*1\s*<<\s*\d+\s*\)?", rhs)
+                if lhs not in shifted or not is_bound:
+                    continue
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.ARITHMETIC_OVERFLOW.value,
+                        severity="High",
+                        message=(f"Shift overflow guard in '{name}' uses '>' where '>=' is needed"),
+                        location=Location(
+                            file=contract.source_path, line=line_of(start + cmp.start())
+                        ),
+                        description=(
+                            "Pattern: shift_overflow_guard_off_by_one\n"
+                            f"Code: {cmp.group(0).strip()}\n"
+                            "The guard rejects only values strictly greater than 2^k, so the "
+                            "boundary value 2^k passes and the following left shift wraps to 0 "
+                            "(Move does not abort on `<<` overflow). The first public patch of "
+                            "the Cetus integer-mate checked_shlw (May 2025) had this form."
+                        ),
+                        recommendation=f"Use `{lhs} >= {rhs}` so that 2^k itself is rejected.",
+                        confidence=0.85,
+                    )
+                )
+            # A plain "unchecked left shift" rule was evaluated on the Sui framework and
+            # DeepBook (benchmarks/sui_move_realworld_eval.py): all 12 hits were intentional
+            # (bit packing, widening casts, round-trip checks), so it is not reported.
+        return findings
+
+    # ------------------------------------------------------------------
+    # Flash loans and hot potatoes (Nemo, Sep 2025; receipt-drop class)
+    # ------------------------------------------------------------------
+    _STRUCT_DECL = re.compile(r"\bstruct\s+(\w+)\s*(?:<[^>{]*>)?\s*(?:has\s+([\w\s,]+?))?\s*[{(;]")
+    _FUN_SIG = re.compile(
+        r"(?P<vis>\bpublic\s*(?:\(\s*(?:package|friend)\s*\))?\s+)?(?:entry\s+)?"
+        r"fun\s+(?P<name>\w+)\s*(?:<[^>]*>)?\s*\((?P<params>[^)]*)\)\s*(?::\s*(?P<ret>[^{;]+))?\{"
+    )
+    _FLASH_NAME = re.compile(r"flash", re.IGNORECASE)
+    # Suffix match keeps events such as `FlashLoanBorrowed` or `LoanRepaidEvent` out.
+    _RECEIPT_NAME = re.compile(
+        r"(?:Receipt|Potato|FlashLoan|Loan|Debt|Ticket|Promise|IOU)$", re.IGNORECASE
+    )
+
+    _QUERY_NAME = re.compile(r"^(get|query|preview|quote|calc|calculate|compute|view|peek)_?")
+
+    @staticmethod
+    def _strip_comments(source: str) -> str:
+        source = re.sub(
+            r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), source, flags=re.S
+        )
+        return re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), source)
+
+    def _struct_abilities(self, code: str) -> Dict[str, set]:
+        out: Dict[str, set] = {}
+        for m in self._STRUCT_DECL.finditer(code):
+            abilities = {a.strip() for a in (m.group(2) or "").split(",") if a.strip()}
+            out[m.group(1)] = abilities
+        return out
+
+    _pkg_cache: Dict[str, Dict[str, set]] = {}
+
+    def _package_struct_abilities(self, source_path: Optional[str]) -> Dict[str, set]:
+        """Struct abilities for every module in the Move package containing source_path."""
+        if not source_path:
+            return {}
+        path = Path(source_path).resolve()
+        root = next((p for p in path.parents if (p / "Move.toml").is_file()), None)
+        if root is None:
+            return {}
+        key = str(root)
+        if key not in self._pkg_cache:
+            table: Dict[str, set] = {}
+            for f in root.rglob("*.move"):
+                if "build" in f.relative_to(root).parts:
+                    continue
+                try:
+                    table.update(
+                        self._struct_abilities(self._strip_comments(f.read_text(errors="ignore")))
+                    )
+                except OSError:
+                    continue
+            self._pkg_cache[key] = table
+        return self._pkg_cache[key]
+
+    @staticmethod
+    def _is_test_only(code: str, offset: int) -> bool:
+        """True if the item at offset (or its module) carries #[test_only] / #[test]."""
+        head = code[:offset]
+        cut = max(head.rfind("}"), head.rfind(";"))
+        if re.search(r"#\[\s*test(?:_only)?\b", head[cut + 1 :]):
+            return True
+        mod = re.search(r"#\[\s*test_only\s*\]\s*module\b", code)
+        return bool(mod and mod.start() < offset)
+
+    def _signatures(self, code: str):
+        for m in self._FUN_SIG.finditer(code):
+            if self._is_test_only(code, m.start()):
+                continue  # test helpers are not deployed
+            vis = (m.group("vis") or "").replace(" ", "")
+            yield {
+                "name": m.group("name"),
+                "public": vis == "public",  # plain `public`, not public(package/friend)
+                "params": m.group("params") or "",
+                "ret": (m.group("ret") or "").strip(),
+                "offset": m.start("name"),
+                "body_start": m.end() - 1,
+            }
+
+    def _check_flash_loans(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Receipt-free public flash loans and droppable flash receipts."""
+        findings: List[Dict[str, Any]] = []
+        code = self._strip_comments(contract.source_code or "")
+        structs = self._struct_abilities(code)
+        # Receipts are often declared in a sibling module (e.g. DeepBook's vault.move);
+        # resolve struct abilities across the whole Move package.
+        package_structs = {**self._package_struct_abilities(contract.source_path), **structs}
+        hot_potatoes = {
+            n for n, ab in package_structs.items() if "drop" not in ab and "store" not in ab
+        }
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        empty = {m.group(1) for m in re.finditer(r"\bstruct\s+(\w+)[^{;]*\{\s*\}", code)}
+        for name, abilities in structs.items():
+            if (
+                "drop" in abilities
+                and name not in empty  # field-less structs are witnesses, not receipts
+                and "copy" not in abilities  # copy+drop structs are events/data, not receipts
+                and not name.endswith("Event")
+                and self._RECEIPT_NAME.search(name)
+            ):
+                decl = re.search(rf"\bstruct\s+{re.escape(name)}\b", code)
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.HOT_POTATO_ABUSE.value,
+                        severity="High",
+                        message=f"Flash-loan receipt '{name}' has the drop ability",
+                        location=Location(file=contract.source_path, line=line_of(decl.start())),
+                        description=(
+                            "Pattern: droppable_flash_receipt\n"
+                            f"Abilities: {', '.join(sorted(abilities))}\n"
+                            "Sui flash loans force repayment with a hot-potato receipt that has no "
+                            "abilities and can only be consumed by the repay function. With `drop`, "
+                            "the borrower can discard the receipt and keep the funds."
+                        ),
+                        recommendation=f"Remove `drop` (and `store`, `copy`) from '{name}'.",
+                        confidence=0.85,
+                    )
+                )
+
+        for sig in self._signatures(code):
+            if not sig["public"]:
+                continue
+            ret = sig["ret"]
+            if "&mut" not in sig["params"] or not ret or ret.lstrip().startswith("&"):
+                continue  # not a lender entry point (or returns a reference, e.g. borrow_mut)
+            # Only flash-named functions: a plain `borrow` returning Coin is usually a
+            # collateralised loan whose debt lives in an obligation (e.g. Suilend), not a
+            # flash loan, and needs no receipt.
+            if not self._FLASH_NAME.search(sig["name"]):
+                continue
+            returned = set(re.findall(r"\b([A-Z]\w*)\b", ret))
+            if returned & hot_potatoes:
+                continue
+            if any(self._RECEIPT_NAME.search(t) for t in returned):
+                continue  # a receipt type: reported (if droppable) by droppable_flash_receipt
+            findings.append(
+                self.normalize_finding(
+                    vuln_type=MoveVulnerability.FLASH_LOAN_ATTACK.value,
+                    severity="High",
+                    message=f"Public flash loan '{sig['name']}' returns no hot-potato receipt",
+                    location=Location(file=contract.source_path, line=line_of(sig["offset"])),
+                    description=(
+                        "Pattern: public_flash_loan_without_receipt\n"
+                        f"Returns: {sig['ret']}\n"
+                        "The function is callable from any package and nothing it returns forces "
+                        "the borrowed value back within the transaction. In the Nemo exploit "
+                        "(Sui, Sep 2025) an internal flash-loan function deployed as public was "
+                        "one of the two root causes."
+                    ),
+                    recommendation=(
+                        "Make it `public(package)` if internal, or return a receipt struct with no "
+                        "abilities that only the repay function can unpack."
+                    ),
+                    confidence=0.8,
+                )
+            )
+        return findings
+
+    def _check_mutating_queries(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Getter/query-named functions that write state through a `&mut` parameter."""
+        findings: List[Dict[str, Any]] = []
+        code = self._strip_comments(contract.source_code or "")
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        bodies = {start: body for _, start, body in self._function_bodies(code)}
+        for sig in self._signatures(code):
+            if not (sig["public"] and self._QUERY_NAME.match(sig["name"])):
+                continue
+            body = bodies.get(sig["body_start"], "")
+            for pm in re.finditer(r"(\w+)\s*:\s*&mut\s+(\w+)", sig["params"]):
+                param, ptype = pm.groups()
+                if ptype in ("TxContext", "Random", "Clock"):
+                    continue
+                write = re.search(rf"\b{re.escape(param)}\.\w+(?:\.\w+)*\s*=(?!=)", body)
+                if not write:
+                    continue
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.ORACLE_MANIPULATION.value,
+                        severity="Medium",
+                        message=f"Query '{sig['name']}' writes state through '&mut {ptype}'",
+                        location=Location(
+                            file=contract.source_path,
+                            line=line_of(sig["body_start"] + write.start()),
+                        ),
+                        description=(
+                            "Pattern: mutating_query\n"
+                            f"Code: {write.group(0).strip()}\n"
+                            "A function named as a query takes the object mutably and writes to it. "
+                            "Callers and integrators treat queries as side-effect free; in the Nemo "
+                            "exploit such a query let the attacker refresh cached pricing state "
+                            "after manipulating reserves."
+                        ),
+                        recommendation=(
+                            f"Take '&{ptype}' and compute the value without caching it, or rename "
+                            "and restrict the function if the write is intended."
+                        ),
+                        confidence=0.7,
+                    )
+                )
+        return findings
+
+    _CAP_NAME = re.compile(r"(?:Cap|Capability)$")
+    # Caps whose name signals a global privilege. Per-user or per-object caps that are open
+    # by design (DeepBook's SupplierCap, Kiosk/Strategy *OwnerCap, TokenPolicyCap) are not
+    # leaks when minted publicly.
+    _PRIVILEGED_CAP = re.compile(
+        r"Admin|Treasury|Upgrade|Mint|Governance|Gov|Manager|Operator|Pause|Root|Super"
+    )
+
+    def _check_capability_minting(self, contract: AbstractContract) -> List[Dict[str, Any]]:
+        """Public functions that create a capability object without holding any authority.
+
+        A Sui capability (a `key` struct named *Cap) is meant to be created once, in `init`
+        or by a function that already requires another capability or a one-time witness.
+        A plain-public function that packs one for any caller leaks the privilege.
+        """
+        findings: List[Dict[str, Any]] = []
+        code = self._strip_comments(contract.source_code or "")
+        structs = self._struct_abilities(code)
+        caps = {
+            n
+            for n, ab in structs.items()
+            if "key" in ab and self._CAP_NAME.search(n) and self._PRIVILEGED_CAP.search(n)
+        }
+        if not caps:
+            return findings
+
+        def line_of(offset: int) -> int:
+            return code.count("\n", 0, offset) + 1
+
+        bodies = {start: body for _, start, body in self._function_bodies(code)}
+        for sig in self._signatures(code):
+            if not sig["public"] or sig["name"] == "init":
+                continue
+            params = sig["params"]
+            # Authority already required: any capability/witness/publisher parameter.
+            if re.search(
+                r":\s*&?\s*(?:mut\s+)?\w*(?:Cap|Capability|Publisher|Witness|OTW)\b", params
+            ):
+                continue
+            if re.search(r":\s*[A-Z]\b", params):  # generic witness parameter, e.g. `otw: T`
+                continue
+            body = bodies.get(sig["body_start"], "")
+            # An owner cap for an object created in the same call (e.g. kiosk::new returns
+            # a Kiosk and its KioskOwnerCap) is the intended pattern, not a leak.
+            if len(re.findall(r"\bobject::new\s*\(|\.new\s*\(\s*ctx\s*\)", body)) >= 2:
+                continue
+            for cap in caps:
+                pack = re.search(rf"\b{re.escape(cap)}\s*\{{", body)
+                if not pack:
+                    continue
+                findings.append(
+                    self.normalize_finding(
+                        vuln_type=MoveVulnerability.CAPABILITY_LEAK.value,
+                        severity="High",
+                        message=f"Public function '{sig['name']}' creates '{cap}' for any caller",
+                        location=Location(
+                            file=contract.source_path,
+                            line=line_of(sig["body_start"] + pack.start()),
+                        ),
+                        description=(
+                            "Pattern: capability_minted_publicly\n"
+                            f"Code: {cap} {{ ... }}\n"
+                            "The function is callable from any package, takes no capability or "
+                            "one-time witness, and packs a capability object. Any caller can "
+                            "obtain the privilege the capability grants."
+                        ),
+                        recommendation=(
+                            f"Create '{cap}' only in `init`, or require an existing capability "
+                            "or witness, or make the function `public(package)`."
+                        ),
+                        confidence=0.8,
+                    )
+                )
+        return findings
 
     def _check_capability_handling(self, contract: AbstractContract) -> List[Dict[str, Any]]:
         """Check for capability handling issues."""
