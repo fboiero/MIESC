@@ -53,6 +53,13 @@
     {"id": "DHL-048", "poc": "2021-05/Spartan_exp.sol", "class": "business_logic", "confidence": "high"},
     {"id": "DHL-049", "poc": "2023-07/WGPT_exp.sol", "class": "business_logic", "confidence": "medium"},
     {"id": "DHL-050", "poc": "2023-12/ChannelsFinance_exp.sol", "class": "business_logic", "confidence": "medium"},
-    {"id": "DHL-051", "poc": "2023-09/Kub_Split_exp.sol", "class": "business_logic", "confidence": "medium"}
+    {"id": "DHL-051", "poc": "2023-09/Kub_Split_exp.sol", "class": "business_logic", "confidence": "medium"},
+    {"id": "DHL-052", "poc": "2025-07/ActivePoolUrgentRedemption_exp.sol", "class": "business_logic", "confidence": "high"},
+    {"id": "DHL-053", "poc": "2025-07/ActivePoolScrvUsdUrgentRedemption_exp.sol", "class": "business_logic", "confidence": "high"},
+    {"id": "DHL-054", "poc": "2025-06/SiloFinance_exp.sol", "class": "input_validation", "confidence": "high"},
+    {"id": "DHL-055", "poc": "2025-05/bitallx_exp.sol", "class": "input_validation", "confidence": "high"},
+    {"id": "DHL-056", "poc": "2025-04/AventaRewardClaim_exp.sol", "class": "business_logic", "confidence": "high"},
+    {"id": "DHL-057", "poc": "2025-05/crosswise_exp.sol", "class": "access_control", "confidence": "high"},
+    {"id": "DHL-058", "poc": "2025-06/InitcodeFactoryFees_exp.sol", "class": "input_validation", "confidence": "high"}
   ]
 }
