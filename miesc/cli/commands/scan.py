@@ -16,7 +16,7 @@ from typing import Any, Optional
 import click
 
 from miesc import __version__ as VERSION
-from miesc.cli.constants import CAIRO_TOOLS, QUICK_TOOLS
+from miesc.cli.constants import CAIRO_TOOLS, QUICK_TOOLS, SOLANA_TOOLS
 from miesc.cli.utils import (
     RICH_AVAILABLE,
     console,
@@ -424,6 +424,33 @@ def scan(
     # -------------------------------------------------------------------------
     if _is_cairo_target(contract_path):
         _run_cairo_scan(
+            contract,
+            output=output,
+            quiet=quiet,
+            verbose=verbose,
+            ci=ci,
+            min_confidence=min_confidence,
+            fail_on_confidence=fail_on_confidence,
+            verify_fp=verify_fp,
+            verify_model=verify_model,
+            rank=rank,
+            acceptance_provider=acceptance_provider,
+            baseline_path=baseline_path,
+            fail_on_new=fail_on_new,
+            annotate=annotate,
+            notify_url=notify_url,
+            slack_url=slack_url,
+            notify_min_severity=notify_min_severity,
+        )
+        return
+
+    # -------------------------------------------------------------------------
+    # Solana / Anchor routing (Experimental): an Anchor/Solana .rs file or
+    # project goes to the Radar + pattern adapters. Detected before the EVM
+    # branches; a mixed tree with .sol sources stays on the EVM path.
+    # -------------------------------------------------------------------------
+    if _is_solana_target(contract_path):
+        _run_solana_scan(
             contract,
             output=output,
             quiet=quiet,
@@ -1343,6 +1370,174 @@ def _run_cairo_scan(
     )
 
 
+def _is_solana_target(path: Path) -> bool:
+    """True when the scan target is a Solana/Anchor program (see
+    :func:`miesc.adapters.solana_adapter.is_solana_target`)."""
+    try:
+        from miesc.adapters.solana_adapter import is_solana_target
+    except Exception:  # noqa: BLE001 - never break routing on an import problem
+        return False
+    return is_solana_target(path)
+
+
+def _solana_corroborate(all_results: list[dict[str, Any]]) -> int:
+    """Raise confidence on Solana findings corroborated by BOTH tools.
+
+    Keys on (file basename, ``solana_class``): Radar and the pattern adapter tag
+    findings with the same fine-grained Solana class (missing signer, arbitrary
+    CPI, ...) but seldom on the same line. For each such finding, records
+    ``cross_tool_corroborated`` and bumps ``confidence`` by +0.15 (capped at
+    0.99). Returns how many findings were boosted. Findings without a
+    ``solana_class`` (every EVM finding) are never touched.
+    """
+
+    def _key(finding: dict[str, Any]) -> tuple[str, str] | None:
+        sclass = finding.get("solana_class")
+        if not sclass:
+            return None
+        loc = finding.get("location")
+        raw = str(loc.get("file", "")) if isinstance(loc, dict) else ""
+        raw = raw or str(finding.get("file", ""))
+        return (Path(raw).name if raw else "", str(sclass))
+
+    tools_by_key: dict[tuple[str, str], set[str]] = {}
+    for result in all_results:
+        for finding in result.get("findings", []):
+            key = _key(finding)
+            if key is not None:
+                tools_by_key.setdefault(key, set()).add(
+                    str(finding.get("tool") or result.get("tool", "?"))
+                )
+
+    boosted = 0
+    for result in all_results:
+        for finding in result.get("findings", []):
+            key = _key(finding)
+            if key is None:
+                continue
+            tools = tools_by_key.get(key, set())
+            if {"radar", "solana"} <= tools:
+                finding["cross_tool_corroborated"] = sorted(tools)
+                conf = finding.get("confidence")
+                if isinstance(conf, (int, float)):
+                    finding["confidence"] = round(min(0.99, float(conf) + 0.15), 4)
+                boosted += 1
+    return boosted
+
+
+def _run_solana_scan(
+    contract: str,
+    *,
+    output: str | None,
+    quiet: bool,
+    verbose: bool,
+    ci: bool,
+    min_confidence: float,
+    fail_on_confidence: float,
+    verify_fp: bool,
+    verify_model: str | None,
+    rank: bool,
+    acceptance_provider: str,
+    baseline_path: str | None,
+    fail_on_new: bool,
+    annotate: str | None,
+    notify_url: str | None,
+    slack_url: str | None,
+    notify_min_severity: str,
+) -> None:
+    """Scan a Solana/Anchor target with the Radar + pattern adapters (Experimental).
+
+    Both tools take the whole target (a file or a project directory) in one run.
+    Findings are reconciled through the shared intelligence engine and the
+    Solana cross-tool corroboration, then reported via ``_display_and_save``.
+    """
+    if not quiet:
+        print_banner()
+        info(f"Scanning Solana/Anchor target (Experimental): {contract}")
+        info(f"Tools: {', '.join(SOLANA_TOOLS)}")
+
+    all_results: list[dict[str, Any]] = []
+    for tool in SOLANA_TOOLS:
+        result = run_tool(tool, str(contract), 600)
+        result.setdefault("contract", str(contract))
+        all_results.append(result)
+
+    # Honest-error surfacing: Radar is the primary (AST-based) analyzer; the
+    # pattern adapter always "succeeds". If Radar did not run, a "0 findings"
+    # result from the pattern adapter alone must NOT be read as "clean".
+    radar_records = [r for r in all_results if r.get("tool") == "radar"]
+    radar_ok = any(r.get("status") == "success" for r in radar_records)
+    if not radar_ok and not quiet:
+        reasons = (
+            "; ".join(
+                f"{r.get('status')}: {r.get('error') or r.get('reason') or '?'}"
+                for r in radar_records
+            )
+            or "radar produced no result"
+        )
+        warning(
+            f"Radar (primary Solana analyzer) did not run successfully ({reasons}). "
+            "Findings below are from the pattern adapter only — a '0 findings' result "
+            "does NOT mean the program is clean. Install Radar, start Docker, or set RADAR_BIN."
+        )
+
+    for result in all_results:
+        for finding in result.get("findings", []):
+            finding.setdefault("tool", result.get("tool", "unknown"))
+            loc = finding.get("location")
+            if isinstance(loc, dict) and loc.get("file"):
+                finding.setdefault("file", loc["file"])
+            else:
+                finding.setdefault("file", result.get("contract", str(contract)))
+
+    try:
+        from miesc.core.intelligence import enhance_findings
+
+        all_flat: list[dict[str, Any]] = [
+            f for result in all_results for f in result.get("findings", [])
+        ]
+        if all_flat:
+            enhanced = enhance_findings(all_flat, source_code="", file_path=str(contract))
+            non_suppressed = [f for f in enhanced if not f.get("fp_suppressed")]
+            suppressed_count = sum(1 for f in enhanced if f.get("fp_suppressed"))
+            tool_metadata = [{k: v for k, v in r.items() if k != "findings"} for r in all_results]
+            all_results = tool_metadata + [
+                {"tool": "miesc-intelligence", "status": "success", "findings": non_suppressed}
+            ]
+            if not quiet and suppressed_count > 0:
+                info(f"Intelligence engine: suppressed {suppressed_count} likely false positives")
+            if not quiet and len(enhanced) < len(all_flat):
+                info(
+                    f"Intelligence engine: merged {len(all_flat) - len(enhanced)} "
+                    "duplicate finding(s) across tools"
+                )
+    except Exception as exc:  # noqa: BLE001 - never break the scan on the enhancer
+        if not quiet:
+            info(f"Intelligence engine skipped: {exc}")
+
+    _display_and_save(
+        all_results,
+        contract=str(contract),
+        llm_used=False,
+        output=output,
+        quiet=quiet,
+        verbose=verbose,
+        ci=ci,
+        min_confidence=min_confidence,
+        fail_on_confidence=fail_on_confidence,
+        verify_fp=verify_fp,
+        verify_model=verify_model,
+        rank=rank,
+        acceptance_provider=acceptance_provider,
+        baseline_path=baseline_path,
+        fail_on_new=fail_on_new,
+        annotate=annotate,
+        notify_url=notify_url,
+        slack_url=slack_url,
+        notify_min_severity=notify_min_severity,
+    )
+
+
 def _run_agentic_scan_profile(
     profile_name: str,
     profile: dict[str, Any],
@@ -1700,6 +1895,20 @@ def _display_and_save(
     except Exception as e:  # noqa: BLE001
         if not quiet:
             info(f"Cairo corroboration skipped: {e}")
+
+    # Solana cross-tool corroboration: same idea as Cairo, keyed on the shared
+    # Solana class. No-op unless both 'radar' and 'solana' flagged the same class
+    # in the same file, which only happens on Solana scans.
+    try:
+        boosted = _solana_corroborate(all_results)
+        if not quiet and boosted:
+            info(
+                f"Solana correlation: {boosted} finding(s) corroborated by both "
+                "Radar and the pattern adapter (confidence raised)"
+            )
+    except Exception as e:  # noqa: BLE001
+        if not quiet:
+            info(f"Solana corroboration skipped: {e}")
 
     # Label reentrancy findings REVIEW vs NOISE — after all filtering, so the
     # annotation and its summary match exactly what is written to the output.

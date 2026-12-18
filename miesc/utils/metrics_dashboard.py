@@ -178,6 +178,26 @@ class XauditDashboard:
         plt.savefig(output_dir / "severity_distribution.png", dpi=300)
         plt.close()
 
+    @staticmethod
+    def _pie_or_placeholder(ax, data, labels, colors, title: str) -> None:
+        """Draw a pie, or a "No data" placeholder when the values sum to zero.
+
+        matplotlib normalizes wedge fractions by ``sum(data)``; an all-zero
+        vector yields NaN and crashes with ``cannot convert float NaN to integer``.
+        """
+        if sum(data) <= 0:
+            ax.axis("off")
+            ax.text(0.5, 0.5, "No data", ha="center", va="center", fontsize=12)
+        else:
+            ax.pie(
+                data,
+                labels=labels,
+                colors=colors,
+                autopct="%1.1f%%",
+                startangle=90,
+            )
+        ax.set_title(title, fontsize=14, fontweight="bold")
+
     def _chart_test_results(self, output_dir: Path) -> None:
         """Pie chart of test results."""
         foundry = self.metrics["foundry"]
@@ -190,28 +210,18 @@ class XauditDashboard:
         foundry_labels = ["Passed", "Failed"]
         foundry_colors = ["#4caf50", "#f44336"]
 
-        ax1.pie(
-            foundry_data,
-            labels=foundry_labels,
-            colors=foundry_colors,
-            autopct="%1.1f%%",
-            startangle=90,
+        self._pie_or_placeholder(
+            ax1, foundry_data, foundry_labels, foundry_colors, "Foundry Test Results"
         )
-        ax1.set_title("Foundry Test Results", fontsize=14, fontweight="bold")
 
         # Echidna properties
         echidna_data = [echidna.get("passed", 0), echidna.get("violated", 0)]
         echidna_labels = ["Passed", "Violated"]
         echidna_colors = ["#4caf50", "#f44336"]
 
-        ax2.pie(
-            echidna_data,
-            labels=echidna_labels,
-            colors=echidna_colors,
-            autopct="%1.1f%%",
-            startangle=90,
+        self._pie_or_placeholder(
+            ax2, echidna_data, echidna_labels, echidna_colors, "Echidna Property Results"
         )
-        ax2.set_title("Echidna Property Results", fontsize=14, fontweight="bold")
 
         plt.tight_layout()
         plt.savefig(output_dir / "test_results.png", dpi=300)

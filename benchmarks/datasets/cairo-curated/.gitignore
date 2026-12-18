@@ -1,0 +1,5 @@
+# Referenced (non-vendored) upstream sources are fetched at eval time by
+# benchmarks/cairo_curated_eval.py into this cache, keyed by pinned commit.
+# They are NEVER committed: some upstreams (e.g. the devnet0x challenge factory)
+# declare no license, so their source must not be redistributed in this repo.
+.fetch-cache/

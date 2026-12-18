@@ -110,6 +110,13 @@ POLKAVM_TOOLS: List[str] = [*QUICK_TOOLS, "polkavm_diff", "polkavm_resolc"]
 # apply to Cairo and are skipped by can_analyze).
 CAIRO_TOOLS: List[str] = ["caracal", "cairo"]
 
+# Solana / Anchor tools (Experimental): the Radar external analyzer (AST-based,
+# Docker) plus the built-in pattern analyzer as its correlation pair. Used when
+# `miesc scan` is pointed at an Anchor/Solana .rs file or project (an
+# Anchor.toml, or Rust sources that import anchor_lang/solana_program). Neither
+# is in any LAYERS entry, so they never run on an EVM contract.
+SOLANA_TOOLS: List[str] = ["radar", "solana"]
+
 # Adapter class mapping (tool name -> adapter class name)
 ADAPTER_MAP: Dict[str, str] = {
     # Layer 1: Static Analysis
@@ -126,6 +133,8 @@ ADAPTER_MAP: Dict[str, str] = {
     "vyper": "VyperAdapter",
     "caracal": "CaracalAdapter",  # Cairo / Starknet static analysis (Sierra-level)
     "cairo": "CairoPatternAdapter",  # Cairo / Starknet pattern analyzer (correlation pair)
+    "radar": "RadarAdapter",  # Solana / Anchor static analysis (Auditware Radar, Docker)
+    "solana": "SolanaPatternAdapter",  # Solana / Anchor pattern analyzer (correlation pair)
     # Layer 2: Dynamic Testing
     "echidna": "EchidnaAdapter",
     "medusa": "MedusaAdapter",

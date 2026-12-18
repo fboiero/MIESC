@@ -142,6 +142,7 @@ class SmartBugsDetectorAdapter:
             miesc_finding = {
                 "id": f"SB-{category.upper()}-{len(miesc_findings)+1}",
                 "title": finding.title,
+                "type": finding.title,
                 "description": finding.description,
                 "severity": self.SEVERITY_MAP.get(self._finding_severity(finding), "Medium"),
                 "confidence": finding.confidence,
