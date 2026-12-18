@@ -265,6 +265,27 @@ class TestMCPTools:
         # The inflated flat "50 tools" claim is gone (consistency with README).
         assert "tools" not in data
 
+    def test_miesc_get_metrics_match_claims_matrix(self):
+        """The benchmark literals must not drift from the released claims matrix."""
+        from pathlib import Path
+
+        from miesc.mcp_server import miesc_get_metrics
+
+        root = Path(__file__).resolve().parent.parent
+        matrix = root / "benchmarks/results/paper1_claims_matrix.json"
+        if not matrix.exists():
+            pytest.skip("claims matrix not available")
+        claims = {c["claim_id"]: c for c in json.loads(matrix.read_text())["claims"]}
+        bench = json.loads(asyncio.run(miesc_get_metrics()))["reproducible_benchmarks"]
+        sb = claims["smartbugs_latest_reproducible"]["value"]
+        rw = claims["real_world_exploits"]["value"]
+        assert bench["smartbugs_curated_recall"] == pytest.approx(sb["recall"], abs=1e-3)
+        assert bench["real_world_exploit_recall"] == pytest.approx(rw["recall"], abs=1e-3)
+        assert bench["real_world_exploit_wilson_ci_95"] == rw["wilson_ci_95"]
+        assert bench["evmbench_ensemble_recall"] == pytest.approx(
+            claims["evmbench_ensemble_union"]["value"], abs=1e-3
+        )
+
     def test_miesc_get_tool_info_unknown(self):
         data = json.loads(asyncio.run(miesc_get_tool_info("nonexistent_tool")))
         assert "error" in data
@@ -436,6 +457,26 @@ class TestMCPCorrectnessSlice:
         assert "defi" in adapter_map
         assert "defi_analyzer" not in adapter_map
 
+    def test_analyze_defi_reports_unknown_tool_key(self, tmp_path):
+        """Tools without a registered adapter are reported, not silently skipped."""
+        sol = tmp_path / "T.sol"
+        sol.write_text(SAMPLE_SOL)
+
+        def fake(tool, *a, **k):
+            if tool == "mev_detector":
+                return {
+                    "tool": tool,
+                    "status": "skipped",
+                    "reason": "no_adapter",
+                    "error": f"No adapter found for {tool}",
+                    "findings": [],
+                }
+            return {"tool": tool, "status": "success", "findings": []}
+
+        with patch("miesc.mcp_server._run_tool_internal", side_effect=fake):
+            out = json.loads(asyncio.run(miesc_analyze_defi(str(sol))))
+        assert [u["tool"] for u in out["unavailable_tools"]] == ["mev_detector"]
+
     def test_generate_report_markdown_routes_through_normalizer(self):
         """F5: generate_report must normalize any MIESC result shape (incl. the
         ML `audit full` dict that has no top-level 'results' key) instead of
@@ -466,6 +507,25 @@ class TestMCPCorrectnessSlice:
         }
         out = asyncio.run(miesc_generate_report(json.dumps(legacy), format="markdown"))
         assert "legacy finding" in out
+
+    def test_generate_report_markdown_raw_findings_shape(self):
+        """F5: ML-audit output with only 'raw_findings' yields findings."""
+        data = {
+            "contract": "/tmp/Token.sol",
+            "raw_findings": [{"tool": "slither", "severity": "High", "message": "raw finding msg"}],
+        }
+        out = asyncio.run(miesc_generate_report(json.dumps(data), format="markdown"))
+        assert "raw finding msg" in out
+        assert "slither (1 findings)" in out
+
+    def test_generate_report_markdown_ml_enhanced_shape(self):
+        """F5: ML-audit output with 'ml_enhanced' yields findings."""
+        data = {
+            "contract": "/tmp/Token.sol",
+            "ml_enhanced": [{"tool": "mythril", "severity": "High", "message": "ml enhanced msg"}],
+        }
+        out = asyncio.run(miesc_generate_report(json.dumps(data), format="markdown"))
+        assert "ml enhanced msg" in out
 
     def test_generate_report_json_passthrough_unchanged(self):
         """JSON format must still return the input verbatim."""

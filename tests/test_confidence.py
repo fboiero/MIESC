@@ -12,6 +12,7 @@ from miesc.core.confidence import (
     HIGH_THRESHOLD,
     MEDIUM_THRESHOLD,
     ConfidenceCalibrator,
+    annotate_confidence,
     confidence_level,
 )
 
@@ -30,6 +31,13 @@ class TestConfidenceCalibrator(unittest.TestCase):
         benign = self.cal.calibrate(["slither"], "solc-version", fp_probability=0.8).score
         self.assertLess(benign, clean, "a high FP probability must pull confidence down")
         self.assertLess(benign, 0.3, "a likely-benign single-tool finding should score low")
+
+    def test_annotation_applies_fp_signal_with_text_confidence(self):
+        finding = {"tool": "some-unknown-tool", "confidence": "high"}
+
+        annotate_confidence([finding])
+
+        self.assertEqual(finding["confidence"], 0.44)
 
     def test_benign_single_tool_is_low_level(self):
         # The motivating case: solc-version on modern code, one tool, likely benign.

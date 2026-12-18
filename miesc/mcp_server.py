@@ -402,6 +402,13 @@ async def miesc_analyze_defi(
         results.append(r)
 
     summary = _summarize_results(results)
+    # Report tools that could not run (e.g. unknown/unregistered key) instead of
+    # silently skipping them.
+    unavailable = [
+        {"tool": r.get("tool"), "reason": r.get("reason"), "error": r.get("error")}
+        for r in results
+        if r.get("reason") == "no_adapter"
+    ]
 
     return json.dumps(
         {
@@ -409,6 +416,7 @@ async def miesc_analyze_defi(
             "protocol_type": protocol_type,
             "contract": contract_path,
             "summary": summary,
+            "unavailable_tools": unavailable,
             "results": results,
             "timestamp": datetime.now().isoformat(),
         },
@@ -875,6 +883,8 @@ async def miesc_get_metrics() -> str:
     Returns recall on SmartBugs-curated (143 contracts), real-world DeFi
     exploits (with 95% Wilson CI), and the EVMBench ensemble, each sourced
     from the released per-claim matrix (benchmarks/results/paper1_claims_matrix.json).
+    The values below are mirrored literals; tests/test_mcp_server.py asserts they
+    equal the matrix, so any drift fails CI.
     """
     LAYERS = _get_layers()
     ADAPTER_MAP = _get_adapter_map()

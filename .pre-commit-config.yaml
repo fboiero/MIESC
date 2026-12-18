@@ -41,7 +41,8 @@ repos:
     hooks:
       - id: bandit
         name: Bandit Security Scanner
-        args: ['-r', 'src/', '-ll']  # Low-level severity
+        args: ['-r', 'miesc/', '-ll']  # Medium+ severity, same target as Makefile/CI
+        pass_filenames: false
         exclude: ^tests/
 
   # Secret Scanning
