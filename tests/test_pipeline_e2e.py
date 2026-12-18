@@ -5,7 +5,17 @@ Tests the full flow: contract → analysis → findings → report
 using only Slither + Aderyn (fast, always available).
 """
 
+import shutil
+
 import pytest
+
+# These tests drive the real Slither pipeline. CI installs slither-analyzer
+# explicitly; hermetic/offline verify sandboxes do not, and without it the
+# pipeline returns zero findings (not an error). Skip instead of failing.
+requires_slither = pytest.mark.skipif(
+    shutil.which("slither") is None,
+    reason="slither not installed (real-tool e2e test)",
+)
 
 REENTRANCY_CONTRACT = """
 // SPDX-License-Identifier: MIT
@@ -73,6 +83,7 @@ def safe_contract(tmp_path):
 class TestMIESCCoreAnalyze:
     """Test MIESCCore.analyze() end-to-end."""
 
+    @requires_slither
     def test_analyze_returns_findings(self, vulnerable_contract):
         """Vulnerable contract should produce findings."""
         from miesc.miesc_core import MIESCCore
@@ -85,6 +96,7 @@ class TestMIESCCoreAnalyze:
         assert len(result["findings"]) > 0
         assert "metadata" in result
 
+    @requires_slither
     def test_analyze_finds_reentrancy_pattern(self, vulnerable_contract):
         """Should detect the reentrancy pattern (call before state update)."""
         from miesc.miesc_core import MIESCCore
