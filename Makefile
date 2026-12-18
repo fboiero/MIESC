@@ -6,6 +6,9 @@
 
 .PHONY: help install install-dev test test-quick lint typecheck format audit audit-fast experiments experiments-run experiments-analyze mcp-manifest mcp-server docs docs-build docs-deploy install-docs sphinx-build sphinx-serve sphinx-clean sphinx-api clean clean-build clean-all clean-local-artifacts local-artifacts build build-check publish-test publish release docker-build docker-run researcher-bootstrap researcher-smoke verify reproducibility citation version security security-sast security-deps security-secrets policy-check pre-commit-install pre-commit-run test-coverage security-report shift-left rest-api rest-test mcp-rest mcp-test demo demo-simple all-checks quick-check bench ablation sbom reproduce dataset-verify mutate mutate-run mutate-quick mutate-results mutate-html mutate-show mutate-check mutate-clean
 
+# Package version, read from miesc/__init__.py (single source of truth)
+VERSION := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' miesc/__init__.py)
+
 # Default target
 .DEFAULT_GOAL := help
 
@@ -226,12 +229,12 @@ release: build build-check  ## Full release pipeline (build + check)
 
 docker-build:  ## Build Docker image
 	@echo "$(BLUE)Building Docker image...$(NC)"
-	docker build -f docker/Dockerfile -t miesc:6.0.0 -t miesc:latest .
+	docker build -f docker/Dockerfile -t miesc:$(VERSION) -t miesc:latest .
 	@echo "$(GREEN)✓ Docker image built$(NC)"
 
 docker-run:  ## Run MIESC in Docker
 	@echo "$(BLUE)Running MIESC in Docker...$(NC)"
-	docker run --rm -v $(PWD):/workspace miesc:6.0.0 --help
+	docker run --rm -v $(PWD):/workspace miesc:$(VERSION) --help
 
 researcher-bootstrap:  ## Install isolated full-tool researcher dependencies
 	@echo "$(BLUE)Bootstrapping researcher toolchain...$(NC)"
@@ -270,7 +273,7 @@ citation:  ## Show citation information
 
 version:  ## Show version information
 	@echo "$(BLUE)MIESC Version Information:$(NC)"
-	@echo "Version: 6.0.0"
+	@echo "Version: $(VERSION)"
 	@echo "Author: Fernando Boiero"
 	@echo "Institution: UNDEF - IUA Córdoba"
 	@echo "License: AGPL-3.0-only"
