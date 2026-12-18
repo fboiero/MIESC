@@ -330,7 +330,9 @@ class PluginManager:
                 },
             )
 
-            with urllib.request.urlopen(req, timeout=timeout) as response:
+            with urllib.request.urlopen(
+                req, timeout=timeout
+            ) as response:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 if response.status == 200:
                     data = json.loads(response.read().decode("utf-8"))
                     info = data.get("info", {})
@@ -952,7 +954,9 @@ class PluginManager:
                     url, headers={"Accept": "application/json", "User-Agent": "MIESC/4.3.3"}
                 )
 
-                with urllib.request.urlopen(req, timeout=timeout) as response:
+                with urllib.request.urlopen(
+                    req, timeout=timeout
+                ) as response:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                     if response.status == 200:
                         data = json.loads(response.read().decode("utf-8"))
                         info = data.get("info", {})

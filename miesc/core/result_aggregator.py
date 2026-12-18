@@ -303,7 +303,7 @@ class ResultAggregator:
     ) -> str:
         """Genera un ID único para un hallazgo."""
         content = f"{tool}:{finding_type}:{file}:{line}:{message[:100]}"
-        return hashlib.md5(content.encode()).hexdigest()[:12]
+        return hashlib.md5(content.encode(), usedforsecurity=False).hexdigest()[:12]
 
     def _are_similar(self, f1: Finding, f2: Finding) -> bool:
         """Determina si dos hallazgos son el mismo issue.
@@ -412,7 +412,7 @@ class ResultAggregator:
 
         # Generar ID único para el grupo
         group_id = hashlib.md5(
-            f"{base.type}:{base.file}:{base.line}:{base.function}".encode()
+            f"{base.type}:{base.file}:{base.line}:{base.function}".encode(), usedforsecurity=False
         ).hexdigest()[:8]
 
         return AggregatedFinding(

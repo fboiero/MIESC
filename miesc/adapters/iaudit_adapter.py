@@ -457,7 +457,9 @@ class IAuditAdapter(OllamaCallMixin, LLMCacheMixin, ToolAdapter):
                 self._api_tags,
                 method="GET",
             )
-            with urllib.request.urlopen(req, timeout=self.DEFAULT_HTTP_TIMEOUT) as resp:
+            with urllib.request.urlopen(
+                req, timeout=self.DEFAULT_HTTP_TIMEOUT
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 data = json.loads(resp.read().decode("utf-8"))
 
             models = data.get("models", [])
@@ -1009,7 +1011,9 @@ class IAuditAdapter(OllamaCallMixin, LLMCacheMixin, ToolAdapter):
 
         try:
             req = urllib.request.Request(self._api_tags, method="GET")
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(
+                req, timeout=5
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 data = json.loads(resp.read().decode("utf-8"))
 
             models = data.get("models", [])

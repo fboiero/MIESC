@@ -370,7 +370,8 @@ class FourAnalyzerAdapter(ToolAdapter):
             if isinstance(item, dict) and "pattern_config" in item:
                 config = item["pattern_config"]
                 finding_id = hashlib.md5(
-                    f"4naly3er:{item['type']}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                    f"4naly3er:{item['type']}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                    usedforsecurity=False,
                 ).hexdigest()[:12]
 
                 findings.append(
@@ -395,7 +396,8 @@ class FourAnalyzerAdapter(ToolAdapter):
             elif isinstance(item, dict):
                 # CLI output format
                 finding_id = hashlib.md5(
-                    f"4naly3er:{item.get('title', '')}:{item.get('line', 0)}".encode()
+                    f"4naly3er:{item.get('title', '')}:{item.get('line', 0)}".encode(),
+                    usedforsecurity=False,
                 ).hexdigest()[:12]
 
                 severity_map = {"H": "High", "M": "Medium", "L": "Low", "G": "Info", "NC": "Info"}

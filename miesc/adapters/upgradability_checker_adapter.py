@@ -518,7 +518,8 @@ class UpgradabilityCheckerAdapter(ToolAdapter):
             )
 
             finding_id = hashlib.md5(
-                f"upgradability:{item.get('type', '')}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"upgradability:{item.get('type', '')}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             findings.append(

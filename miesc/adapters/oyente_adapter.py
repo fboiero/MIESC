@@ -288,7 +288,7 @@ class OyenteAdapter(ToolAdapter):
             )
 
             finding_id = hashlib.md5(
-                f"oyente:{vuln_type}:{path}:{item.get('line', 0)}".encode()
+                f"oyente:{vuln_type}:{path}:{item.get('line', 0)}".encode(), usedforsecurity=False
             ).hexdigest()[:12]
 
             findings.append(
@@ -336,7 +336,8 @@ class OyenteAdapter(ToolAdapter):
             )
 
             finding_id = hashlib.md5(
-                f"oyente:{vuln_type}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"oyente:{vuln_type}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             findings.append(

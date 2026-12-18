@@ -47,7 +47,7 @@ def hypothesis_id(contract: str, function: str, claim: str) -> str:
     claim. This is the dedup key the ledger relies on.
     """
     key = f"{contract}\x00{function}\x00{_normalize_claim(claim)}"
-    return hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha1(key.encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
 
 
 @dataclass

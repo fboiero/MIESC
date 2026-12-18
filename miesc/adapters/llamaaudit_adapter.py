@@ -403,7 +403,9 @@ Respond with ONLY the JSON object. No explanations outside JSON."""
                 self._ollama_tags_url,
                 method="GET",
             )
-            with urllib.request.urlopen(req, timeout=self._http_timeout) as resp:
+            with urllib.request.urlopen(
+                req, timeout=self._http_timeout
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 if resp.status != 200:
                     logger.warning(f"Ollama tags endpoint returned status {resp.status}")
                     return ToolStatus.CONFIGURATION_ERROR
@@ -628,7 +630,9 @@ Respond with ONLY the JSON object. No explanations outside JSON."""
         """Quick check if Ollama HTTP API is reachable."""
         try:
             req = urllib.request.Request(self._ollama_tags_url, method="GET")
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(
+                req, timeout=5
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 return bool(resp.status == 200)
         except Exception:
             return False

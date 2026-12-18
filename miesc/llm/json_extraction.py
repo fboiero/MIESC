@@ -100,7 +100,9 @@ def _maybe_dump(text: Optional[str], log_prefix: str) -> None:
     if not dump_dir or text is None:
         return
     try:
-        digest = hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:12]
+        digest = hashlib.sha1(text.encode("utf-8", "replace"), usedforsecurity=False).hexdigest()[
+            :12
+        ]
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", log_prefix)[:40] or "llm"
         target = Path(dump_dir) / f"{safe}_{digest}.txt"
         target.parent.mkdir(parents=True, exist_ok=True)
