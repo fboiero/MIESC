@@ -616,7 +616,8 @@ def pytest_configure(config):
         "markers", "real_version_probe: exercise provenance probe logic with mocked subprocesses"
     )
     config.addinivalue_line(
-        "markers", "real_tools: run real external tools (Slither, Aderyn); version probes are not stubbed"
+        "markers",
+        "real_tools: run real external tools (Slither, Aderyn); version probes are not stubbed",
     )
 
 
