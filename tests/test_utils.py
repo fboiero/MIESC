@@ -91,11 +91,16 @@ class TestAIAuditAssistant:
 
     def test_init_without_api_key(self, monkeypatch):
         """Test initialization fails without API key."""
-        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-
         # Mock openai import
         with patch.dict(sys.modules, {"openai": MagicMock()}):
             from miesc.utils.ai_assistant import AIAuditAssistant
+
+            # ai_assistant calls load_dotenv() at import time, so a developer's
+            # local .env can repopulate OPENAI_API_KEY in os.environ. Clear it
+            # AFTER the import (the guard reads os.getenv at construction time),
+            # so this test exercises the no-key path regardless of any ambient
+            # .env. On CI there is no .env, so this is a no-op.
+            monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
             with pytest.raises(ValueError, match="OPENAI_API_KEY not set"):
                 AIAuditAssistant()
