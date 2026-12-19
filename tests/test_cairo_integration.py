@@ -24,10 +24,16 @@ POC = Path(__file__).parent.parent / "examples" / "contracts" / "cairo" / "carac
 EXPECTED = json.loads((POC / "expected_findings.json").read_text())
 
 _caracal_available = CaracalAdapter().is_available() == ToolStatus.AVAILABLE
-pytestmark = pytest.mark.skipif(
-    not _caracal_available,
-    reason="caracal binary not available (set CARACAL_BIN or install caracal)",
-)
+pytestmark = [
+    pytest.mark.skipif(
+        not _caracal_available,
+        reason=(
+            "caracal binary not available (set CARACAL_BIN or install caracal; "
+            "set MIESC_REAL_TOOL_PROBES=1 so tests/conftest.py does not stub the probe)"
+        ),
+    ),
+    pytest.mark.real_tools,
+]
 
 
 @pytest.mark.parametrize(
