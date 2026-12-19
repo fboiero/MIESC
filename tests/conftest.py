@@ -62,8 +62,22 @@ def _neutralize_provenance_version_probes(request, monkeypatch):
     monkeypatch.setattr(provenance, "_TOOL_VERSION_CACHE", {})
 
 
+# While True, version probes run for real. MIESC_REAL_TOOL_PROBES=1 turns the
+# stub off for the whole session (CI jobs that install the real toolchain, e.g.
+# .github/workflows/cairo.yml, whose skipif probes caracal at import time); the
+# ``real_tools`` marker turns it off for a single test.
+_REAL_TOOL_PROBES_DEFAULT = os.environ.get("MIESC_REAL_TOOL_PROBES") == "1"
+_REAL_TOOL_PROBES = _REAL_TOOL_PROBES_DEFAULT
+
+
 class _OfflineVersionSubprocess:
-    """Provide subprocess to a module without launching tool version commands."""
+    """Provide subprocess to a module without launching tool version commands.
+
+    Tests marked ``real_tools`` (e.g. tests/test_pipeline_e2e.py, which runs the
+    real Slither/Aderyn pipeline in CI) need the adapters' ``--version`` probes:
+    a blocked probe makes ``is_available()`` report NOT_INSTALLED and the
+    pipeline silently returns 0 findings.
+    """
 
     def __init__(self):
         self._real_run = subprocess.run
@@ -75,7 +89,8 @@ class _OfflineVersionSubprocess:
         command = args[0] if args else kwargs.get("args")
         run = subprocess.run
         if (
-            run is self._real_run
+            not _REAL_TOOL_PROBES
+            and run is self._real_run
             and isinstance(command, (list, tuple))
             and any(arg in ("--version", "-version", "version", "-V") for arg in command[1:])
         ):
@@ -159,6 +174,20 @@ def offline_scan(monkeypatch):
     monkeypatch.setattr(scan_module, "run_tool", run_tool)
     monkeypatch.setattr(scan_module, "_preflight_syntax_check", lambda contract, quiet: None)
     monkeypatch.setattr(scan_module, "build_provenance", lambda *args, **kwargs: {})
+
+
+@pytest.fixture(autouse=True)
+def _allow_real_tool_probes(request):
+    """Let tests marked ``real_tools`` probe external tool versions for real."""
+    global _REAL_TOOL_PROBES
+    if not request.node.get_closest_marker("real_tools"):
+        yield
+        return
+    _REAL_TOOL_PROBES = True
+    try:
+        yield
+    finally:
+        _REAL_TOOL_PROBES = _REAL_TOOL_PROBES_DEFAULT
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -585,6 +614,9 @@ def pytest_configure(config):
     )
     config.addinivalue_line(
         "markers", "real_version_probe: exercise provenance probe logic with mocked subprocesses"
+    )
+    config.addinivalue_line(
+        "markers", "real_tools: run real external tools (Slither, Aderyn); version probes are not stubbed"
     )
 
 

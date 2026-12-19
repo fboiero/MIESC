@@ -92,6 +92,9 @@ jobs:
       - name: Run Cairo integration tests (fail if any are skipped)
         env:
           CARACAL_BIN: /home/runner/.cargo/bin/caracal
+          # tests/conftest.py stubs tool --version probes offline by default;
+          # the module-level skipif probes caracal, so this job needs real probes.
+          MIESC_REAL_TOOL_PROBES: "1"
         run: |
           set -o pipefail
           python -m pytest tests/test_cairo_integration.py \
