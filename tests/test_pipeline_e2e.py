@@ -7,6 +7,9 @@ using only Slither + Aderyn (fast, always available).
 
 import pytest
 
+# Runs the real Slither/Aderyn pipeline: keep the conftest version-probe stub off.
+pytestmark = pytest.mark.real_tools
+
 REENTRANCY_CONTRACT = """
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
