@@ -4,7 +4,7 @@
 **Tester role:** First-time user, following only the public docs (`README.md`, `docs/`), no prior knowledge of the code.
 **Machine:** macOS (Darwin 25.4.0), Apple Silicon (ARM64).
 **Python available:** 3.14.5 (system), 3.12.6 and 3.13 via Homebrew. Installed under `python3.12` (`requires-python = ">=3.12"`).
-**Base under test:** `origin/main` at commit `69d2f421` (code `miesc 6.1.0`, package layout `miesc/`, no `src/`).
+**Base under test:** `origin/main` at commit `2d7e70cc` (code `miesc 6.1.0`, package layout `miesc/`, no `src/`).
 **Install under test:** editable repo install (`pip install -e .`) in a fresh venv, per `docs/INSTALLATION.md`.
 
 > Scope note: this is an honest functional pass over the **documented** happy path on one
@@ -169,7 +169,7 @@ actually running under.
 ## Appendix — exact commands
 
 ```bash
-# Base: origin/main @ 69d2f421 (miesc 6.1.0). Every miesc command ran as:
+# Base: origin/main @ 2d7e70cc (miesc 6.1.0). Every miesc command ran as:
 #   env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY miesc ...
 # All outputs written to a scratch dir OUTSIDE the repo.
 
@@ -206,9 +206,9 @@ one-shot pipe of a bare `tools/list` request looks like a false negative.
 
 ### Setup gotcha (local coordination, not a product bug)
 
-The worktree for this task was cut from a **stale local `main`** (`be59229b`, diverged from
-`origin/main` at `e5638873`, missing ~2,679 lines of `miesc/` package changes). `miesc --version`
+The worktree for this task was cut from a **stale local `main`** (`90c8a0b0`, diverged from
+`origin/main` at `819f7f16`, missing ~2,679 lines of `miesc/` package changes). `miesc --version`
 still read 6.x, so the "if not 6.x, stop" guard did not catch it. It was fixed with
-`git reset --hard origin/main` (confirming `HEAD` → `69d2f421`), leaving the local `main` ref
+`git reset --hard origin/main` (confirming `HEAD` → `2d7e70cc`), leaving the local `main` ref
 untouched. This is the third time a session in this family has started on a stale base; cut
 tool-test worktrees from `origin/main`, not local `main`.

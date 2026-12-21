@@ -9,7 +9,7 @@ remain post-release hardening or become a new patch release.
 | Field | Value |
 | --- | --- |
 | Branch | `main` |
-| Current head | `76b31ad docs: Align paper publication instructions` |
+| Current head | `d29a3a3 docs: Align paper publication instructions` |
 | Published release tag | `v5.4.2` |
 | GitHub release status | Published, not draft, not prerelease |
 | Published at | `2026-05-09T19:44:54Z` |

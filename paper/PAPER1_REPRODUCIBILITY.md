@@ -20,7 +20,7 @@ listed in `paper/ribci-cyted-2026/ERRATA.md`.
 | Component | Version / setting |
 |---|---|
 | OS | macOS ARM64 (Apple Silicon, 48 GB) for the canonical runs; Linux/Docker for the revalidation and the ablation |
-| MIESC | v5.4.1, tag `09ef10f` |
+| MIESC | v5.4.1, tag `732499a` |
 | Python | 3.14.4 for the original SmartBugs runs (2026-05-06…09); 3.12.6 for the 2026-10 regeneration and verification |
 | Slither | 0.11.5 (pinned in `requirements-lock.txt`; the regenerated camera-ready artifacts do not re-run Slither, so the exact patch version does not affect them) |
 | solc | selected per-contract `pragma` via `solc-select` (e.g. `^0.4.x → solc-0.4.26`) |

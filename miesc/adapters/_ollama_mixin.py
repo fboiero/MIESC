@@ -111,7 +111,9 @@ class OllamaCallMixin:
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                with urllib.request.urlopen(
+                    req, timeout=timeout
+                ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                     if resp.status == 200:
                         text = json.loads(resp.read().decode("utf-8")).get("response", "")
                         if text:

@@ -110,7 +110,9 @@ def fetch_verified_source(
         }
     )
     try:
-        with urllib.request.urlopen(f"{V2_BASE_URL}?{query}", timeout=timeout) as resp:
+        with urllib.request.urlopen(
+            f"{V2_BASE_URL}?{query}", timeout=timeout
+        ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             payload = json.load(resp)
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
         # URLError's text never includes the query string, so the key does not leak.

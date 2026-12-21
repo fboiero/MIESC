@@ -34,7 +34,13 @@ def _is_system_temp_root(path: Path) -> bool:
     except (OSError, RuntimeError):
         return False
 
-    candidates = [tempfile.gettempdir(), "/tmp", "/private/tmp", "/var/tmp", "/private/var/tmp"]
+    candidates = [
+        tempfile.gettempdir(),
+        "/tmp",
+        "/private/tmp",
+        "/var/tmp",
+        "/private/var/tmp",
+    ]  # fixed scratch path used only as a fallback/search location  # nosec B108
     for candidate in candidates:
         try:
             if resolved == Path(candidate).resolve():

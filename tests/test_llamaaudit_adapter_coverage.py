@@ -130,7 +130,9 @@ class TestAnalyze:
                 result = adapter.analyze(_write(tmp_path))
         assert result["status"] == "success"
 
-    def test_cache_hit_second_call(self, adapter, tmp_path):
+    def test_cache_hit_second_call(self, adapter, tmp_path, monkeypatch):
+        monkeypatch.delenv("MIESC_DISABLE_LLM_CACHE", raising=False)
+        adapter._cache_dir = tmp_path
         path = _write(tmp_path)
         with patch.object(adapter, "is_available", return_value=ToolStatus.NOT_INSTALLED):
             first = adapter.analyze(path, use_fallback=True)

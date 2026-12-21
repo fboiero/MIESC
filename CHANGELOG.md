@@ -49,6 +49,16 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   longer reported as High findings (they fired on correct receipt-based loans); the
   semantic flash-loan checks replace them.
 
+### Fixed
+
+- **Hermetic verify gate.** Root causes of the failing verify, in order: (1) the suite hung
+  until the 1500s timeout in the offline sandbox because real `solc --version`/Ollama probes
+  blocked (stubbed in `tests/conftest.py`, commits 4ccb4c46 and 961b4e6a); (2) two real-tool
+  e2e tests in `tests/test_pipeline_e2e.py` asserted Slither findings but Slither is not
+  installed in the sandbox, so the pipeline returned zero findings (conftest disables tool
+  version probes suite-wide, so the Slither adapter always reports "not installed"). They are
+  now opt-in: set MIESC_E2E_REAL_TOOLS=1 with slither installed. Full suite: ~45s offline.
+
 ### Security
 
 - **Dependency CVE remediation.** Pinned `filelock>=4.2.1` (core dependency) to exclude the
@@ -1749,7 +1759,7 @@ See v5.1.5–v5.1.9 entries below for per-release details.
   is never a stale file to fall back to. Applied to both Slither and
   Aderyn (both use fixed `/tmp/{tool}_output.json` paths).
 
-  The v5.1.7 existence-check fix (commit `cdf81c7`) prevented stale
+  The v5.1.7 existence-check fix (commit `a231071`) prevented stale
   reads when the CONTRACT PATH was missing, but did NOT prevent stale
   reads when the OUTPUT FILE was left over from a prior successful run.
   This fix closes that remaining hole.

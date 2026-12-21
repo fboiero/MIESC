@@ -1,7 +1,7 @@
 # MIESC — Arena Validation on SmartBugs-curated (product-level, additive)
 
 **Date:** 2026-10-20
-**Base:** `origin/main` @ `8f872577` (miesc 6.1.0), ARM64 macOS.
+**Base:** `origin/main` @ `66fff7d5` (miesc 6.1.0), ARM64 macOS.
 **What:** A fresh, **additive** experiment — run the real `miesc scan` **product**
 (Slither + Aderyn + Solhint → dedup + intelligence engine + FP filter) against a
 labeled subset of the SmartBugs-curated corpus and measure category-level recall

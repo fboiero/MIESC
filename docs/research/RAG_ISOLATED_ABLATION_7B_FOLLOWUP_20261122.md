@@ -24,7 +24,7 @@ off), swapping only the backend: `qwen2.5-coder:7b` (digest `dae161e27b0e`).
 384 calls, **all success, zero verificator timeouts** (the 7B is fast enough never
 to hit the 180 s ceiling — a cleaner run than the 32B's 213/215 timeouts). Toggle
 integrity total: `rag_enhanced=True`/5 hits on every ON call, `False`/0 on every
-OFF call. git SHA `deea9b7d`.
+OFF call. git SHA `2d78814a`.
 
 ## Headline numbers
 
@@ -126,7 +126,7 @@ retrieval on, strong models) are unaffected.
 ## Provenance / reproduce
 
 See `docs/research/data/rag_isolated_ablation_20261121/README.md`. Pinned: SHA
-`deea9b7d`, models `b92d6a0bd47e` (32B) / `dae161e27b0e` (7B), embedding
+`2d78814a`, models `b92d6a0bd47e` (32B) / `dae161e27b0e` (7B), embedding
 `all-MiniLM-L6-v2`, KB `2026-11-15-chain-provenance-v5`.
 
 ## References (in-repo)

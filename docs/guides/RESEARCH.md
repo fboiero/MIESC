@@ -273,7 +273,7 @@ that fails records `"unknown"` and never aborts the run.
     "argv": ["miesc", "evaluate", "corpus", "...", "--no-llm", "-o", "run.json"],
     "cwd": "/work/MIESC",
     "timestamp": "2026-10-20T21:04:10",
-    "miesc": {"version": "6.1.1", "git_sha": "abff8a7b7a49…", "git_dirty": false},
+    "miesc": {"version": "6.1.1", "git_sha": "04dcb1d8f9d8…", "git_dirty": false},
     "python": {"version": "3.12.6", "implementation": "CPython", "executable": "/work/.venv/bin/python"},
     "platform": {"system": "Darwin", "release": "25.4.0", "machine": "arm64"},
     "tools": {

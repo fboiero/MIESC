@@ -4,8 +4,10 @@ Shared fixtures and configuration for pytest.
 """
 
 import os
+import subprocess
 import sys
 import tempfile
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -48,6 +50,117 @@ def _neutralize_resolc_unless_live(request, monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def _neutralize_provenance_version_probes(request, monkeypatch):
+    """Keep provenance tool and solc version lookups offline."""
+    if request.node.get_closest_marker("real_version_probe"):
+        return
+
+    from miesc.core import provenance
+
+    monkeypatch.setattr(provenance, "probe_version", lambda command, timeout=None: "unknown")
+    monkeypatch.setattr(provenance, "_TOOL_VERSION_CACHE", {})
+
+
+class _OfflineVersionSubprocess:
+    """Provide subprocess to a module without launching tool version commands."""
+
+    def __init__(self):
+        self._real_run = subprocess.run
+
+    def __getattr__(self, name):
+        return getattr(subprocess, name)
+
+    def run(self, *args, **kwargs):
+        command = args[0] if args else kwargs.get("args")
+        run = subprocess.run
+        if (
+            run is self._real_run
+            and isinstance(command, (list, tuple))
+            and any(arg in ("--version", "-version", "version", "-V") for arg in command[1:])
+        ):
+            raise FileNotFoundError(f"Version probes are disabled in tests: {command[0]}")
+        return run(*args, **kwargs)
+
+
+def _neutralize_tool_version_probes(config):
+    """Keep external tool probes offline, including during collection."""
+    adapters = (
+        "aderyn",
+        "certora",
+        "dagnn",
+        "dogefuzz",
+        "echidna",
+        "foundry",
+        "halmos",
+        "hardhat",
+        "manticore",
+        "medusa",
+        "mythril",
+        "semgrep",
+        "slither",
+        "smtchecker",
+        "solcmc",
+        "solhint",
+        "vertigo",
+        "wake",
+    )
+    agents = ("aderyn", "halmos", "smtchecker", "wake")
+    modules = [
+        *(f"miesc.adapters.{name}_adapter" for name in adapters),
+        *(f"miesc.agents.{name}_agent" for name in agents),
+        "miesc.cli.commands.doctor",
+        "miesc.core.orchestrator",
+        "miesc.core.tool_protocol",
+        "miesc.ml.slither_validator",
+        "miesc.poc.validators.foundry_runner",
+    ]
+
+    patch = pytest.MonkeyPatch()
+    config.add_cleanup(patch.undo)
+    for name in modules:
+        patch.setattr(import_module(name), "subprocess", _OfflineVersionSubprocess())
+
+
+@pytest.fixture
+def polkavm_adapter_loader(monkeypatch):
+    """Exercise real adapter loading with only the registered PolkaVM adapters."""
+    from miesc.cli import utils
+
+    names = ("polkavm_diff", "polkavm_resolc")
+    monkeypatch.setattr(utils, "ADAPTER_MAP", {name: utils.ADAPTER_MAP[name] for name in names})
+    monkeypatch.setattr(utils.AdapterLoader, "_adapters", {})
+    monkeypatch.setattr(utils.AdapterLoader, "_loaded", False)
+    return utils.AdapterLoader
+
+
+@pytest.fixture
+def offline_scan(monkeypatch):
+    """Run the built-in PolkaVM analyzer with external execution and probes stubbed."""
+    from importlib import import_module
+
+    from miesc.adapters.polkavm_diff_adapter import PolkaVMDiffAdapter
+    from miesc.core.tool_protocol import ToolStatus
+
+    scan_module = import_module("miesc.cli.commands.scan")
+
+    def run_tool(tool, contract, timeout, **kwargs):
+        if tool == "polkavm_diff":
+            return PolkaVMDiffAdapter().analyze(contract, timeout=timeout, **kwargs)
+        return {
+            "tool": tool,
+            "contract": contract,
+            "status": "skipped",
+            "reason": ToolStatus.NOT_INSTALLED.value,
+            "findings": [],
+            "execution_time": 0.0,
+        }
+
+    monkeypatch.setattr(scan_module, "run_tool", run_tool)
+    monkeypatch.setattr(scan_module, "_preflight_syntax_check", lambda contract, quiet: None)
+    monkeypatch.setattr(scan_module, "build_provenance", lambda *args, **kwargs: {})
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _prewarm_tool_discovery_singleton():
     """Populate the global tool-discovery singleton once, before any test runs.
@@ -62,9 +175,9 @@ def _prewarm_tool_discovery_singleton():
     Downstream pipeline e2e tests then see an empty tool set and get 0 findings.
 
     Resolving the singleton here — before any test (and therefore any mock) runs
-    — locks in the real environment's availability, making the whole suite
-    order-independent without weakening any assertion. Best-effort: never let a
-    discovery hiccup break collection.
+    — locks in availability with version probes disabled, making the whole
+    suite order-independent. Best-effort: never let a discovery hiccup break
+    collection.
     """
     try:
         from miesc.core.tool_discovery import get_tool_discovery
@@ -461,6 +574,7 @@ def mock_orchestrator():
 # Pytest configuration
 def pytest_configure(config):
     """Configure pytest."""
+    _neutralize_tool_version_probes(config)
     config.addinivalue_line(
         "markers", "slow: marks tests as slow (deselect with '-m \"not slow\"')"
     )
@@ -468,6 +582,9 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "requires_tools: marks tests that require external tools")
     config.addinivalue_line(
         "markers", "resolc_logic: exempt from the polkavm_resolc neutralization fixture"
+    )
+    config.addinivalue_line(
+        "markers", "real_version_probe: exercise provenance probe logic with mocked subprocesses"
     )
 
 

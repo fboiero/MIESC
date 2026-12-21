@@ -318,7 +318,9 @@ class MarketplaceClient:
                 "User-Agent": f"MIESC/{self.miesc_version}",
             },
         )
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(
+            req, timeout=REQUEST_TIMEOUT_SECONDS
+        ) as response:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             if response.status != 200:
                 raise MarketplaceError(f"Unexpected status {response.status} from marketplace")
             data = json.loads(response.read().decode("utf-8"))

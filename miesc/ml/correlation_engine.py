@@ -684,7 +684,8 @@ class SmartCorrelationEngine:
 
         # Generar ID único
         group_id = hashlib.md5(
-            f"{base['canonical_type']}:{base['location']['file']}:{base['location']['line']}".encode()
+            f"{base['canonical_type']}:{base['location']['file']}:{base['location']['line']}".encode(),
+            usedforsecurity=False,
         ).hexdigest()[:8]
 
         return CorrelatedFinding(
@@ -1209,7 +1210,7 @@ class SmartCorrelationEngine:
 
         # Crear hash
         hash_input = "|".join(components)
-        return hashlib.md5(hash_input.encode()).hexdigest()[:12]
+        return hashlib.md5(hash_input.encode(), usedforsecurity=False).hexdigest()[:12]
 
     def deduplicate_findings(
         self,
@@ -1590,7 +1591,8 @@ class ExploitChainAnalyzer:
 
         # Generate chain ID
         chain_id = hashlib.md5(
-            f"{name}:{':'.join(sorted(chain_types))}:{':'.join(sorted(files))}".encode()
+            f"{name}:{':'.join(sorted(chain_types))}:{':'.join(sorted(files))}".encode(),
+            usedforsecurity=False,
         ).hexdigest()[:8]
 
         return ExploitChain(
@@ -1677,7 +1679,8 @@ class ExploitChainAnalyzer:
         avg_confidence = sum(f.final_confidence for f in findings) / len(findings)
 
         chain_id = hashlib.md5(
-            f"proximity:{file_path}:{function}:{':'.join(sorted(types))}".encode()
+            f"proximity:{file_path}:{function}:{':'.join(sorted(types))}".encode(),
+            usedforsecurity=False,
         ).hexdigest()[:8]
 
         return ExploitChain(

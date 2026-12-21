@@ -31,7 +31,7 @@ NOT a claim of 3/3.
 ## What changed (Tier-1 wiring, merged in #116)
 
 A source-level `AccessControlSemanticDetector` was wired into `miesc scan`
-(commit `7960c471`). Measured delta on SmartBugs-curated `access_control`
+(commit `00dec5ca`). Measured delta on SmartBugs-curated `access_control`
 (academic, ground-truth):
 
 - Recall 17/18 → **18/18** (+1: `parity_wallet_bug_1`, which every external tool

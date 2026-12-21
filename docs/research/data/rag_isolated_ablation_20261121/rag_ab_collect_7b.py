@@ -28,7 +28,7 @@ OUT = Path(__file__).parent / "rag_ab_raw_7b_20261121.json"
 
 META = {
     "experiment": "isolated EmbeddingRAG A/B (mechanism 1) — 7B off-ceiling follow-up",
-    "git_sha": "deea9b7d",  # main post-#372; toggle harness unchanged since #370
+    "git_sha": "2d78814a",  # main post-#372; toggle harness unchanged since #370
     "model": MODEL,
     "model_digest": "dae161e27b0e",
     "kb_version": "2026-11-15-chain-provenance-v5",

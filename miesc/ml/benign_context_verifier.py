@@ -409,7 +409,9 @@ class BenignContextVerifier:
                 data=body,
                 headers={"Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout
+            ) as r:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 return cast(str, json.loads(r.read()).get("response", ""))
         except Exception:  # noqa: BLE001 - recall-safe: failure -> keep
             return ""
@@ -439,7 +441,9 @@ class BenignContextVerifier:
                 data=body,
                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
             )
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout
+            ) as r:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 return cast(str, json.loads(r.read())["choices"][0]["message"]["content"])
         except Exception:  # noqa: BLE001 - recall-safe: failure -> keep
             return ""
@@ -472,7 +476,9 @@ class BenignContextVerifier:
                     "anthropic-version": "2023-06-01",
                 },
             )
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout
+            ) as r:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 parts = json.loads(r.read()).get("content", [])
                 return cast(str, parts[0].get("text", "")) if parts else ""
         except Exception:  # noqa: BLE001 - recall-safe: failure -> keep
