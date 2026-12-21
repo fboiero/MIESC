@@ -1,0 +1,106 @@
+{
+  "contracts": 15,
+  "contracts_with_high": 3,
+  "fp_rate": 0.2,
+  "precision_on_clean": 0.8,
+  "rows": [
+    {
+      "file": "benchmarks/real_projects/aave_v3/BorrowLogic.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/aave_v3/FlashLoanLogic.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/aave_v3/Pool.sol",
+      "high_categories": [
+        "access_control"
+      ],
+      "high_findings": 1,
+      "total_findings": 1
+    },
+    {
+      "file": "benchmarks/real_projects/chainlink/PriceFeed.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/compound_v3/CometCore.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/lido/stETH.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/openzeppelin/AccessControl.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/openzeppelin/ERC20.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/openzeppelin/ReentrancyGuard.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/uniswap_v3/NonfungiblePositionManager.sol",
+      "high_categories": [
+        "arithmetic"
+      ],
+      "high_findings": 4,
+      "total_findings": 4
+    },
+    {
+      "file": "benchmarks/real_projects/uniswap_v3/SwapRouter.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "benchmarks/real_projects/uniswap_v3/UniswapV3Pool.sol",
+      "high_categories": [
+        "arithmetic",
+        "reentrancy"
+      ],
+      "high_findings": 18,
+      "total_findings": 20
+    },
+    {
+      "file": "examples/contracts/SafeCounter.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "examples/contracts/polkadot/polkavm_poc/clean/Counter.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    },
+    {
+      "file": "examples/economic-invariants/SafeVault.sol",
+      "high_categories": [],
+      "high_findings": 0,
+      "total_findings": 0
+    }
+  ],
+  "total_high_findings": 23
+}
