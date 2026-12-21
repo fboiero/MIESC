@@ -38,7 +38,7 @@ Determinism caveat: within a single process the 3 runs are identical replicates
 
 ## Provenance
 
-- SHA `deea9b7d` (main post-#372); toggle harness unchanged since #370.
+- SHA `2d78814a` (main post-#372); toggle harness unchanged since #370.
 - Models: `qwen2.5-coder:32b` (`b92d6a0bd47e`), `qwen2.5-coder:7b` (`dae161e27b0e`).
 - Embedding: `all-MiniLM-L6-v2`. KB: `2026-11-15-chain-provenance-v5`.
 - Corpus: SmartBugs-curated (reentrancy / access_control / arithmetic).

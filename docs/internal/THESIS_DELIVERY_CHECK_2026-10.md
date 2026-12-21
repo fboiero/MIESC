@@ -3,7 +3,7 @@
 > Documento interno de cierre. No es material público ni parte de la tesis.
 
 - **Fecha de control:** 2026-10-20
-- **Base de main:** `origin/main @ 69d2f421` (merge de PR #160, edición corregida completa)
+- **Base de main:** `origin/main @ 2d7e70cc` (merge de PR #160, edición corregida completa)
 - **Render:** `python3 scripts/render_thesis_pdf.py --docx` → `docs/tesis/build/` (gitignored)
 - **Salida verificada:** PDF A4, **247 páginas**; log de render sin warnings/overfull/underfull/missing-glyph.
 

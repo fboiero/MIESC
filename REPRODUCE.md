@@ -325,7 +325,7 @@ Ollama unreachable the same audit takes 15 s.
 
 Same command and environment (`make bench`, `--no-llm`, Python 3.12.6, Slither 0.11.3 resolved
 first, Aderyn 0.1.9, Solhint 6.0.1). Two runs, nothing else executing on the machine:
-`main` after #188 (clean detached worktree at `ea7cce4f`), then the same `main` plus the three
+`main` after #188 (clean detached worktree at `86c6935b`), then the same `main` plus the three
 C3 commits. Artifacts:
 `benchmarks/results/smartbugs_eval_layers_1_6_7_20261021_main_after_188.{json,jsonl}` and
 `benchmarks/results/smartbugs_eval_layers_1_6_7_20261021_intel_fix.{json,jsonl}`.
@@ -549,7 +549,7 @@ hit (measured before and after on the stored findings, then with the run above).
 ### DeFi detectors and Phase-1 miners on `main` (2026-10-24)
 
 Same command (`make bench`, `--no-llm`, fresh `HOME`, temp caches cleared), on `main` at
-`05607c3a` (v6.5.0 plus the export fix, the four DeFi detectors of #211 and the Phase-1
+`c75c7bec` (v6.5.0 plus the export fix, the four DeFi detectors of #211 and the Phase-1
 miners of #209, #214 and #213). Artifact
 `benchmarks/results/smartbugs_eval_layers_1_6_7_20261024_post_pr211_213.{json,jsonl}`.
 
@@ -583,10 +583,10 @@ versions in both; a missing tool is a different experiment, not a better number.
 ### Taxonomy and own-detector false positives (2026-10-26)
 
 Same command (`make bench`, `--no-llm`, fresh `HOME`, temp caches cleared), `main` at
-`31344d19` and this change run back to back on the same machine. Artifact
+`cc17c424` and this change run back to back on the same machine. Artifact
 `benchmarks/results/smartbugs_eval_layers_1_6_7_20261026_fp_precision.{json,jsonl}`.
 
-| Metric | `main` 31344d19 (reference) | This change | Δ |
+| Metric | `main` cc17c424 (reference) | This change | Δ |
 |---|---|---|---|
 | Recall (contracts) | 143/143 | **143/143** | 0 |
 | Precision | 33.7 % (281 FP) | **40.3 % (212 FP)** | +6.6 pt, −69 FP |

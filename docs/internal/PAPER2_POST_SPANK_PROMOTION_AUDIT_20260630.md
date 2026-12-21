@@ -88,7 +88,7 @@ and the clean-HIGH aggregate, but it does not make the residual set trivial.
 
 If Fernando authorizes promotion, these frozen files need edits. Line numbers
 refer to the current working tree after rebasing on `main` commit
-`0c6e083`.
+`e304557`.
 
 ### `paper/paper2-remediation.tex`
 

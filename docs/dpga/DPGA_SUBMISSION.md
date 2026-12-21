@@ -109,7 +109,7 @@ confirmed real-world DeFi exploits — with the exact evidence artifacts cited i
 [`../policies/SDG_RELEVANCE.md`](../policies/SDG_RELEVANCE.md) and the paper
 claims matrices. Beyond detection numbers, the capability that most directly
 lowers the adoption barrier for resource-constrained teams is the **T1.1 finding
-baseline and suppression engine** (validated on `main`, commit `929157e8`; see
+baseline and suppression engine** (validated on `main`, commit `2c63bbe5`; see
 [`../roadmap/V6_VALIDATED_CAPABILITIES.md`](../roadmap/V6_VALIDATED_CAPABILITIES.md)).
 The single biggest reason teams abandon a static analyzer is the first-run flood
 of pre-existing findings that turns the pipeline red on day one. The baseline

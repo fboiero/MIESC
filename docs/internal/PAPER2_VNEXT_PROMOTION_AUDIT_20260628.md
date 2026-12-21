@@ -70,7 +70,7 @@ All other category aggregates stay unchanged for the promoted metrics.
 
 If Fernando authorizes promotion, these frozen files need edits. Line numbers
 refer to the current working tree after rebasing on `main` commit
-`4a2d427`.
+`dd482fe`.
 
 ### `paper/paper2-remediation.tex`
 

@@ -13,10 +13,10 @@ flight, it belongs in a plan document, not in this table.
 
 | Capability | Commit | What it unlocks | Evidence (tests) | Status |
 | --- | --- | --- | --- | --- |
-| T1.1 - Finding baseline & suppression engine | `929157e8` | CI adoption on existing codebases (fail-only-on-new) | 36 tests; freeze intact; zero regressions | Validated (main `929157e8`) |
-| T1.2 - SARIF inline PR annotations | `371ef149` | Findings render inline on the PR diff, scoped to new findings | 25 tests | Validated (main `371ef149`) |
-| T2.1 - Structured code-action / textEdit output | `56d847ce` | Editor-agnostic fix contract for one-click IDE quick-fixes | 21 tests | Validated (main `56d847ce`) |
-| T3.1 - Unified formal-verification report + SARIF | `b6a1bf35` | Formal-verification results as one artifact in the SARIF pipeline | 38 tests | Validated (main `b6a1bf35`) |
+| T1.1 - Finding baseline & suppression engine | `2c63bbe5` | CI adoption on existing codebases (fail-only-on-new) | 36 tests; freeze intact; zero regressions | Validated (main `2c63bbe5`) |
+| T1.2 - SARIF inline PR annotations | `e6477e96` | Findings render inline on the PR diff, scoped to new findings | 25 tests | Validated (main `e6477e96`) |
+| T2.1 - Structured code-action / textEdit output | `2b96eb4b` | Editor-agnostic fix contract for one-click IDE quick-fixes | 21 tests | Validated (main `2b96eb4b`) |
+| T3.1 - Unified formal-verification report + SARIF | `01dd775b` | Formal-verification results as one artifact in the SARIF pipeline | 38 tests | Validated (main `01dd775b`) |
 
 ## Capability Notes
 

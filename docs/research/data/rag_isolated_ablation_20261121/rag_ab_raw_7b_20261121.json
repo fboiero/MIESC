@@ -1,7 +1,7 @@
 {
   "meta": {
     "experiment": "isolated EmbeddingRAG A/B (mechanism 1) \u2014 7B off-ceiling follow-up",
-    "git_sha": "deea9b7d",
+    "git_sha": "2d78814a",
     "model": "qwen2.5-coder:7b",
     "model_digest": "dae161e27b0e",
     "kb_version": "2026-11-15-chain-provenance-v5",

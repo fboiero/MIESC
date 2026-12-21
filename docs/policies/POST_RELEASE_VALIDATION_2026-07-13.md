@@ -10,12 +10,12 @@ Good candidate. It is a handoff checkpoint for deciding whether the current
 | Field | Value |
 | --- | --- |
 | Branch | `main` |
-| Current head | `f1a81285 fix(tests): make 3 env-fragile tests robust for minimal CI` |
+| Current head | `1ee83569 fix(tests): make 3 env-fragile tests robust for minimal CI` |
 | Published release tag | `v6.0.0` |
-| Tag commit | `f1a81285` |
+| Tag commit | `1ee83569` |
 | GitHub release status | Published, not draft, not prerelease |
 
-The `v6.0.0` tag and GitHub release exist and point at `f1a81285`. Do not retag
+The `v6.0.0` tag and GitHub release exist and point at `1ee83569`. Do not retag
 or republish the same semantic version from a later post-release head. If the
 current changes need publication, bump to the next patch version and create a
 new release.
@@ -64,7 +64,7 @@ locally-installed tools). No broken artifact was published — the test gate
 blocked the PyPI upload as designed. The blockers were fixed on `main`, the
 `v6.0.0` tag was moved to the fixed commit before anything consumed the version,
 and the release was re-published cleanly. This is why the tag points at
-`f1a81285` rather than the original cut commit.
+`1ee83569` rather than the original cut commit.
 
 ## Milestone Snapshot
 

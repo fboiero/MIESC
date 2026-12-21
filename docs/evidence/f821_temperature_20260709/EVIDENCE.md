@@ -52,7 +52,7 @@ Sintaxis (`py_compile`) OK. Diff: 1 archivo, 1 inserción.
 
 ## 5. Trazabilidad
 
-- Rama: `fix/frontier-temperature-f821` (desde `origin/main` @ `cfd9c864`)
+- Rama: `fix/frontier-temperature-f821` (desde `origin/main` @ `dd3e9a2d`)
 - Commit: `346ba235`
 - PR: https://github.com/fboiero/MIESC/pull/71
 - Contexto: detectado revisando la CI de https://github.com/fboiero/MIESC/pull/70

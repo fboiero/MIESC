@@ -8,7 +8,7 @@ change and where.
 Current version on `main`: **5.4.3** (`miesc/__init__.py:14`). v6.0.0 is a MAJOR
 bump.
 
-Audited against `origin/main` at `698065fb`.
+Audited against `origin/main` at `d0bd9124`.
 
 ---
 
@@ -100,7 +100,7 @@ drifting.
 The workflow (`.github/workflows/release.yml`) triggers on `release: published`
 (and `workflow_dispatch`) and runs: **test -> build -> sign -> publish -> docker
 -> release-notes.** No stale `src/` references (the ci.yml `src/`->`miesc/` fix
-from `f2109b4f` already landed; `example-miesc-action.yml` `src/**/*.sol` is a
+from `f12a199d` already landed; `example-miesc-action.yml` `src/**/*.sol` is a
 Solidity contract path, not the Python package — correct as-is).
 
 | Step | State | Notes |
@@ -170,7 +170,7 @@ Solidity contract path, not the Python package — correct as-is).
   real:
   - `test` (line 44) and `test-coverage` (line 337): `--cov=src` -> `--cov=miesc`
     (this restores real coverage measurement — same class of bug as the ci.yml
-    `src/` fix in `f2109b4f`).
+    `src/` fix in `f12a199d`).
   - `lint` (55, 57), `format` (66): dropped dead `src/` arg.
   - `security-sast` (300, 302), `security-secrets` (312): `src/` -> `miesc/`.
 - **CHANGELOG.md:** added the drafted `[6.0.0]` section.

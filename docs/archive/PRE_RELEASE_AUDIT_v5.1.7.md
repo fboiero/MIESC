@@ -97,7 +97,7 @@ No known vulnerabilities found
 ### 3.4 Path-traversal / file safety
 
 All file-reading code paths checked: `Path(...).exists()` guards added
-this release to Slither, Aderyn, Mythril (commits `cdf81c7`, `7cbc04c`).
+this release to Slither, Aderyn, Mythril (commits `a231071`, `57bc2c3`).
 Click `type=Path(exists=True)` enforced on every CLI command that takes
 a contract path.
 
@@ -244,7 +244,7 @@ expose `needs_manual_review_count`. **Aligned** with the
    - Adapter contract test suite (158 tests)
    - 5306 tests total (+321 from v5.1.6)
 3. **Build + tag + push**: `make build && git tag v5.1.7 && git push --tags`
-   (Docker auto-publishes via the workflow we wired in commit `1076ffd`).
+   (Docker auto-publishes via the workflow we wired in commit `fbdca31`).
 
 ### HIGH (should do, low cost)
 
@@ -275,11 +275,11 @@ during the pre-release sweep:
 
 | # | Bug | Severity | Commit |
 |---|---|:---:|---|
-| 1 | LLM `location` field rejected non-dict shapes → 0 findings from SmartLLM | High | `67dd48b` |
-| 2 | `load_adapters` shim missing → WARNING per analyze() + Phase 3 degraded | Medium | `d00bcbc` |
-| 3 | Slither stale-cache leaked findings from previous runs on missing files | High | `cdf81c7` |
-| 4 | Aderyn + Mythril same stale-cache pattern | High | `7cbc04c` |
-| 5 | `SecureFormatter` did not redact `OPENAI_API_KEY=` env-var pattern | Medium | `3bb2028` |
+| 1 | LLM `location` field rejected non-dict shapes → 0 findings from SmartLLM | High | `4da8d72` |
+| 2 | `load_adapters` shim missing → WARNING per analyze() + Phase 3 degraded | Medium | `75bf705` |
+| 3 | Slither stale-cache leaked findings from previous runs on missing files | High | `a231071` |
+| 4 | Aderyn + Mythril same stale-cache pattern | High | `57bc2c3` |
+| 5 | `SecureFormatter` did not redact `OPENAI_API_KEY=` env-var pattern | Medium | `9348f28` |
 
 ---
 
