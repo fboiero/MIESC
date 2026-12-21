@@ -55,3 +55,14 @@ def fitted_prior(tool: str, check: str = "") -> Optional[float]:
             return float(v)
     v = data["tools"].get(normalize_tool(tool))
     return float(v) if isinstance(v, (int, float)) else None
+
+
+def detector_priors(tool: Optional[str] = None) -> Dict[str, float]:
+    """All fitted per-detector priors (``tool::check`` -> prior), optionally for one tool."""
+    detectors = load_fitted_priors().get("detectors") or {}
+    prefix = f"{normalize_tool(tool)}::" if tool else ""
+    return {
+        k: float(v)
+        for k, v in sorted(detectors.items())
+        if k.startswith(prefix) and isinstance(v, (int, float))
+    }

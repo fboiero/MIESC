@@ -172,6 +172,7 @@ def cross_validate(rows: List[Dict]) -> Dict:
     return {
         "n_findings": len(labels),
         "positives": sum(labels),
+        "per_detector_holdout": per_detector_holdout(rows),
         "hand_set": {
             "calibration": ece(hand_s, labels),
             "thresholds": [at_threshold(hand_s, labels, t) for t in THRESHOLDS],
@@ -181,6 +182,37 @@ def cross_validate(rows: List[Dict]) -> Dict:
             "thresholds": [at_threshold(fitted_s, labels, t) for t in THRESHOLDS],
         },
     }
+
+
+def per_detector_holdout(rows: List[Dict]) -> Dict:
+    """Held-out check per detector: prior fitted on train folds vs observed test precision."""
+    pred: Dict[str, List[float]] = {}
+    obs: Dict[str, List[int]] = {}
+    for k in range(FOLDS):
+        table = fit([r for r in rows if fold_of(r["contract"]) != k])
+        for r in (r for r in rows if fold_of(r["contract"]) == k):
+            f = r["finding"]
+            check = conf.finding_detector(f)
+            if not check:
+                continue
+            key = detector_key(f["tool"], check)
+            p = table["detectors"].get(key, table["tools"].get(normalize_tool(f["tool"])))
+            if p is None:
+                continue
+            pred.setdefault(key, []).append(p)
+            obs.setdefault(key, []).append(r["tp"])
+    out = {}
+    for key in sorted(obs):
+        n = len(obs[key])
+        mean_p = sum(pred[key]) / n
+        prec = sum(obs[key]) / n
+        out[key] = {
+            "n": n,
+            "mean_prior": round(mean_p, 4),
+            "precision": round(prec, 4),
+            "abs_error": round(abs(mean_p - prec), 4),
+        }
+    return out
 
 
 def timestamp() -> str:
@@ -209,6 +241,17 @@ def render_md(report: Dict) -> str:
     for h, f in zip(report["hand_set"]["thresholds"], report["fitted"]["thresholds"], strict=True):
         lines.append(
             f"| {h['threshold']} | {h['precision']} | {h['recall']} | {f['precision']} | {f['recall']} |"
+        )
+    lines += [
+        "",
+        "## Per-detector held-out calibration",
+        "",
+        "| detector | n | mean prior | held-out precision | abs error |",
+        "|---|---|---|---|---|",
+    ]
+    for key, d in report["per_detector_holdout"].items():
+        lines.append(
+            f"| {key} | {d['n']} | {d['mean_prior']} | {d['precision']} | {d['abs_error']} |"
         )
     for name in ("hand_set", "fitted"):
         lines += [

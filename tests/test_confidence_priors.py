@@ -104,3 +104,18 @@ def test_annotate_confidence_uses_smartbugs_detector_prior(monkeypatch):
 def test_priors_declared_in_package_data():
     pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
     assert "data/confidence/*.json" in pyproject.read_text()
+
+
+def test_detector_priors_exposes_calibrated_table():
+    from miesc.core.confidence_priors import detector_priors
+
+    assert detector_priors("smartbugs-detector") == _raw()["detectors"]
+    assert detector_priors("slither") == {}
+
+
+def test_per_detector_holdout_report_covers_fitted_detectors():
+    root = Path(__file__).resolve().parent.parent
+    report = json.loads((root / "benchmarks/results/confidence_priors_report.json").read_text())
+    held = report["per_detector_holdout"]
+    assert set(_raw()["detectors"]) <= set(held)
+    assert all(0.0 <= d["abs_error"] <= 1.0 for d in held.values())

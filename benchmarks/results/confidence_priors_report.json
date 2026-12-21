@@ -89,7 +89,7 @@
       }
     ]
   },
-  "generated_at": "2023-11-14T22:13:20Z",
+  "generated_at": "1970-01-01T00:00:00Z",
   "hand_set": {
     "calibration": {
       "bins": [
@@ -145,5 +145,115 @@
     ]
   },
   "n_findings": 564,
+  "per_detector_holdout": {
+    "smartbugs_detector::denial of service - array length modification in loop": {
+      "abs_error": 0.124,
+      "mean_prior": 0.376,
+      "n": 2,
+      "precision": 0.5
+    },
+    "smartbugs_detector::denial of service - array push in loop": {
+      "abs_error": 0.1165,
+      "mean_prior": 0.3835,
+      "n": 4,
+      "precision": 0.5
+    },
+    "smartbugs_detector::denial of service - transfer in loop": {
+      "abs_error": 0.2273,
+      "mean_prior": 0.2898,
+      "n": 16,
+      "precision": 0.0625
+    },
+    "smartbugs_detector::denial of service vulnerability": {
+      "abs_error": 0.0084,
+      "mean_prior": 0.3916,
+      "n": 5,
+      "precision": 0.4
+    },
+    "smartbugs_detector::front-running - erc20 approve": {
+      "abs_error": 0.1391,
+      "mean_prior": 0.3891,
+      "n": 4,
+      "precision": 0.25
+    },
+    "smartbugs_detector::front-running - hash puzzle": {
+      "abs_error": 0.6233,
+      "mean_prior": 0.3767,
+      "n": 1,
+      "precision": 1.0
+    },
+    "smartbugs_detector::front-running - transaction order dependence": {
+      "abs_error": 0.6004,
+      "mean_prior": 0.3996,
+      "n": 1,
+      "precision": 1.0
+    },
+    "smartbugs_detector::front-running vulnerability": {
+      "abs_error": 0.6166,
+      "mean_prior": 0.3834,
+      "n": 3,
+      "precision": 1.0
+    },
+    "smartbugs_detector::integer overflow/underflow": {
+      "abs_error": 0.0208,
+      "mean_prior": 0.1113,
+      "n": 232,
+      "precision": 0.0905
+    },
+    "smartbugs_detector::missing access control": {
+      "abs_error": 0.0489,
+      "mean_prior": 0.5028,
+      "n": 29,
+      "precision": 0.5517
+    },
+    "smartbugs_detector::reentrancy vulnerability": {
+      "abs_error": 0.0352,
+      "mean_prior": 0.5573,
+      "n": 54,
+      "precision": 0.5926
+    },
+    "smartbugs_detector::reentrancy vulnerability - modifier external call": {
+      "abs_error": 0.6247,
+      "mean_prior": 0.3753,
+      "n": 1,
+      "precision": 1.0
+    },
+    "smartbugs_detector::short address attack vulnerability": {
+      "abs_error": 0.1522,
+      "mean_prior": 0.2147,
+      "n": 16,
+      "precision": 0.0625
+    },
+    "smartbugs_detector::timestamp dependency": {
+      "abs_error": 0.0758,
+      "mean_prior": 0.4627,
+      "n": 13,
+      "precision": 0.5385
+    },
+    "smartbugs_detector::tx.origin authentication": {
+      "abs_error": 0.2804,
+      "mean_prior": 0.3863,
+      "n": 3,
+      "precision": 0.6667
+    },
+    "smartbugs_detector::unbounded array growth dos": {
+      "abs_error": 0.0126,
+      "mean_prior": 0.3874,
+      "n": 5,
+      "precision": 0.4
+    },
+    "smartbugs_detector::unchecked low-level call": {
+      "abs_error": 0.0398,
+      "mean_prior": 0.6883,
+      "n": 103,
+      "precision": 0.7282
+    },
+    "smartbugs_detector::weak randomness source": {
+      "abs_error": 0.087,
+      "mean_prior": 0.538,
+      "n": 72,
+      "precision": 0.625
+    }
+  },
   "positives": 214
 }
