@@ -26,8 +26,8 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from pathlib import Path
@@ -212,9 +212,9 @@ def main() -> None:
                      "seconds": TIMEOUT_S + 30, "n_findings": None,
                      "error": "future-timeout:TimeoutError"})
     ex.shutdown(wait=False, cancel_futures=True)
-    for rec in runs:
+    for i, rec in enumerate(runs, 1):
         tag = rec.get("error") or f"{rec['n_findings']} hallazgos"
-        print(f"  [{runs.index(rec)+1:2d}/{len(corpus)}] {rec['file'][:14]}… {rec['seconds']}s · {tag}")
+        print(f"  [{i:2d}/{len(corpus)}] {rec['file'][:14]}… {rec['seconds']}s · {tag}")
 
     # Probe crudo SOLO sobre los que dieron 0 hallazgos o error (la causa que importa)
     print("\nProbe crudo sobre contratos con 0 hallazgos o error…")
@@ -264,11 +264,14 @@ def main() -> None:
     print(f"Crudas:     {RAW_DIR}/")
     print("\nLeé el resumen: si hay 200-empty o 429, el episodio queda respaldado con artefacto.")
     print("Si todo dio hallazgos (sin vacíos), el paralelo salió limpio: se reencuadra el episodio.")
-    # Salida dura: no dejar que un hilo colgado a nivel socket retenga el proceso
-    # (el artefacto ya quedó escrito en disco).
+    # El artefacto ya quedó escrito en disco. Si quedó algún hilo colgado a nivel
+    # socket (future-timeout), shutdown(wait=False) no lo espera y podría retener el
+    # proceso: SOLO en ese caso forzamos la salida dura. Si todos los futures
+    # terminaron, salimos limpio (corre atexit y los flush normales del intérprete).
     sys.stdout.flush()
     sys.stderr.flush()
-    os._exit(0)
+    if not_done:
+        os._exit(0)
 
 
 if __name__ == "__main__":
