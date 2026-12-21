@@ -13,7 +13,7 @@
 # Using Python 3.10 for Manticore compatibility (pysha3 incompatible with 3.11+)
 # Security Note: Python 3.10 EOL is October 2026 - migrate to 3.12 when Manticore supports it
 # Base image pinned by digest (MED-005); Dependabot's docker ecosystem keeps it current.
-FROM --platform=linux/amd64 python:3.10-slim-bookworm@sha256:9643927a6fc74bd81b0f1bbb5cce3cb4a491f46b4c5dbee770f28e575f180015 AS builder
+FROM --platform=linux/amd64 python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370 AS builder
 
 LABEL maintainer="Fernando Boiero <fboiero@frvm.utn.edu.ar>"
 LABEL version="6.0.0"
@@ -54,7 +54,7 @@ RUN cargo install aderyn
 
 # Stage 2: Runtime - x86_64 production image
 # Using Python 3.10 for Manticore compatibility (pysha3 incompatible with 3.11+)
-FROM --platform=linux/amd64 python:3.10-slim-bookworm@sha256:9643927a6fc74bd81b0f1bbb5cce3cb4a491f46b4c5dbee770f28e575f180015
+FROM --platform=linux/amd64 python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370
 
 LABEL maintainer="Fernando Boiero <fboiero@frvm.utn.edu.ar>"
 LABEL version="6.0.0"
