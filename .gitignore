@@ -272,7 +272,6 @@ crytic-export/
 # -----------------------------------------------------------------------------
 # AI Assistant Configuration (Local Only)
 # -----------------------------------------------------------------------------
-CLAUDE.md
 LANES.md
 LANES_ROADMAP.md
 .claude/
@@ -362,7 +361,6 @@ evaluation_results/
 validation_results/
 analysis/
 /reports/
-CLAUDE.md
 apik.sh
 
 # Mutation testing (mutmut 3.x sandbox and caches)
