@@ -339,7 +339,8 @@ class AuditConsensusAdapter(ToolAdapter):
 
             best = item.get("best_finding", {})
             finding_id = hashlib.md5(
-                f"consensus:{item.get('vuln_type', '')}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                f"consensus:{item.get('vuln_type', '')}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
             severity = best.get("severity", "Medium")

@@ -529,7 +529,11 @@ def create_websocket_app() -> Optional["FastAPI"]:
 class WebSocketServer:
     """WebSocket server manager."""
 
-    def __init__(self, host: str = "0.0.0.0", port: int = 8765):
+    def __init__(
+        self,
+        host: str = "0.0.0.0",
+        port: int = 8765,  # intentional configurable bind address; override via host option  # nosec B104
+    ):  # intentional configurable bind address; override via host option  # nosec B104
         self.host = host
         self.port = port
         self.app = create_websocket_app()

@@ -218,7 +218,9 @@ class AuditorTrainedFPClassifier:
             return
         try:
             with open(self.model_path, "rb") as f:
-                self.model = pickle.load(f)
+                self.model = pickle.load(
+                    f
+                )  # pickle loaded from the project's own locally trained model file  # nosec B301
             logger.info(f"Loaded FP classifier from {self.model_path}")
         except Exception as e:
             logger.warning(f"Failed to load FP model: {e}")

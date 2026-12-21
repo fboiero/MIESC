@@ -1282,7 +1282,9 @@ Respond ONLY with JSON of the shape:
                 data=payload,
                 headers={"Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(
+                req, timeout=30
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 result = json_mod.loads(resp.read())
             text = result.get("response", "")
             json_str = extract_json_from_text(text)

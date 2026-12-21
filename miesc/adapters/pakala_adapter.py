@@ -397,7 +397,8 @@ class PakalaAdapter(ToolAdapter):
             if isinstance(item, dict) and "config" in item:
                 config = item["config"]
                 finding_id = hashlib.md5(
-                    f"pakala:{item['type']}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                    f"pakala:{item['type']}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                    usedforsecurity=False,
                 ).hexdigest()[:12]
 
                 confidence = item.get("confidence_override", config["confidence"])

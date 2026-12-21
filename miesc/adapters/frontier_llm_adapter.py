@@ -367,7 +367,9 @@ class FrontierLLMAdapter(ToolAdapter):
         import urllib.request
 
         try:
-            resp = urllib.request.urlopen("http://localhost:11434/api/tags", timeout=3)
+            resp = urllib.request.urlopen(
+                "http://localhost:11434/api/tags", timeout=3
+            )  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             data = json.loads(resp.read())
             return len(data.get("models", [])) > 0
         except Exception:
@@ -647,8 +649,10 @@ class FrontierLLMAdapter(ToolAdapter):
             # Write chunk to temp file
             import tempfile
 
-            tmp = Path(tempfile.mktemp(suffix=".sol"))
-            tmp.write_text(chunk)
+            fd, tmp_name = tempfile.mkstemp(suffix=".sol")
+            tmp = Path(tmp_name)
+            with os.fdopen(fd, "w") as fh:
+                fh.write(chunk)
             try:
                 result = self.analyze(str(tmp), **kwargs)
                 all_findings.extend(result.get("findings", []))
@@ -1550,7 +1554,9 @@ Respond with a JSON array."""
 
         try:
             req = urllib.request.Request("http://localhost:11434/api/tags")
-            resp = urllib.request.urlopen(req, timeout=5)
+            resp = urllib.request.urlopen(
+                req, timeout=5
+            )  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             data = json.loads(resp.read())
             installed = [m["name"] for m in data.get("models", [])]
             # Check exact match or base name match (e.g., "qwen2.5-coder:32b" in list)
@@ -1568,7 +1574,9 @@ Respond with a JSON array."""
                 data=pull_data,
                 headers={"Content-Type": "application/json"},
             )
-            urllib.request.urlopen(pull_req, timeout=600)
+            urllib.request.urlopen(
+                pull_req, timeout=600
+            )  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             logger.info(f"FrontierLLM: Model '{model}' pulled successfully")
             return True
         except Exception as e:
@@ -1593,7 +1601,9 @@ Respond with a JSON array."""
 
         try:
             req = urllib.request.Request("http://localhost:11434/api/tags")
-            resp = urllib.request.urlopen(req, timeout=5)
+            resp = urllib.request.urlopen(
+                req, timeout=5
+            )  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
             data = json.loads(resp.read())
             installed = [m["name"] for m in data.get("models", [])]
 
@@ -1663,7 +1673,9 @@ Respond with a JSON array."""
             data=data,
             headers={"Content-Type": "application/json"},
         )
-        resp = urllib.request.urlopen(req, timeout=600)
+        resp = urllib.request.urlopen(
+            req, timeout=600
+        )  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
         result = json.loads(resp.read())
         return self._parse_response(result.get("message", {}).get("content", ""))
 

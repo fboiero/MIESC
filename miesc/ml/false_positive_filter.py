@@ -816,7 +816,7 @@ class FalsePositiveFilter:
             str(finding.get("location", {}).get("line", 0)),
             finding.get("message", "")[:100],
         ]
-        return hashlib.md5("|".join(key_parts).encode()).hexdigest()[:16]
+        return hashlib.md5("|".join(key_parts).encode(), usedforsecurity=False).hexdigest()[:16]
 
     def predict_false_positive(
         self,

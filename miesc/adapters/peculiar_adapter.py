@@ -860,7 +860,9 @@ class PeculiarAdapter(ToolAdapter):
             with open(config_path, "r", encoding="utf-8") as fh:
                 model_config = json.load(fh)
 
-            state_dict = torch.load(weights_path, map_location=torch.device("cpu"))
+            state_dict = torch.load(
+                weights_path, map_location=torch.device("cpu")
+            )  # loads a locally configured model file, not untrusted input  # nosec B614
             logger.info(
                 "Loaded Peculiar model: %d parameters",
                 sum(p.numel() for p in state_dict.values()),

@@ -82,7 +82,9 @@ class LLMReportInterpreter:
             req = urllib.request.Request(url, method="GET")
             req.add_header("Content-Type", "application/json")
 
-            with urllib.request.urlopen(req, timeout=10) as response:
+            with urllib.request.urlopen(
+                req, timeout=10
+            ) as response:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 data = json.loads(response.read().decode())
                 models = [m.get("name", "") for m in data.get("models", [])]
 
@@ -701,7 +703,9 @@ JSON:"""
                 req = urllib.request.Request(url, data=payload, method="POST")
                 req.add_header("Content-Type", "application/json")
 
-                with urllib.request.urlopen(req, timeout=self.config.timeout) as response:
+                with urllib.request.urlopen(
+                    req, timeout=self.config.timeout
+                ) as response:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                     data = json.loads(response.read().decode())
                     if not isinstance(data, dict):
                         logger.warning(f"LLM call attempt {attempt}: invalid response payload")

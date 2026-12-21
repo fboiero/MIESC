@@ -317,7 +317,8 @@ class ScribbleAdapter(ToolAdapter):
             if isinstance(item, dict) and "config" in item:
                 config = item["config"]
                 finding_id = hashlib.md5(
-                    f"scribble:{item['type']}:{item.get('file', '')}:{item.get('line', 0)}".encode()
+                    f"scribble:{item['type']}:{item.get('file', '')}:{item.get('line', 0)}".encode(),
+                    usedforsecurity=False,
                 ).hexdigest()[:12]
 
                 findings.append(
@@ -342,7 +343,8 @@ class ScribbleAdapter(ToolAdapter):
             elif isinstance(item, dict):
                 # CLI output format
                 finding_id = hashlib.md5(
-                    f"scribble:{item.get('annotation', '')}:{item.get('line', 0)}".encode()
+                    f"scribble:{item.get('annotation', '')}:{item.get('line', 0)}".encode(),
+                    usedforsecurity=False,
                 ).hexdigest()[:12]
 
                 findings.append(

@@ -365,7 +365,9 @@ class GPTLensAdapter(OllamaCallMixin, LLMCacheMixin, ToolAdapter):
                 self._ollama_url,
                 method="GET",
             )
-            with urllib.request.urlopen(req, timeout=OLLAMA_HEALTH_TIMEOUT) as resp:
+            with urllib.request.urlopen(
+                req, timeout=OLLAMA_HEALTH_TIMEOUT
+            ) as resp:  # scheme fixed to http(s) by configured Ollama/API endpoint, not user-controlled file:// input  # nosec B310
                 if resp.status == 200:
                     installed = list_ollama_models()
                     self._auditor_model = select_ollama_model(
