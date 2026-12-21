@@ -20,6 +20,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Cairo-curated benchmark: CC-017/018/019 true-positive firing twins.** Three smoke fixtures
+  (`block_randomness_lottery`, `reentrant_withdraw`, `unchecked_transfer_payout`) cover the three
+  previously uncontrolled Cairo-curated classes, with updated labels, provenance notes, OZ probe
+  scripts and result snapshots under `benchmarks/`. Tests: `tests/test_cairo_curated_benchmark.py`.
+
 - **Solana / Anchor connector for `miesc scan` (Experimental).** `miesc scan` now routes an
   Anchor/Solana program (an `Anchor.toml` project, a directory of `.rs` sources that import
   `anchor_lang`/`solana_program`, or a single such file) to two tools, mirroring the Cairo
@@ -486,6 +491,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     sample.
 
 ### Fixed
+
+- **Zero-sum pie charts no longer crash metrics rendering.** Pie charts whose values sum to zero
+  are now guarded against the NaN division that crashed chart generation.
+
+- **Offline test stability.** PolkaVM CLI tests and the provenance / tool-version probes are stubbed
+  offline so the sandboxed verify run no longer hangs on network access.
 
 - **RAG A/B evaluation now measures RAG.** The RAG evaluator toggled
   `MIESC_DISABLE_RAG` between its two `analyze()` calls, but no adapter read the
