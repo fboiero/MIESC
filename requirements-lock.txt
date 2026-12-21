@@ -10,7 +10,7 @@ annotated-types==0.8.0
     # via pydantic
 attrs==26.1.0
     # via aiohttp
-bitarray==3.12.5
+bitarray==3.13.0
     # via eth-account
 cbor2==6.3.0
     # via crytic-compile
@@ -71,19 +71,19 @@ hexbytes==2.0.0
     #   eth-account
     #   eth-rlp
     #   web3
-idna==3.21
+idna==3.22
     # via
     #   requests
     #   yarl
 jinja2==3.1.6
     # via miesc (pyproject.toml)
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via jinja2
 mdurl==0.1.2
     # via markdown-it-py
-multidict==7.2.1
+multidict==7.3.0
     # via
     #   aiohttp
     #   yarl
@@ -99,7 +99,7 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-pycryptodome==4.7.0
+pycryptodome==4.8.0
     # via
     #   crytic-compile
     #   eth-hash
@@ -118,9 +118,9 @@ pygments==2.21.0
     # via rich
 pyunormalize==18.0.0
     # via web3
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via miesc (pyproject.toml)
-regex==2026.12.2
+regex==2026.12.10
     # via parsimonious
 requests==2.34.2
     # via
@@ -150,7 +150,7 @@ typing-extensions==4.16.0
     #   web3
 typing-inspection==0.4.5
     # via pydantic
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   requests
     #   types-requests
