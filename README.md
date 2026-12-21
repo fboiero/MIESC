@@ -680,7 +680,7 @@ Simposio Internacional de Blockchain y Ciberseguridad (RIBCi–CYTED 2026) and
 their reproducibility artifacts. MIESC began as a Master's thesis in Cyberdefense
 at [UNDEF-IUA](https://www.iua.edu.ar/) (Argentina), which remains a secondary
 reference. The figures below are the camera-ready paper's evidence (MIESC
-v5.4.1, tag `09ef10f`); each is recomputed from a repository JSON by
+v5.4.1, tag `732499a`); each is recomputed from a repository JSON by
 `benchmarks/verify_paper_claims.py`.
 
 - **143 contracts**, 10 vulnerability categories (SmartBugs-curated).

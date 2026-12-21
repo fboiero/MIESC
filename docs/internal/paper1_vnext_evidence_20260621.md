@@ -102,7 +102,7 @@ tool crashes. Methodology note for the paper: report the clean-run number (0.993
 state the variance range (0.972–0.993) as a tool-stability threat to validity; run the
 benchmark on an unloaded machine.
 
-(Process note: the first 0.993 figure committed in 52e46b8 was from a single run without a
+(Process note: the first 0.993 figure committed in 8fcce79 was from a single run without a
 reproducibility check; it was confirmed clean here, and this §5 caveat added so the
 evidence is complete and honest about the variance.)
 

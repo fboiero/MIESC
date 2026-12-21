@@ -46,7 +46,7 @@ resultado converge con el artefacto congelado y con dos smokes independientes
 | Transporte LLM | contenedor → host vía `host.docker.internal:11434` → Ollama nativo del host (GPU Apple) |
 | solc instalados | 0.4.0, 0.4.2, 0.4.9, 0.4.10, 0.4.11, 0.4.13, 0.4.15, 0.4.16, 0.4.18, 0.4.19, 0.4.21, 0.4.22, 0.4.23, 0.4.24, 0.4.25, 0.4.26, 0.5.0, 0.8.35 |
 | Dataset | SmartBugs-curated, **143** contratos `.sol`; huella del conjunto `sha256(list-of-file-hashes) = 912e54cecf867e74666ea08a1977d4d86448d798e7a79b1361c9521937cb0527` |
-| Repo | branch `paper/ribci-camera-ready-harness`, HEAD `bad130d3726b5952b8f56743c4f1742c6bfd9271` |
+| Repo | branch `paper/ribci-camera-ready-harness`, HEAD `210aa3cac60c2937a51cc10d9fe8426d6cff0ec1` |
 
 Nota sobre el GPU: las capas 6 y 7 (`smartbugs_detector`, `peculiar`,
 `threat_model`, `gas_analyzer`) son detectores de patrones, **no LLM**. El modelo

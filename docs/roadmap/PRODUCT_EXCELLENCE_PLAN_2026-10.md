@@ -5,7 +5,7 @@
 ([`docs/internal/TOOL_E2E_TEST_2026-10.md`](../internal/TOOL_E2E_TEST_2026-10.md)), the
 SmartBugs-curated re-runs of 2026-10-20 (`benchmarks/results/smartbugs_eval_layers_1_6_7_20261020*.json`,
 read via [`REPRODUCE.md`](../../REPRODUCE.md)), one `miesc scan` of
-`examples/contracts/VulnerableBank.sol` on `main` 8f872577, and the pull requests merged on
+`examples/contracts/VulnerableBank.sol` on `main` 66fff7d5, and the pull requests merged on
 2026-10-20 (#167, #168, #169, #171, #172, #173, #174; release 6.1.1 via #170).
 **Companions:** [`TECHNICAL_DEBT_REMEDIATION_PLAN.md`](TECHNICAL_DEBT_REMEDIATION_PLAN.md)
 (code debt), [`V6_VALIDATED_CAPABILITIES.md`](V6_VALIDATED_CAPABILITIES.md) (what 6.0 validated).
@@ -43,7 +43,7 @@ about their contract**. That is Part B.
 ### B.1 Finding trust (highest impact)
 
 What we saw on one 83-line contract (`miesc scan examples/contracts/VulnerableBank.sol`,
-main 8f872577, LLM off):
+main 66fff7d5, LLM off):
 
 | Symptom | Mechanism | Where |
 |---|---|---|

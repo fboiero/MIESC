@@ -35,7 +35,7 @@ Paired A/B on one adapter instance, retrieval toggled per call through the
 | Scorer | category-level (`classify_finding`); a contract is a **hit** if its true category is among the detected categories |
 | Pairing | per contract, majority vote across runs where **both** arms returned `success`; a contract with < 2 valid paired runs is dropped |
 | Test | paired McNemar exact (two-sided binomial on discordant pairs) |
-| Repo SHA | `350c914bb9645d2824fe74853b14e919be52b919` |
+| Repo SHA | `13df3a869bd873830587ea499b51d7e2a6ce7df3` |
 
 384 calls (64 × 3 × 2) completed; 381 `success`, 3 `timeout`. Toggle integrity was
 total: across all 192 ON calls `metadata.rag_enhanced` was `True` with a mean of
@@ -126,7 +126,7 @@ These are the user's call to commission; this note does not launch them.
 - Collection script `rag_ab_collect.py` and raw `rag_ab_raw_20261121.json` are
   committed under `docs/research/data/rag_isolated_ablation_20261121/` (contract
   paths repo-relative). The analysis is `rag_ab_compare.py` in that bundle.
-- Pinned: SHA `350c914b…`, model digest `b92d6a0bd47e`, KB
+- Pinned: SHA `13df3a86…`, model digest `b92d6a0bd47e`, KB
   `2026-11-15-chain-provenance-v5`, embedding `all-MiniLM-L6-v2`.
 - Harness: the PR #370 gate (`rag_runtime_disabled()` in `miesc/llm/rag_utils.py`
   + effective RAG state folded into each adapter cache key).

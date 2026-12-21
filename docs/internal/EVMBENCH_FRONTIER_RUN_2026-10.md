@@ -1,7 +1,7 @@
 # MIESC — Independent EVMBench frontier run (gpt-5) + "do researchers need paid APIs?"
 
 **Date:** 2026-10-20
-**Base:** `origin/main` @ `8f872577` (miesc 6.1.0), ARM64 macOS.
+**Base:** `origin/main` @ `66fff7d5` (miesc 6.1.0), ARM64 macOS.
 **Goal:** Independently run MIESC's own EVMBench harness with a frontier model
 (GPT-5) and, together with the papers' evidence, judge whether a researcher
 needs paid APIs.

@@ -9,7 +9,7 @@ not modify frozen paper, benchmark, or claims artifacts.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Default branch | Ready for filing snapshot | `origin/main` at `f5a800c4` |
+| Default branch | Ready for filing snapshot | `origin/main` at `50ee048c` |
 | Latest merged fix | Integrated | PR #125, `fix(adapters): stop Mythril cross-validation crashing on null swc_id` |
 | DPGA submission package | Present | `docs/dpga/DPGA_SUBMISSION.md` |
 | DPG compliance statement | Present | `docs/policies/DPG-COMPLIANCE.md` |

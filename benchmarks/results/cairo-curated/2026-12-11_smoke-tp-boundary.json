@@ -10,7 +10,7 @@
     "scarb": "2.9.2 (cairo 2.9.2)"
   },
   "detector_source_pinned": "github.com/adrienlacombe/caracal @ db75d06bbf3f1872755ed615b095039e7db457ea (Cargo.toml 0.3.0)",
-  "pre_registration": "The source files, their class and expected_detector were committed (26ce44df) BEFORE this scoring scan; outcome/firing_location_verified were added to the labels only after reading detected_findings. Prior-knowledge disclosure: the reentrancy shape was known to fire from an earlier scratchpad probe and NEG-009's silent result; unchecked-transfer from NEG-009's incidental finding; block-values-for-randomness from the independent hit CC-006. No ad-hoc probe of these exact files preceded the pre-registration commit.",
+  "pre_registration": "The source files, their class and expected_detector were committed (45d35ba2) BEFORE this scoring scan; outcome/firing_location_verified were added to the labels only after reading detected_findings. Prior-knowledge disclosure: the reentrancy shape was known to fire from an earlier scratchpad probe and NEG-009's silent result; unchecked-transfer from NEG-009's incidental finding; block-values-for-randomness from the independent hit CC-006. No ad-hoc probe of these exact files preceded the pre-registration commit.",
   "all_three_fired_as_pre_registered": true,
   "entries": [
     {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "experiment": "isolated EmbeddingRAG A/B (mechanism 1)",
-    "git_sha": "350c914bb9645d2824fe74853b14e919be52b919",
+    "git_sha": "13df3a869bd873830587ea499b51d7e2a6ce7df3",
     "model": "qwen2.5-coder:32b",
     "model_digest": "b92d6a0bd47e",
     "kb_version": "2026-11-15-chain-provenance-v5",

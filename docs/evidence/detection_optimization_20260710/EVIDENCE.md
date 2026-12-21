@@ -12,7 +12,7 @@ documented below because catching them is the point.
 
 ---
 
-## Stage 1 — Static (commit `0911f980`)
+## Stage 1 — Static (commit `b19e6f13`)
 
 Baseline, static-only (layer 1, no intelligence), SmartBugs-curated (143):
 
@@ -33,7 +33,7 @@ recovers these, so the real static profile is **L1+L6**.
 from the `Failed to generate IR` stderr marker, so a crashed-detector miss is no
 longer silent. Additive observability; detection unchanged. Tested.
 
-## Stage 2 — False-positive filter / issue #69 (commits `decb996a`, `0566e29d`)
+## Stage 2 — False-positive filter / issue #69 (commits `e9c38bcb`, `8d142b74`)
 
 `audit full` and every `ml_orchestrator` consumer reported
 `false_positives_removed = 0`: the effective recall-safe `FalsePositiveFilter`
@@ -58,7 +58,7 @@ vulnerable multiplication bypassed SafeMath.
 | high (before fix) | 89.7% | 26 | ❌ dropped BECToken |
 | high (after fix) | 93.1% | 27 | ✅ |
 
-**Fix `0566e29d`**: a vulnerability-specific "safe pattern" match now *downgrades*
+**Fix `8d142b74`**: a vulnerability-specific "safe pattern" match now *downgrades*
 a real-severity finding to `needs_review` instead of dropping it. All strictness
 levels are now recall-safe (BECToken preserved at every level). This also flags
 that the dossier's earlier *"precision ~7× at high"* was partly bought with recall
