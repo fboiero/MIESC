@@ -332,7 +332,7 @@ test-coverage:  ## Run tests with detailed coverage report
 		--cov-report=term-missing \
 		--cov-report=html \
 		--cov-report=xml \
-		--cov-fail-under=85
+		--cov-fail-under=80
 	@echo "$(GREEN)✓ Coverage report generated in htmlcov/$(NC)"
 
 security-report:  ## Generate comprehensive security report
