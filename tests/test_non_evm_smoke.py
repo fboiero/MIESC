@@ -13,7 +13,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "non_evm"
 
 CASES = [
     (NearAnalyzer, "near_vuln.rs", {"access_control"}),
-    (MoveAnalyzer, "move_vuln.move", {"public_cap_param"}),
+    (MoveAnalyzer, "move_vuln.move", {"capability_leak"}),
     (CardanoAnalyzer, "cardano_vuln.ak", {"access_control"}),
     (CardanoAnalyzer, "cardano_vuln.hs", {"missing_datum_validation"}),
     (AlgorandAnalyzer, "algorand_vuln.teal", {"rekey_attack", "close_to_attack"}),
