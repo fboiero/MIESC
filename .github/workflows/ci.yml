@@ -123,6 +123,9 @@ jobs:
           solc-select use 0.8.20
 
       - name: Run unit tests
+        env:
+          # Run the real Slither e2e tests in tests/test_pipeline_e2e.py (opt-in).
+          MIESC_E2E_REAL_TOOLS: "1"
         run: |
           python -m pytest tests/ \
             --ignore=tests/test_integration.py \

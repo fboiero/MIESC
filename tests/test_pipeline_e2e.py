@@ -10,10 +10,12 @@ import shutil
 
 import pytest
 
-# These tests drive the real Slither pipeline. tests/conftest.py disables tool
-# version probes suite-wide (they hang in offline sandboxes), so the Slither
-# adapter always reports "not installed" and the pipeline returns zero findings.
-# They are therefore opt-in: set MIESC_E2E_REAL_TOOLS=1 with slither installed.
+# These tests drive the real Slither pipeline, so they are opt-in: set
+# MIESC_E2E_REAL_TOOLS=1 with slither installed (CI does, in ci.yml). The
+# real_tools marker lifts tests/conftest.py's offline version-probe stub for
+# them; without it the Slither adapter reports "not installed" and the
+# pipeline returns zero findings.
+pytestmark = pytest.mark.real_tools
 requires_slither = pytest.mark.skipif(
     not (os.environ.get("MIESC_E2E_REAL_TOOLS") and shutil.which("slither")),
     reason="real-tool e2e: set MIESC_E2E_REAL_TOOLS=1 and install slither",
