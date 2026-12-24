@@ -1,0 +1,117 @@
+{
+  "analyzer": "move-analyzer-sui 1.0.0",
+  "positives": [
+    {
+      "id": "integer-mate@4029e47 (pre-exploit, deployed)",
+      "label": "vulnerable",
+      "outcome": "detected",
+      "patterns": [
+        "shift_overflow_guard_mask"
+      ]
+    },
+    {
+      "id": "integer-mate@ffb2292 (first patch)",
+      "label": "vulnerable",
+      "outcome": "detected",
+      "patterns": [
+        "shift_overflow_guard_off_by_one"
+      ]
+    },
+    {
+      "id": "integer-mate@970667a (second patch)",
+      "label": "clean",
+      "outcome": "clean",
+      "patterns": []
+    },
+    {
+      "id": "integer-mate@1fc772f (current)",
+      "label": "clean",
+      "outcome": "clean",
+      "patterns": []
+    }
+  ],
+  "dev": {
+    "repos": 4,
+    "files": 300,
+    "findings": 0
+  },
+  "heldout": {
+    "repos": 4,
+    "files": 602,
+    "findings": 0
+  },
+  "corpora": [
+    {
+      "id": "sui-framework",
+      "split": "dev",
+      "commit": "d5d2969ac166b5053d64c45cdcf3e7389331473e",
+      "files": 120,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "deepbookv3",
+      "split": "dev",
+      "commit": "8ae660eefe24a83176a4dd3d1eb32b5d52942f18",
+      "files": 118,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "walrus-contracts",
+      "split": "dev",
+      "commit": "d5dcc057bedbb7d805b7d41c2bbc68d0c8582008",
+      "files": 43,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "suilend",
+      "split": "dev",
+      "commit": "d5ba83a617bb0778b48b0c3b1e77a87be81258ca",
+      "files": 19,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "scallop-lending",
+      "split": "heldout",
+      "commit": "334e93a1232a1d9417466080ae24491be3f7b27c",
+      "files": 161,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "cetus-clmm-interface",
+      "split": "heldout",
+      "commit": "cdc396e86b6a5a36e3961facf27e33d192a318cb",
+      "files": 39,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "mysten-apps",
+      "split": "heldout",
+      "commit": "7a07937149c0af057be8f6747e60d0f1acd88fde",
+      "files": 30,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    },
+    {
+      "id": "kai-sui-smart-contracts",
+      "split": "heldout",
+      "commit": "1bba034a6152bdb91ed10262a5082721583c24e8",
+      "files": 372,
+      "findings": 0,
+      "by_pattern": {},
+      "list": []
+    }
+  ]
+}

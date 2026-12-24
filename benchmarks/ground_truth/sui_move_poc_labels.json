@@ -1,0 +1,107 @@
+{
+  "dataset": "benchmarks/datasets/sui-move-poc",
+  "tier_note": "smoke: written by MIESC authors to exhibit a class, then scanned. Detection counts only; no recall or precision rate is published from this tier.",
+  "match_rule": "a vulnerable entry is detected when a finding in that file carries 'Pattern: <expected_pattern>'; any finding in a clean entry counts as a false positive",
+  "entries": [
+    {
+      "id": "cetus/vulnerable",
+      "path": "cetus-checked-shlw/sources/math_u256_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "arithmetic_overflow",
+      "expected_pattern": "shift_overflow_guard_mask",
+      "function": "checked_shlw",
+      "incident": {
+        "name": "Cetus CLMM",
+        "chain": "sui",
+        "date": "2025-05-22",
+        "loss_usd_approx": 223000000
+      }
+    },
+    {
+      "id": "cetus/fixed",
+      "path": "cetus-checked-shlw/sources/math_u256_fixed.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "arithmetic_overflow",
+      "function": "checked_shlw"
+    },
+    {
+      "id": "cetus/clmm-math",
+      "path": "cetus-checked-shlw/sources/clmm_math.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "arithmetic_overflow",
+      "function": "get_delta_a"
+    },
+    {
+      "id": "nemo/flash-loan",
+      "path": "nemo-flash-query/sources/market_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "flash_loan_attack",
+      "expected_pattern": "public_flash_loan_without_receipt",
+      "function": "flash_loan",
+      "incident": {
+        "name": "Nemo Protocol",
+        "chain": "sui",
+        "date": "2025-09-07",
+        "loss_usd_approx": 2590000
+      }
+    },
+    {
+      "id": "nemo/mutating-query",
+      "path": "nemo-flash-query/sources/market_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "oracle_manipulation",
+      "expected_pattern": "mutating_query",
+      "function": "get_sy_amount_in_for_exact_py_out",
+      "incident": {
+        "name": "Nemo Protocol",
+        "chain": "sui",
+        "date": "2025-09-07",
+        "loss_usd_approx": 2590000
+      }
+    },
+    {
+      "id": "nemo/fixed",
+      "path": "nemo-flash-query/sources/market_fixed.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "flash_loan_attack"
+    },
+    {
+      "id": "receipt-drop/vulnerable",
+      "path": "flash-receipt-drop/sources/lender_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "hot_potato_abuse",
+      "expected_pattern": "droppable_flash_receipt",
+      "function": "FlashReceipt"
+    },
+    {
+      "id": "receipt-drop/fixed",
+      "path": "flash-receipt-drop/sources/lender_fixed.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "hot_potato_abuse"
+    },
+    {
+      "id": "admin-cap/vulnerable",
+      "path": "admin-cap-leak/sources/treasury_vulnerable.move",
+      "tier": "smoke",
+      "label": "vulnerable",
+      "class": "capability_leak",
+      "expected_pattern": "capability_minted_publicly",
+      "function": "new_admin_cap"
+    },
+    {
+      "id": "admin-cap/fixed",
+      "path": "admin-cap-leak/sources/treasury_fixed.move",
+      "tier": "smoke",
+      "label": "clean",
+      "class": "capability_leak"
+    }
+  ]
+}

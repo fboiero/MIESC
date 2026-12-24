@@ -1,0 +1,6 @@
+[package]
+name = "flash_receipt_drop"
+edition = "2024"
+
+[addresses]
+flash_receipt_drop = "0x0"

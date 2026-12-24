@@ -7,6 +7,48 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Move: left-shift overflow detector (Cetus root cause).** `MoveAnalyzer` now flags shift
+  overflow guards built from an all-ones mask shifted left (High; the integer-mate
+  `checked_shlw` bug behind the May 2025 Cetus exploit) and left shifts with no preceding
+  bound on the operand (Medium). Move does not abort when `<<` overflows.
+- **Move: Sui flash-loan and query detectors (Nemo root causes).** `public_flash_loan_without_receipt`
+  (High: plain-`public` flash/borrow function that returns no hot-potato receipt),
+  `droppable_flash_receipt` (High: receipt/loan struct with `drop`) and `mutating_query`
+  (Medium: query-named function writing through `&mut`).
+- **Sui Move smoke-tier evaluation** `benchmarks/sui_move_poc_eval.py` (counts only, per the
+  benchmark honesty rules) and optional workflow `.github/workflows/sui-move.yml` that runs
+  `sui move test` on every PoC package plus the detector tests.
+- **Sui Move PoC corpus** (`benchmarks/datasets/sui-move-poc/`), seed for SuiMoveBench:
+  `cetus-checked-shlw` package with vulnerable and patched `checked_shlw`, a `get_delta_a`
+  model and Move tests showing the economic effect; smoke-tier labels in
+  `benchmarks/ground_truth/sui_move_poc_labels.json`; tests in
+  `tests/test_move_shift_overflow.py`. Also `nemo-flash-query` (Nemo, Sep 2025) and
+  `flash-receipt-drop` packages, with tests in `tests/test_sui_move_detectors.py`.
+
+- **Real-world Sui evaluation** `benchmarks/sui_move_realworld_eval.py` with pinned commits in
+  `benchmarks/ground_truth/sui_move_realworld.json`: integer-mate (deployed version and first
+  patch detected, later versions clean); 0 findings / 300 files on tuning repos (Sui framework,
+  DeepBook v3, Walrus, Suilend); 1 finding / 602 files on a held-out set scanned once after
+  tuning (frozen in `benchmarks/results/sui-move-realworld/2026-12-14_heldout-frozen.json`).
+- **Move detectors** `shift_overflow_guard_off_by_one` (integer-mate first patch) and
+  `capability_minted_publicly`.
+- **Sui-framework PoCs** (Nemo and receipt-drop rewritten with shared objects, `Coin`,
+  `Balance`, `test_scenario`), new `admin-cap-leak` package, property-based tests and Sui
+  Prover specifications for `checked_shlw`; all run by `sui-move.yml`.
+
+### Changed
+
+- **Move: retired rules that fired only on intended code** in the real-world run:
+  `unchecked_left_shift`, `abort_code`, `public_cap_param`, `mutable_cap_ref` (taking `&Cap`
+  is Sui access control). Flash-loan rule limited to flash-named functions and resolves
+  receipts across the package; receipt rule skips events and witnesses.
+- **Move: fewer false positives.** `+`/`-`/`*` matches are no longer reported as
+  `unchecked_add` (Move aborts on their overflow), and name-only `flash_*` matches are no
+  longer reported as High findings (they fired on correct receipt-based loans); the
+  semantic flash-loan checks replace them.
+
 ### Fixed
 
 - **Hermetic verify gate.** Root causes of the failing verify, in order: (1) the suite hung
