@@ -8,6 +8,7 @@ is on the **roadmap**: experimental adapter code exists but is not production-va
 | Level | Description |
 |-------|-------------|
 | ✅ **Production** | Full 9-layer analysis with 35 analysis modules. Recommended for audits. |
+| 🧪 **Beta** | Adapter registered and routed by `miesc scan`, detection validated by tests on labeled fixtures, but not benchmarked on real-world programs. Findings are low/medium confidence; review manually. |
 | 🧪 **Experimental** | A real external analyzer is integrated (not just patterns), but recall/precision are not yet benchmark-validated. Useful for review; not a production guarantee. |
 | 🛣️ **Roadmap** | Experimental adapter code (pattern-based). Planned, NOT production-validated — not for security decisions yet. |
 
@@ -156,10 +157,12 @@ Rust toolchain). Scarb is only needed for Scarb *projects* and any 2.x works
 
 ---
 
-## Solana (Experimental)
+## Solana (Beta)
 
-**Status:** 🧪 Experimental — Radar (external, AST-based) + built-in pattern analyzer,
-routed by `miesc scan`. Not benchmark-validated on real programs yet.
+**Status:** 🧪 Beta — Radar (external, AST-based) + built-in pattern analyzer,
+routed by `miesc scan`. Detection is validated on the
+sealevel-attacks fixture corpus (7/7 seeded classes, 0 findings on the clean set), but
+not yet benchmarked on real programs. Findings carry `metadata.maturity = "beta"`.
 
 ### Languages
 - Rust with the Anchor framework
