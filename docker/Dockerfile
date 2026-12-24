@@ -29,7 +29,7 @@
 # crates.io versions are yanked (so `cargo install aderyn` also fails), and it is
 # absent from npm and Homebrew. The Aderyn adapter stays in MIESC and degrades
 # gracefully (reports NOT_INSTALLED) when the binary is absent.
-FROM python:3.12-slim-bookworm@sha256:d50fb7611f86d04a3b0471b46d7557818d88983fc3136726336b2a4c657aa30b AS foundry-builder
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS foundry-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates git \
     && rm -rf /var/lib/apt/lists/*
@@ -49,7 +49,7 @@ RUN foundryup
 # ============================================================
 # Stage 2: Runtime - Create lean production image
 # ============================================================
-FROM python:3.12-slim-bookworm@sha256:d50fb7611f86d04a3b0471b46d7557818d88983fc3136726336b2a4c657aa30b
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
 LABEL maintainer="Fernando Boiero <fboiero@frvm.utn.edu.ar>"
 ARG MIESC_VERSION=6.0.0

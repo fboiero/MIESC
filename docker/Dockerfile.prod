@@ -1,9 +1,9 @@
 # MIESC Production Dockerfile for AWS ECS/Fargate
 # Multi-stage build for optimized image size
 # Security: Use specific OS version for reproducibility
-# For maximum security, pin by digest: python:3.12-slim-bookworm@sha256:<digest>
+# Base image pinned by digest (MED-005); Dependabot docker ecosystem keeps it current.
 
-FROM python:3.12-slim-bookworm as builder
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -22,7 +22,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir django djangorestframework django-cors-headers pydantic[email]
 
 # Production stage
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
 # Install runtime dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
