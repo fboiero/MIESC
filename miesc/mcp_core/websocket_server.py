@@ -9,8 +9,9 @@ it is **not** the Model Context Protocol and is **not** usable by MCP clients su
 as Claude Desktop. The MCP stdio server is ``miesc.mcp_server`` (console script
 ``miesc-mcp``).
 
-Note: the audit driven here streams representative progress events and currently
-runs a simplified detector pass per layer (see ``_run_audit``). It is a
+Note: the audit driven here is SIMULATED. Per-layer progress is paced with
+artificial delays and every layer runs the same simplified detector pass (see
+``_run_audit``); the external layer tools are not executed. It is a
 demonstration/streaming surface, not the full 9-layer pipeline that
 ``miesc audit`` executes.
 
@@ -357,7 +358,7 @@ class MIESCWebSocketServer:
                     ),
                 )
 
-                # Simulate tool execution (in real implementation, run actual tools)
+                # SIMULATED: external layer tools are not executed here
                 await asyncio.sleep(0.5)  # Simulate work
 
                 # Run analysis for this layer
