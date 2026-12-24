@@ -173,8 +173,9 @@ number recomputed from `benchmarks/results/paper1_claims_matrix.json` by `make r
 
 Read it as a trade: the free, fully local setup finds six in ten high-severity issues at $0;
 paying for a frontier API buys higher single-run recall, not better precision or F1 — in this
-comparison the best precision and F1 come from an open-weight model (DeepSeek-R1, see below),
-not from frontier scale. On SmartBugs-curated (the academic corpus, LLM-free) the static
+comparison the best precision and F1 come from a different open-weight model (DeepSeek-R1,
+88.5 % precision, see below), not from frontier scale and not from the local qwen setup, whose
+30.1 % precision is below GPT-5 (42.7 %) and Claude Sonnet 4.6 (34.0 %). On SmartBugs-curated (the academic corpus, LLM-free) the static
 profile alone reaches 143/143 contracts at 22.4 % precision, see the table above.
 
 **Cost efficiency (EVMBench, 40 audits)**: detection does not require frontier prices. An open-weight model (DeepSeek-R1, MIT weights) reaches the best precision (88.5%) and F1 (78.7%) in the comparison at an estimated ~$0.08/audit — 15–69× cheaper than frontier APIs — while a fully-local 32B model reaches 59.2% recall at $0. Paying frontier prices buys higher single-run recall, not better precision/F1. See Paper 1 for the run-count-matched detail.
