@@ -145,7 +145,7 @@ de integración end-to-end (smoke run), no como una afirmación a nivel de corpu
 | Flash Loan | 2 | 2 | **100%** | bZx $8.1M, Compound $80M |
 | General | 11 | 9 | **81.8%** | IC Wilson 95%: [52%, 95%] |
 
-> **81.8% recall en exploits reales** — MIESC habría marcado 9 de 11 exploits multimillonarios antes del deploy. [Reproducibilidad del Paper 1](./paper/PAPER1_REPRODUCIBILITY.md) | [Evaluación de exploits](./benchmarks/evaluate_exploits.py)
+> **81.8% recall en exploits reales** — sobre reproducciones de ataque de DeFiHackLabs de 11 exploits multimillonarios, MIESC marcó la clase de vulnerabilidad registrada en 9 (caso de estudio preliminar sobre código de ataque, no sobre los contratos víctima previos al despliegue; no es una afirmación de haberlos detectado antes del despliegue). `evaluate_exploits.py` solo recalcula las métricas a partir de resultados almacenados; no vuelve a ejecutar el análisis. Ver la advertencia en [Validación Académica](#validación-académica). [Reproducibilidad del Paper 1](./paper/PAPER1_REPRODUCIBILITY.md) | [Evaluación de exploits](./benchmarks/evaluate_exploits.py)
 
 **Por qué importa más el recall que la precisión en triaje pre-auditoría**: Alto recall significa menos vulnerabilidades perdidas. Los falsos positivos se filtran en la etapa de triaje — las vulnerabilidades perdidas se convierten en exploits en producción.
 
