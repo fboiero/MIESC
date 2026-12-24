@@ -62,6 +62,8 @@ eth-utils==6.0.0
     #   rlp
     #   slither-analyzer
     #   web3
+filelock==4.7.0
+    # via miesc (pyproject.toml)
 frozenlist==1.8.0
     # via
     #   aiohttp
@@ -76,6 +78,8 @@ idna==3.22
     #   requests
     #   yarl
 jinja2==3.1.6
+    # via miesc (pyproject.toml)
+json-repair==0.64.10
     # via miesc (pyproject.toml)
 markdown-it-py==4.4.0
     # via rich
