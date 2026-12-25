@@ -21,10 +21,7 @@ ALLOWLIST = {
 def _walk_failures():
     walk_errors = []
     names = [
-        m.name
-        for m in pkgutil.walk_packages(
-            miesc.__path__, "miesc.", onerror=walk_errors.append
-        )
+        m.name for m in pkgutil.walk_packages(miesc.__path__, "miesc.", onerror=walk_errors.append)
     ]
     return names, walk_errors
 
