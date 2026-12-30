@@ -129,7 +129,6 @@ CAIRO_PATTERNS: Dict[CairoVulnType, Dict[str, Any]] = {
     CairoVulnType.L1_L2_MESSAGE: {
         "patterns": [
             r"#\[l1_handler\]",
-            r"send_message_to_l1",
         ],
         "severity": "High",
         "title": "L1<->L2 message without validation",
@@ -198,7 +197,7 @@ CAIRO_PATTERNS: Dict[CairoVulnType, Dict[str, Any]] = {
     },
     CairoVulnType.PROXY_UPGRADE: {
         "patterns": [
-            r"replace_class_syscall",
+            r"replace_class_syscall\s*\(",
         ],
         "severity": "High",
         "title": "Contract class replacement without access control",
@@ -307,6 +306,173 @@ CAIRO_PATTERNS: Dict[CairoVulnType, Dict[str, Any]] = {
 
 
 # =============================================================================
+# Guard-aware refinement
+#
+# The regexes above only locate a construct (an #[l1_handler], an addition, ...).
+# These helpers look at the enclosing function to discard a match when the guard
+# the finding asks for is visibly there. They are lexical, not a parser, so they
+# are written to discard only on positive evidence: anything unclear is reported.
+# =============================================================================
+
+_FN_RE = re.compile(r"\bfn\s+(\w+)\s*(?:<[^{;(]*>)?\s*\(")
+_INT_TYPE = r"(?:u8|u16|u32|u64|u128|u256|usize|i8|i16|i32|i64|i128)"
+_CALLER = r"get_caller_address\s*\(\s*\)"
+_ACCESS_HELPER_RE = re.compile(
+    r"\b(assert_only_\w+|assert_owner|assert_admin|only_owner|only_admin|only_role|only_governance)"
+    r"\s*\("
+)
+
+
+@dataclass
+class _Function:
+    name: str
+    start: int
+    params: str
+    body_start: int
+    end: int
+    body: str
+
+
+def _blank_comments_and_strings(code: str) -> str:
+    """Blank out comments and string contents, keeping every offset unchanged."""
+    return re.sub(
+        r"//[^\n]*|'[^'\n]*'|\"(?:\\.|[^\"\\])*\"",
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)),
+        code,
+    )
+
+
+def _matching(code: str, start: int, opening: str, closing: str) -> int:
+    """Offset of the bracket closing the one at ``start`` (end of code if none)."""
+    depth = 0
+    for i in range(start, len(code)):
+        if code[i] == opening:
+            depth += 1
+        elif code[i] == closing:
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(code)
+
+
+def _functions(code: str) -> List[_Function]:
+    out: List[_Function] = []
+    for m in _FN_RE.finditer(code):
+        close = _matching(code, m.end() - 1, "(", ")")
+        brace = code.find("{", close)
+        semi = code.find(";", close)
+        if brace < 0 or (0 <= semi < brace):
+            continue  # trait declaration, no body
+        end = _matching(code, brace, "{", "}")
+        out.append(
+            _Function(
+                m.group(1), m.start(), code[m.end() : close], brace, end, code[brace + 1 : end]
+            )
+        )
+    return out
+
+
+def _enclosing(functions: List[_Function], offset: int) -> Optional[_Function]:
+    return next((f for f in functions if f.body_start <= offset <= f.end), None)
+
+
+def _asserted_expressions(body: str) -> List[str]:
+    """Conditions whose failure reverts: assert(..), assert!(..) and if .. { panic }."""
+    out = []
+    for m in re.finditer(r"\bassert(?:_eq|_ne)?!?\s*\(", body):
+        out.append(body[m.end() : _matching(body, m.end() - 1, "(", ")")])
+    for m in re.finditer(r"\bif\b([^{]*)\{", body):
+        block = body[m.end() : _matching(body, m.end() - 1, "{", "}")]
+        if re.search(r"\bpanic", block):
+            out.append(m.group(1))
+    return out
+
+
+def _compares(expr: str, operand: str) -> bool:
+    """True when ``operand`` takes part in an (in)equality inside ``expr``."""
+    return bool(
+        re.search(rf"{operand}[^&|]*?(?:==|!=)", expr)
+        or re.search(rf"(?:==|!=)[^&|]*?{operand}", expr)
+    )
+
+
+def _checks_caller(body: str, functions: List[_Function], follow: bool = True) -> bool:
+    """True when ``body`` reverts for unauthorized callers.
+
+    Accepts a direct comparison of the caller, a local helper that does one, or
+    a conventional helper (``assert_only_owner``) that is not defined in this file.
+    """
+    operands = [_CALLER] + [
+        rf"\b{m.group(1)}\b"
+        for m in re.finditer(rf"let\s+(\w+)\s*(?::[^=;]*)?=\s*{_CALLER}\s*;", body)
+    ]
+    if any(_compares(e, op) for e in _asserted_expressions(body) for op in operands):
+        return True
+    if not follow:
+        return False
+    local = {f.name: f for f in functions}
+    for name, fn in local.items():
+        if re.search(rf"\b{name}\s*\(", body) and _checks_caller(fn.body, functions, False):
+            return True
+    return any(m.group(1) not in local for m in _ACCESS_HELPER_RE.finditer(body))
+
+
+def _l1_handler_is_guarded(code: str, offset: int, functions: List[_Function]) -> bool:
+    fn = next((f for f in functions if f.start > offset), None)
+    if fn is None:
+        return False
+    # The sender is the first parameter after self, whatever it is called.
+    params = [p.strip() for p in fn.params.split(",") if p.strip()]
+    if len(params) < 2:
+        return False
+    sender = params[1].split(":")[0].replace("mut ", "").strip()
+    if not re.fullmatch(r"\w+", sender):
+        return False
+    return any(_compares(e, rf"\b{sender}\b") for e in _asserted_expressions(fn.body))
+
+
+def _is_integer_arithmetic(code: str, match: "re.Match[str]", functions: List[_Function]) -> bool:
+    """True when an operand is visibly a bounded integer (Cairo reverts on overflow).
+
+    Both operands of an operator share a type, so one is enough. Unknown types
+    return False and stay reported.
+    """
+    fn = _enclosing(functions, match.start())
+    if fn is None:
+        return False
+    op = re.search(r"(\w+)\s*[*+]\s*(\w+)$", match.group(0))
+    if op is None:
+        return False
+    before = fn.params + "\n" + code[fn.body_start : match.start()]
+    for operand in op.groups():
+        if re.fullmatch(rf"\d\w*_{_INT_TYPE}", operand):
+            return True
+        types = re.findall(rf"\b{operand}\s*:\s*@?(\w+)", before)
+        if types and re.fullmatch(_INT_TYPE, types[-1]):
+            return True
+    return False
+
+
+def _is_benign(
+    vuln_type: CairoVulnType, code: str, match: "re.Match[str]", functions: List[_Function]
+) -> bool:
+    """True when the guard this finding asks for is visibly present."""
+    if vuln_type == CairoVulnType.L1_L2_MESSAGE:
+        return _l1_handler_is_guarded(code, match.start(), functions)
+    if vuln_type == CairoVulnType.FELT_OVERFLOW:
+        return _is_integer_arithmetic(code, match, functions)
+    fn = _enclosing(functions, match.start())
+    if fn is None:
+        return False
+    if vuln_type == CairoVulnType.PROXY_UPGRADE:
+        # The check only protects the upgrade when it comes first.
+        return _checks_caller(code[fn.body_start + 1 : match.start()], functions)
+    if vuln_type == CairoVulnType.CALLER_SPOOFING:
+        return _checks_caller(fn.body, functions, follow=False)
+    return False
+
+
+# =============================================================================
 # Analyzer
 # =============================================================================
 
@@ -365,6 +531,8 @@ class CairoAnalyzer:
         implementation silently missed those matches.
         """
         findings: List[CairoFinding] = []
+        code = _blank_comments_and_strings(code)
+        functions = _functions(code)
         lines = code.split("\n")
         # Precompute cumulative line offsets so we can map match.start() -> line number.
         line_starts = [0]
@@ -393,7 +561,15 @@ class CairoAnalyzer:
                     break  # One finding per vuln type per scan
                 try:
                     # re.DOTALL lets `.` span newlines; `\s` already does.
-                    m = re.search(pattern, code, re.DOTALL)
+                    # First match that is not visibly guarded.
+                    m = next(
+                        (
+                            c
+                            for c in re.finditer(pattern, code, re.DOTALL)
+                            if not _is_benign(vuln_type, code, c, functions)
+                        ),
+                        None,
+                    )
                 except re.error:
                     # Defensive: a malformed pattern should not break the whole scan
                     continue

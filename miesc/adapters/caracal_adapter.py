@@ -43,6 +43,23 @@ logger = logging.getLogger(__name__)
 
 _VERSION = "1.0.0"
 
+# Pinned fork (docs/plans/2026-11-10_CAIRO_CARACAL_POC_ADR.md). Keep in lockstep with
+# scripts/bootstrap_researcher_tools.sh, docker/Dockerfile.full and cairo.yml.
+CARACAL_FORK_URL = "https://github.com/adrienlacombe/caracal"
+CARACAL_FORK_REV = "db75d06bbf3f1872755ed615b095039e7db457ea"
+CARACAL_INSTALL_CMD = [
+    "cargo",
+    "install",
+    "--git",
+    CARACAL_FORK_URL,
+    "--rev",
+    CARACAL_FORK_REV,
+    "--locked",
+    "--profile",
+    "release",
+    "--force",
+]
+
 
 class CaracalAdapter(ToolAdapter):
     """Caracal adapter for Cairo / Starknet static analysis.
@@ -235,10 +252,7 @@ class CaracalAdapter(ToolAdapter):
             homepage="https://github.com/crytic/caracal",
             repository="https://github.com/adrienlacombe/caracal",
             documentation="https://github.com/crytic/caracal#readme",
-            installation_cmd=(
-                "cargo install --git https://github.com/adrienlacombe/caracal "
-                "--profile release --force  # requires rustc >= 1.94 (Cairo 2.20)"
-            ),
+            installation_cmd="miesc tools install caracal  # requires rustc >= 1.94",
             capabilities=[
                 ToolCapability(
                     name="static_analysis",

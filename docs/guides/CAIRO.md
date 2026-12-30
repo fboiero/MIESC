@@ -12,8 +12,10 @@ Caracal is pinned to a fork that upgrades its compiler front-end to **Cairo
 2.20**, so it analyzes current Cairo. Building it compiles the Cairo compiler
 from source and needs **rustc ≥ 1.94**.
 
+`pip install` does not include it, so run this once (several minutes):
+
 ```bash
-cargo install --git https://github.com/adrienlacombe/caracal --profile release --force
+miesc tools install caracal
 ```
 
 Or let the bootstrap script do it (it skips gracefully if Rust is missing/old):
@@ -65,8 +67,14 @@ do **not** need to match Scarb to Cairo 2.20. Scarb is only required for Scarb
   unprotected upgrade, L1↔L2 messaging, `felt252` arithmetic, unchecked transfer /
   return, array misuse, …).
 - The built-in **pattern analyzer** (`cairo`) runs alongside as a low-confidence
-  correlation pair. When both tools flag the same class in the same file, the
-  finding is marked `cross_tool_corroborated` and its confidence is raised.
+  correlation pair. When both tools report the same issue in the same file, the
+  pattern finding is merged into Caracal's: it is marked `cross_tool_corroborated`,
+  its confidence is raised, the higher severity is kept and the pattern location
+  stays under `merged_findings`.
+- Patterns skip constructs whose guard is visible (sender asserted in an
+  `#[l1_handler]`, caller checked before `replace_class_syscall`, bounded-integer
+  arithmetic). This is lexical: unclear cases are reported, so expect false
+  positives. Caracal's own findings are never filtered by these checks.
 - Findings normalize to the MIESC schema (type, severity, confidence, CWE, OWASP,
   recommendation) and export to JSON and **SARIF 2.1.0**:
 
@@ -82,6 +90,8 @@ If Caracal cannot compile or run a target, MIESC reports the result as an
 contract returns 0 findings; a broken or unsupported input returns an error. When
 Caracal is unavailable, the scan says so and falls back to the pattern analyzer
 only, with a clear warning that a `0 findings` result is not a clean verdict.
+The warning is printed even with `--quiet`, the JSON report carries an
+`incomplete` field, and `--ci` exits with code 2.
 
 ## Known limitations
 
