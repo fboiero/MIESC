@@ -7,7 +7,27 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Cairo: findings reported by both tools are now merged.** A pattern finding that describes the
+  same issue as a Caracal one is folded into it (`merged_findings` keeps its type and location),
+  the confidence is raised and the higher severity is kept. Agreement is decided per issue, no
+  longer per canonical category, which paired unrelated findings.
+- **Cairo: `miesc scan --ci` exits 2 when Caracal did not analyze every target** (missing, failed
+  to compile, timeout). It used to exit 0. Reports carry an `incomplete` field in that case.
+
+### Fixed
+
+- **Cairo patterns look for the guard they ask for.** No finding for an `#[l1_handler]` that
+  asserts its sender, a `replace_class_syscall` behind a caller check, or arithmetic on bounded
+  integers (Cairo reverts on overflow). Comments and strings are ignored. Unclear cases are still
+  reported.
+- **Cairo: the incomplete-analysis warning is printed with `--quiet`** and when only some files of
+  a directory fail; "No issues found!" is no longer shown in those cases.
+
 ### Added
+
+- **`miesc tools install caracal`** builds the pinned Caracal fork (needs rustc >= 1.94).
 
 - **Move: left-shift overflow detector (Cetus root cause).** `MoveAnalyzer` now flags shift
   overflow guards built from an all-ones mask shifted left (High; the integer-mate

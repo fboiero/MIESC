@@ -290,6 +290,7 @@ def scan(
     Exit codes:
         0 - Success (no critical/high issues, or CI mode disabled)
         1 - Critical or high severity issues found (CI mode only)
+        2 - Cairo only: Caracal did not analyze every target (CI mode only)
     """
     # Budget for LLM-backed adapters; set (or cleared) per invocation so a
     # long-lived process never inherits it from a previous call.
@@ -1184,55 +1185,105 @@ def _is_cairo_target(path: Path) -> bool:
     return False
 
 
+# Which pattern-adapter classes describe the same issue as which Caracal detectors.
+# The canonical category is too coarse for this: ACCESS_CONTROL, for instance, holds
+# both "caller used without validation" and "constructor accepts a zero owner".
+_CAIRO_SAME_ISSUE: dict[str, frozenset[str]] = {
+    "felt_overflow": frozenset({"felt252-unsafe-arithmetic"}),
+    "l1_l2_message": frozenset({"unchecked-l1-handler-from"}),
+    "unchecked_l1_call": frozenset({"unchecked-l1-message", "controlled-l1-message"}),
+    "proxy_upgrade": frozenset({"unprotected-replace-class", "controlled-replace-class"}),
+    "reentrancy": frozenset({"reentrancy", "read-only-reentrancy"}),
+}
+
+
+def _finding_basename(finding: dict[str, Any]) -> str:
+    """File name of a finding. Caracal emits relative paths and the pattern
+    adapter full ones, so only the basename matches between the two."""
+    loc = finding.get("location")
+    raw = loc.get("file") if isinstance(loc, dict) else None
+    raw = raw or finding.get("file") or ""
+    return Path(str(raw)).name if raw else ""
+
+
 def _cairo_corroborate(all_results: list[dict[str, Any]]) -> int:
-    """Raise confidence on Cairo findings corroborated by BOTH tools.
+    """Raise confidence on Cairo findings reported by BOTH tools.
 
-    Keys on (file, canonical category) rather than exact location: Caracal and
-    the pattern adapter classify a shared class to the same canonical category
-    but seldom to the same line, so file+category is the reliable agreement
-    signal for Cairo. For each such finding, records ``cross_tool_corroborated``
-    (the agreeing tools) and bumps ``confidence`` by +0.15 (capped at 0.99).
-    Returns how many findings were boosted. Operates only on the Cairo scan's
-    own results, so EVM findings are never touched.
+    Two findings agree when they are in the same file and describe the same issue
+    (``_CAIRO_SAME_ISSUE``); lines seldom coincide. Each one records
+    ``cross_tool_corroborated`` and gains +0.15 confidence (capped at 0.99).
+    Returns how many were boosted. EVM findings are never touched.
     """
-    from miesc.core.finding_taxonomy import normalize_finding_type
+    findings = [f for r in all_results for f in r.get("findings", [])]
+    boosted: dict[int, dict[str, Any]] = {}
+    for pattern, matches in _cairo_pairs(findings):
+        for finding in [pattern, *matches]:
+            boosted[id(finding)] = finding
+    # Pairs in the same function were already folded by the intelligence engine.
+    for finding in findings:
+        if {"cairo", "caracal"} <= set(finding.get("confirming_tools") or []):
+            boosted[id(finding)] = finding
+    for finding in boosted.values():
+        finding["cross_tool_corroborated"] = ["cairo", "caracal"]
+        conf = finding.get("confidence")
+        if isinstance(conf, (int, float)):
+            finding["confidence"] = round(min(0.99, float(conf) + 0.15), 4)
+    return len(boosted)
 
-    def _file_of(finding: dict[str, Any]) -> str:
-        # Key on the basename: Caracal emits a relative filename
-        # ("Contract.cairo") while the pattern adapter carries the full path, so
-        # only the basename reliably matches between the two tools.
+
+def _cairo_pairs(
+    findings: list[dict[str, Any]],
+) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+    """Each pattern finding with the Caracal findings that report the same issue."""
+    pairs = []
+    for pattern in findings:
+        same = _CAIRO_SAME_ISSUE.get(str(pattern.get("type")))
+        name = _finding_basename(pattern)
+        if pattern.get("tool") != "cairo" or not same or not name:
+            continue
+        matches = [
+            f
+            for f in findings
+            if f.get("tool") == "caracal" and f.get("type") in same and _finding_basename(f) == name
+        ]
+        if matches:
+            pairs.append((pattern, matches))
+    return pairs
+
+
+def _cairo_merge(all_results: list[dict[str, Any]]) -> int:
+    """Fold each corroborated pattern finding into its Caracal counterpart.
+
+    The Caracal finding (semantic) is kept and the pattern one is recorded under
+    ``merged_findings``, so no location is lost. The higher severity of the two
+    wins: merging must never turn a failing CI gate into a passing one.
+    Returns how many findings were folded.
+    """
+    order = ["info", "low", "medium", "high", "critical"]
+
+    def rank(finding: dict[str, Any]) -> int:
+        sev = str(finding.get("severity", "")).lower()
+        return order.index(sev) if sev in order else 0
+
+    def line(finding: dict[str, Any]) -> int:
         loc = finding.get("location")
-        raw = ""
-        if isinstance(loc, dict) and loc.get("file"):
-            raw = str(loc["file"])
-        else:
-            raw = str(finding.get("file", ""))
-        return Path(raw).name if raw else ""
+        return int(loc.get("line") or 0) if isinstance(loc, dict) else 0
 
-    tools_by_key: dict[tuple[str, str], set[str]] = {}
+    folded: set[int] = set()
+    for pattern, matches in _cairo_pairs([f for r in all_results for f in r.get("findings", [])]):
+        keep = min(matches, key=lambda f: abs(line(f) - line(pattern)))
+        keep.setdefault("merged_findings", []).append(
+            {k: pattern.get(k) for k in ("tool", "type", "severity", "location", "message")}
+        )
+        keep["confirming_tools"] = ["cairo", "caracal"]
+        keep["tool_count"] = 2
+        if rank(pattern) > rank(keep):
+            keep["severity"] = pattern["severity"]
+        folded.add(id(pattern))
     for result in all_results:
-        for finding in result.get("findings", []):
-            canon = normalize_finding_type(finding)
-            if canon is None:
-                continue
-            key = (_file_of(finding), canon.value)
-            tools_by_key.setdefault(key, set()).add(str(finding.get("tool", "?")))
-
-    boosted = 0
-    for result in all_results:
-        for finding in result.get("findings", []):
-            canon = normalize_finding_type(finding)
-            if canon is None:
-                continue
-            key = (_file_of(finding), canon.value)
-            tools = tools_by_key.get(key, set())
-            if {"caracal", "cairo"} <= tools:
-                finding["cross_tool_corroborated"] = sorted(tools)
-                conf = finding.get("confidence")
-                if isinstance(conf, (int, float)):
-                    finding["confidence"] = round(min(0.99, float(conf) + 0.15), 4)
-                boosted += 1
-    return boosted
+        if result.get("findings"):
+            result["findings"] = [f for f in result["findings"] if id(f) not in folded]
+    return len(folded)
 
 
 def _run_cairo_scan(
@@ -1293,20 +1344,26 @@ def _run_cairo_scan(
     # the pattern adapter always "succeeds". If Caracal errored or was skipped
     # (not installed, compile failure, panic), say so loudly — a "0 findings"
     # result from the pattern adapter alone must NOT be read as "clean".
-    caracal_records = [r for r in all_results if r.get("tool") == "caracal"]
-    caracal_ok = any(r.get("status") == "success" for r in caracal_records)
-    if not caracal_ok and not quiet:
-        reasons = (
-            "; ".join(
-                f"{r.get('status')}: {r.get('error') or r.get('reason') or '?'}"
-                for r in caracal_records
-            )
-            or "caracal produced no result"
+    # Printed even with --quiet, and passed on so the summary and --ci honor it.
+    caracal_failed = [
+        r for r in all_results if r.get("tool") == "caracal" and r.get("status") != "success"
+    ]
+    incomplete = None
+    if caracal_failed:
+        reasons = "; ".join(
+            f"{Path(str(r.get('contract'))).name}: {r.get('error') or r.get('reason') or '?'}"
+            for r in caracal_failed[:5]
+        )
+        if len(caracal_failed) > 5:
+            reasons += f"; and {len(caracal_failed) - 5} more"
+        incomplete = (
+            f"Caracal (primary Cairo analyzer) did not analyze {len(caracal_failed)} of "
+            f"{len(targets)} target(s) ({reasons})"
         )
         warning(
-            f"Caracal (primary Cairo analyzer) did not run successfully ({reasons}). "
-            "Findings below are from the pattern adapter only — a '0 findings' result "
-            "does NOT mean the contract is clean. Run 'miesc doctor' or set CARACAL_BIN."
+            f"{incomplete}. Those targets were checked by the pattern adapter only, so "
+            "'0 findings' does NOT mean they are clean. If Caracal is missing, run "
+            "'miesc tools install caracal' or set CARACAL_BIN."
         )
 
     # Tag each finding with its source file.
@@ -1367,6 +1424,7 @@ def _run_cairo_scan(
         notify_url=notify_url,
         slack_url=slack_url,
         notify_min_severity=notify_min_severity,
+        incomplete=incomplete,
     )
 
 
@@ -1836,8 +1894,12 @@ def _display_and_save(
     slack_url: str | None = None,
     notify_min_severity: str = "low",
     llm_used: bool | None = False,
+    incomplete: str | None = None,
 ) -> None:
     """Display the scan summary table, optionally save JSON, and handle CI exit.
+
+    ``incomplete`` says why the primary analyzer did not cover every target. When
+    set, 0 findings is not shown as a clean result and ``ci`` exits 2.
 
     ``llm_used`` feeds the ``provenance.llm_free`` flag of the saved JSON: True
     when the caller invoked an LLM outside the tool adapters (``--llm-enhance``,
@@ -1892,6 +1954,9 @@ def _display_and_save(
                 f"Cairo correlation: {boosted} finding(s) corroborated by both "
                 "Caracal and the pattern adapter (confidence raised)"
             )
+        merged = _cairo_merge(all_results)
+        if not quiet and merged:
+            info(f"Cairo correlation: merged {merged} pattern finding(s) into Caracal's")
     except Exception as e:  # noqa: BLE001
         if not quiet:
             info(f"Cairo corroboration skipped: {e}")
@@ -1970,6 +2035,8 @@ def _display_and_save(
             )
         elif total > 0:
             console.print(f"\n[yellow]Found {total} issues to review[/yellow]")
+        elif incomplete:
+            console.print("\n[yellow]0 findings, but the analysis is incomplete.[/yellow]")
         elif tools_errored:
             console.print(
                 f"\n[dim]0 findings — but {len(tools_errored)}/{len(all_results)} "
@@ -2068,6 +2135,7 @@ def _display_and_save(
             "tools": tools_used,
             "tools_failed": tools_failed,
             "tools_skipped": tools_skipped,
+            **({"incomplete": incomplete} if incomplete else {}),
             "findings": all_findings,
             "results": all_results,
             "provenance": build_provenance(
@@ -2134,3 +2202,6 @@ def _display_and_save(
     if ci and gate_critical_high > 0:
         error(f"CI check failed: {gate_critical_high} critical/high issues")
         sys.exit(1)
+    if ci and incomplete:
+        error("CI check failed: the analysis is incomplete (see the warning above)")
+        sys.exit(2)
