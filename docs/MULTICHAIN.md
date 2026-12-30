@@ -406,7 +406,7 @@ Non-EVM analyzers are useful for:
 
 | Phase | Chains | Target |
 |-------|--------|--------|
-| Current (v6.8.0) | EVM | Production (9 layers, 35 modules) |
+| Current (v6.9.0) | EVM | Production (9 layers, 35 modules) |
 | Next | Solana, NEAR | Experimental adapters → validated analysis |
 | Later | Move, Stellar | Formal-verification research |
 | Future | All chains | Production-grade multi-chain |

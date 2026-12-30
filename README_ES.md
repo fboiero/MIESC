@@ -220,7 +220,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: fboiero/MIESC@v6.8.0
+      - uses: fboiero/MIESC@v6.9.0
         with:
           path: contracts/
           mode: scan
@@ -492,7 +492,7 @@ miesc detectors list                         # Listar todos los detectores dispo
 # Pre-commit hook (.pre-commit-config.yaml)
 repos:
   - repo: https://github.com/fboiero/MIESC
-    rev: v6.8.0
+    rev: v6.9.0
     hooks:
       - id: miesc-quick
         args: ['--ci']
