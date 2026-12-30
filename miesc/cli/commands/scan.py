@@ -1351,7 +1351,7 @@ def _run_cairo_scan(
     incomplete = None
     if caracal_failed:
         reasons = "; ".join(
-            f"{Path(str(r.get('contract'))).name}: {r.get('error') or r.get('reason') or '?'}"
+            f"{Path(str(r.get('contract'))).resolve().name}: {r.get('error') or r.get('reason') or '?'}"
             for r in caracal_failed[:5]
         )
         if len(caracal_failed) > 5:

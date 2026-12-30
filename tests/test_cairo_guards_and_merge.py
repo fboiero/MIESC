@@ -203,6 +203,21 @@ def test_incomplete_scan_is_never_clean(tmp_path: Path, fake_tools: None) -> Non
     assert _scan(str(target), "-q", "--ci").exit_code == 2
 
 
+def test_warning_names_the_project_when_scanning_the_current_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = tmp_path / "my_project"
+    project.mkdir()
+    (project / "Scarb.toml").write_text("[package]\n")
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(
+        scan_module,
+        "run_tool",
+        lambda tool, *_: {"tool": tool, "status": "error", "error": "exit code 2", "findings": []},
+    )
+    assert "my_project" in _scan(".").output
+
+
 def test_partial_failure_in_directory_is_reported(tmp_path: Path, fake_tools: None) -> None:
     (tmp_path / "ok.cairo").write_text("x")
     (tmp_path / "bad.cairo").write_text("x")

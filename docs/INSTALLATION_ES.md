@@ -1,4 +1,4 @@
-# MIESC 6.8.0 - Guía de Instalación Completa
+# MIESC 6.9.0 - Guía de Instalación Completa
 
 **[English Version](INSTALLATION.md)**
 
@@ -322,7 +322,7 @@ miesc doctor
 Salida esperada:
 
 ```
-MIESC v6.8.0 - Installation Verification
+MIESC v6.9.0 - Installation Verification
 ============================================================
 
 1. Python Environment
@@ -458,4 +458,4 @@ Después de la instalación:
 
 ---
 
-**Versión**: 6.8.0 | **Última Actualización**: Octubre 2026
+**Versión**: 6.9.0 | **Última Actualización**: Diciembre 2026

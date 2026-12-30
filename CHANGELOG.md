@@ -7,6 +7,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [6.9.0] - 2026-12-30 — Cairo, Sui Move, Solana and PolkaVM scanning (experimental)
+
 ### Changed
 
 - **Cairo: findings reported by both tools are now merged.** A pattern finding that describes the

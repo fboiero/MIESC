@@ -56,7 +56,7 @@ if _version_error:  # pragma: no cover - exercised via subprocess test
     raise RuntimeError(_version_error)
 # -----------------------------------------------------------------------------
 
-__version__ = "6.8.0"
+__version__ = "6.9.0"
 __author__ = "Fernando Boiero"
 __email__ = "fboiero@frvm.utn.edu.ar"
 
