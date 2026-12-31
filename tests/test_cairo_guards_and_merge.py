@@ -15,6 +15,7 @@ import pytest
 from click.testing import CliRunner
 
 from miesc.adapters.cairo_adapter import CairoAnalyzer
+from miesc.adapters.caracal_adapter import CaracalAdapter
 from miesc.cli.commands.scan import _cairo_corroborate, _cairo_merge
 
 # The package re-exports the click commands under the module names.
@@ -238,3 +239,19 @@ def test_install_requires_rust(monkeypatch: pytest.MonkeyPatch) -> None:
     result = CliRunner().invoke(tools_module.tools, ["install", "caracal"])
     assert result.exit_code == 1
     assert "Rust" in result.output
+
+
+def _raw(detector: str) -> dict:
+    return {"detector": detector, "impact": "High", "confidence": "Medium", "message": "m"}
+
+
+def test_controlled_upgrade_explains_itself_but_stays_high() -> None:
+    adapter = CaracalAdapter()
+    (alone,) = adapter.normalize_findings([_raw("controlled-replace-class")])
+    assert alone["severity"] == "High"
+    assert alone["recommendation"] == adapter.GUARDED_UPGRADE_REC
+
+    both = adapter.normalize_findings(
+        [_raw("controlled-replace-class"), _raw("unprotected-replace-class")]
+    )
+    assert all(f["recommendation"] != adapter.GUARDED_UPGRADE_REC for f in both)
