@@ -44,7 +44,8 @@ def _can_init_without_args(cls):
     except (TypeError, ValueError):
         return False
     return not any(
-        p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)
+        p.default is p.empty
+        and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)
         for p in params
     )
 
@@ -67,7 +68,9 @@ def test_adapter_quiet_init(name, capsys):
     classes = [
         c
         for _, c in inspect.getmembers(mod, inspect.isclass)
-        if c.__module__ == mod.__name__ and c.__name__.endswith("Adapter") and _can_init_without_args(c)
+        if c.__module__ == mod.__name__
+        and c.__name__.endswith("Adapter")
+        and _can_init_without_args(c)
     ]
     if not classes:
         pytest.skip("no zero-arg adapter class")
