@@ -269,6 +269,8 @@ miesc scan contract.rs --chain near
 - Missing access control
 - Timestamp dependencies
 
+See [`docs/guides/MOVE.md`](./guides/MOVE.md) for setup, scope and limitations.
+
 ### Usage
 ```bash
 miesc scan module.move --chain sui
