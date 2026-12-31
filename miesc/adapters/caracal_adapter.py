@@ -229,6 +229,13 @@ class CaracalAdapter(ToolAdapter):
         },
     }
 
+    GUARDED_UPGRADE_REC = (
+        "Check who can call this upgrade. This detector does not look at access control, so "
+        "it also fires on owner-only upgrades, including OpenZeppelin's UpgradeableComponent. "
+        "It is expected if every entrypoint that reaches it, #[l1_handler] included, reverts "
+        "for anyone but a trusted owner or role; otherwise it is an arbitrary upgrade."
+    )
+
     DEFAULT_RECOMMENDATION = "Review the finding against Starknet/Cairo security best practices."
 
     # ------------------------------------------------------------------ binary
@@ -497,6 +504,16 @@ class CaracalAdapter(ToolAdapter):
                     "_caracal_confidence": confidence_str,
                 }
             )
+
+        # controlled-replace-class only looks at where the class hash comes from, so it
+        # also fires on owner-only upgrades (every OpenZeppelin UpgradeableComponent).
+        # The severity stays: the absence of unprotected-replace-class proves little. It
+        # accepts any caller comparison, even one that does not revert or that uses an
+        # attacker-supplied address, and it ignores #[l1_handler] entrypoints.
+        if not any(f["type"] == "unprotected-replace-class" for f in normalized):
+            for finding in normalized:
+                if finding["type"] == "controlled-replace-class":
+                    finding["recommendation"] = self.GUARDED_UPGRADE_REC
 
         return normalized
 

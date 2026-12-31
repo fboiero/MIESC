@@ -93,6 +93,28 @@ only, with a clear warning that a `0 findings` result is not a clean verdict.
 The warning is printed even with `--quiet`, the JSON report carries an
 `incomplete` field, and `--ci` exits with code 2.
 
+## `controlled-replace-class` on an owner-only upgrade
+
+Contracts that use OpenZeppelin's `UpgradeableComponent` get a High
+`controlled-replace-class` inside `upgradeable.cairo`, even when their own `upgrade`
+calls `assert_only_owner()`. Caracal reports that the class hash is an argument; this
+detector does not look at access control.
+
+- If `unprotected-replace-class` is reported too, Caracal found no caller check: treat it
+  as a real issue.
+- If it is not, review the upgrade path by hand. The finding is expected when every
+  entrypoint that reaches it, `#[l1_handler]` included, reverts for anyone but a trusted
+  owner or role. MIESC keeps the severity because Caracal's caller check can be satisfied
+  by comparisons that protect nothing.
+
+Once reviewed, record it in a baseline so CI only fails on new findings:
+
+```bash
+miesc scan . -o report.json
+miesc baseline generate report.json -o .miesc-baseline.json
+miesc scan . --baseline .miesc-baseline.json --fail-on-new
+```
+
 ## Known limitations
 
 - No recall/precision numbers for Cairo yet (benchmark is grant milestone M2) —

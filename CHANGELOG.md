@@ -7,6 +7,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Cairo: `controlled-replace-class` says what to review** when Caracal did not also report a
+  missing caller check, as on owner-only upgrades with OpenZeppelin's `UpgradeableComponent`.
+  The severity is unchanged. See `docs/guides/CAIRO.md`.
+
 ## [6.9.0] - 2026-12-30 — Cairo, Sui Move, Solana and PolkaVM scanning (experimental)
 
 ### Changed
