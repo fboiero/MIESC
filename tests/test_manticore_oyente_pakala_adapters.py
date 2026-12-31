@@ -260,7 +260,9 @@ class TestPakala:
         assert result["findings"] == []
 
     def test_normalize_findings(self):
-        (finding,) = PakalaAdapter().normalize_findings([PAKALA_ITEM, "junk", {"type": "no-config"}])
+        (finding,) = PakalaAdapter().normalize_findings(
+            [PAKALA_ITEM, "junk", {"type": "no-config"}]
+        )
         assert finding["id"].startswith("PKL-")
         assert finding["type"] == "flash_loan_multi_tx"
         assert finding["severity"] == "Critical"
