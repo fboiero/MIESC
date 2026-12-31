@@ -155,7 +155,7 @@ separately as an end-to-end integration smoke run, not as a corpus-wide claim.
 | Flash Loan | 2 | 2 | **100%** | bZx $8.1M, Compound $80M |
 | Overall | 11 | 9 | **81.8%** | 95% Wilson CI: [52%, 95%] |
 
-> **81.8% recall on real-world exploits** — on DeFiHackLabs reproductions of 11 multi-million-dollar exploits, MIESC flagged the recorded vulnerability class in 9 (a preliminary case study on attack code, not the victim contracts; 95% Wilson CI [52%, 95%]). [Paper 1 reproducibility](./paper/PAPER1_REPRODUCIBILITY.md) | [Exploit recompute script](./benchmarks/evaluate_exploits.py)
+> **81.8% recall on real-world exploits** — on DeFiHackLabs reproductions of 11 multi-million-dollar exploits, MIESC flagged the recorded vulnerability class in 9 (a preliminary case study on attack-code reproductions, not pre-deployment victim contracts, so this is not a claim of catching these incidents before deployment; 95% Wilson CI [52%, 95%]). `evaluate_exploits.py` only recomputes the metrics from stored results; it does not re-run the analysis. See [Academic Validation](#academic-validation) for the caveat. [Paper 1 reproducibility](./paper/PAPER1_REPRODUCIBILITY.md) | [Exploit recompute script](./benchmarks/evaluate_exploits.py)
 
 **Why recall matters more than precision for pre-audit triage**: High recall means fewer missed vulnerabilities. False positives are filtered in the triage step — missed vulnerabilities become exploits in production.
 
