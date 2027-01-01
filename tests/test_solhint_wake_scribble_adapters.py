@@ -16,8 +16,7 @@ from miesc.adapters.wake_adapter import WakeAdapter
 from miesc.core.tool_protocol import ToolStatus
 
 SOURCE = (
-    "pragma solidity ^0.8.20;\n"
-    "contract A { uint x; function f(uint a) public { x = a; } }\n"
+    "pragma solidity ^0.8.20;\n" "contract A { uint x; function f(uint a) public { x = a; } }\n"
 )
 
 
