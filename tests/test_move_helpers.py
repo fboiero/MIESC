@@ -195,7 +195,7 @@ class TestObjectSafety:
         src = (
             "module sui::m {\n"
             "    public entry fun shared_touch(pool: &mut Pool) {\n"
-            "        pool.x = 1;\n"
+            "        let r = &mut pool.x;\n"
             "    }\n"
             "}\n"
         )
