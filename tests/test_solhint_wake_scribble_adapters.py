@@ -166,7 +166,7 @@ class TestWake:
 
     def test_success_parses_test_failures(self, monkeypatch, adapter, contract, tests_dir):
         output = (
-            "tests/test_a.py::test_transfer FAILED\n"
+            "test_transfer FAILED\n"
             "    assert balance == 10\n"
             "E   AssertionError: balance mismatch\n"
         )
