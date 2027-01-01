@@ -89,7 +89,9 @@ class TestPatternDetector:
         assert _lines(src, "move_from") == [5]
 
     def test_arithmetic_and_witness_patterns(self):
-        src = "let a = b + c;\nlet d = (x as u128);\nstruct W has drop {}\nfun init(witness: W) {}\n"
+        src = (
+            "let a = b + c;\nlet d = (x as u128);\nstruct W has drop {}\nfun init(witness: W) {}\n"
+        )
         assert _lines(src, "unchecked_add") == [1]
         assert _lines(src, "type_cast") == [2]
         assert _lines(src, "witness_candidate") == [3]
