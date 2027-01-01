@@ -33,7 +33,7 @@ def _patterns(src):
 
 class TestPatternDetector:
     def test_unwrap_panic_positive(self):
-        p = _patterns("let a = x.unwrap();\npanic!(\"no\");")
+        p = _patterns('let a = x.unwrap();\npanic!("no");')
         assert {"unwrap_usage", "panic_macro"} <= p
 
     def test_unwrap_panic_clean(self):
@@ -125,8 +125,11 @@ class TestViewSafety:
         from miesc.core.chain_abstraction import AbstractContract, ContractLanguage
 
         c = AbstractContract(
-            name="c", chain_type=ChainType.NEAR, language=ContractLanguage.RUST,
-            source_path="x.rs", source_code="",
+            name="c",
+            chain_type=ChainType.NEAR,
+            language=ContractLanguage.RUST,
+            source_path="x.rs",
+            source_code="",
         )
         assert NearAnalyzer().detect_vulnerabilities(c) == []
 
