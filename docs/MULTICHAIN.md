@@ -197,6 +197,8 @@ stays quiet:
 - **Unchecked account** — `UncheckedAccount`/`AccountInfo` with no
   `owner`/`address`/`has_one`/`seeds`/`constraint`.
 
+See [`docs/guides/SOLANA.md`](./guides/SOLANA.md) for inputs, tools, output and limitations.
+
 ### Usage
 ```bash
 miesc scan programs/my_program            # an Anchor project (Anchor.toml) or a directory of .rs
