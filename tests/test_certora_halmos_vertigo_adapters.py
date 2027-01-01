@@ -120,7 +120,9 @@ class TestCertora:
     def test_analyze_verified_success(self, adapter, monkeypatch, contract):
         self.patch_run(
             monkeypatch,
-            lambda cmd, **k: completed(0) if "--version" in cmd else completed(0, "3 rules verified"),
+            lambda cmd, **k: (
+                completed(0) if "--version" in cmd else completed(0, "3 rules verified")
+            ),
         )
         result = adapter.analyze(str(contract), spec_file="S.spec")
         assert len(result["findings"]) == 1
