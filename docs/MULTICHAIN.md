@@ -384,6 +384,8 @@ miesc scan validator.hs --chain cardano   # Plutus
 miesc scan validator.ak --chain cardano   # Aiken
 ```
 
+See [`docs/guides/CARDANO.md`](./guides/CARDANO.md) for inputs, detectors, output and limitations.
+
 ---
 
 ## Recommendations
